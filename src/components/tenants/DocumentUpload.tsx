@@ -1,0 +1,114 @@
+import React, { useState, useEffect } from 'react';
+import { documentService } from '../../services/documentService.ts';
+import { TenantDocument, DocumentType } from '../../types/document.ts';
+import '../../styles/DocumentUpload.css';
+
+interface DocumentUploadProps {
+  tenantId: string;
+}
+
+const DocumentUpload: React.FC<DocumentUploadProps> = ({ tenantId }) => {
+  const [documents, setDocuments] = useState<TenantDocument[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [uploadType, setUploadType] = useState<DocumentType>('Other');
+
+  useEffect(() => {
+    fetchDocuments();
+  }, [tenantId]);
+
+  const fetchDocuments = async () => {
+    try {
+      const data = await documentService.getDocuments(tenantId);
+      setDocuments(data);
+    } catch (error) {
+      console.error('Error fetching documents:', error);
+    }
+  };
+
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (!event.target.files?.length) return;
+
+    setLoading(true);
+    try {
+      const file = event.target.files[0];
+      await documentService.uploadDocument(file, tenantId, uploadType);
+      await fetchDocuments();
+      event.target.value = ''; // Reset file input
+    } catch (error) {
+      console.error('Error uploading document:', error);
+      alert('Failed to upload document');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = async (documentId: string) => {
+    if (!window.confirm('Are you sure you want to delete this document?')) return;
+
+    try {
+      await documentService.deleteDocument(documentId);
+      setDocuments(documents.filter(doc => doc.id !== documentId));
+    } catch (error) {
+      console.error('Error deleting document:', error);
+      alert('Failed to delete document');
+    }
+  };
+
+  return (
+    <div className="document-upload">
+      <div className="upload-controls">
+        <select
+          value={uploadType}
+          onChange={(e) => setUploadType(e.target.value as DocumentType)}
+        >
+          <option value="Aadhar_Card">Aadhar Card</option>
+          <option value="PAN_Card">PAN Card</option>
+          <option value="Rental_Agreement">Rental Agreement</option>
+          <option value="Police_Verification">Police Verification</option>
+          <option value="Other">Other</option>
+        </select>
+        <input
+          type="file"
+          onChange={handleFileUpload}
+          disabled={loading}
+          accept=".pdf,.jpg,.jpeg,.png"
+        />
+      </div>
+
+      <div className="documents-list">
+        {documents.map((doc) => (
+          <div key={doc.id} className="document-item">
+            <div className="document-info">
+              <span className="document-type">{doc.document_type}</span>
+              <span className="document-name">{doc.file_name}</span>
+              <span className="document-date">
+                {new Date(doc.uploaded_at).toLocaleDateString()}
+              </span>
+            </div>
+            <div className="document-actions">
+              <a
+                href={documentService.getDocumentUrl(doc.file_path)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-view"
+              >
+                View
+              </a>
+              <button
+                onClick={() => handleDelete(doc.id)}
+                className="btn-delete"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        ))}
+        {documents.length === 0 && (
+          <p className="no-documents">No documents uploaded yet.</p>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default DocumentUpload;

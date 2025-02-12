@@ -1,0 +1,38 @@
+import React from 'react';
+import { NavLink } from 'react-router-dom';
+import '../../styles/Sidebar.css';
+
+interface SidebarProps {
+  isOpen: boolean;
+}
+
+const Sidebar: React.FC<SidebarProps> = ({ isOpen }) => {
+  const menuItems = [
+    { path: '/', icon: 'fas fa-chart-line', label: 'Dashboard' },
+    { path: '/properties', icon: 'fas fa-building', label: 'Properties' },
+    { path: '/tenants', icon: 'fas fa-users', label: 'Tenants' },
+    { path: '/bills', icon: 'fas fa-file-invoice', label: 'Bills' },
+    { path: '/payments', icon: 'fas fa-money-bill', label: 'Payments' },
+  ];
+
+  return (
+    <aside className={`sidebar ${isOpen ? 'open' : 'closed'}`}>
+      <nav className="sidebar-nav">
+        {menuItems.map((item) => (
+          <NavLink
+            key={item.path}
+            to={item.path}
+            className={({ isActive }) => 
+              `nav-item ${isActive ? 'active' : ''}`
+            }
+          >
+            <i className={item.icon}></i>
+            <span className="nav-label">{item.label}</span>
+          </NavLink>
+        ))}
+      </nav>
+    </aside>
+  );
+};
+
+export default Sidebar;

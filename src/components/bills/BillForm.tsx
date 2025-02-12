@@ -1,0 +1,174 @@
+import React, { useState, useEffect } from 'react';
+import { supabase } from '../../services/supabase.ts';
+import { BillFormData } from '../../types/bill.ts';
+import { Property } from '../../types/property.ts';
+interface BillTenant {
+  id: string;
+  full_name: string;
+  property_id: string;
+  monthly_rent: number;
+}
+
+interface BillFormProps {
+  onClose: () => void;
+}
+
+const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
+  const [loading, setLoading] = useState(false);
+  const [tenants, setTenants] = useState<BillTenant[]>([]);
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [formData, setFormData] = useState<BillFormData>({
+    month: new Date().toLocaleString('default', { month: 'long', year: 'numeric' }),
+    status: 'Due',
+    tenant_id: '',
+    property_id: '',
+    amount: 0,
+    due_date: new Date().toISOString().split('T')[0],
+  });
+
+  useEffect(() => {
+    fetchTenants();
+    fetchProperties();
+  }, []);
+
+  const fetchTenants = async () => {
+    const { data } = await supabase
+      .from('tenants')
+      .select('id, full_name, property_id, monthly_rent')
+      .eq('status', 'Active');
+    if (data) setTenants(data);
+  };
+
+  const fetchProperties = async () => {
+    const { data } = await supabase
+      .from('properties')
+      .select('*')
+      .eq('status', 'Rented');
+    if (data) setProperties(data);
+  };
+
+  const handleTenantChange = (tenantId: string) => {
+    const tenant = tenants.find(t => t.id === tenantId);
+    if (tenant) {
+      setFormData({
+        ...formData,
+        tenant_id: tenant.id,
+        property_id: tenant.property_id,
+        amount: tenant.monthly_rent
+      });
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const { error } = await supabase
+        .from('bills')
+        .insert([formData]);
+
+      if (error) throw error;
+      onClose();
+    } catch (error) {
+      console.error('Error creating bill:', error);
+      alert('Failed to create bill');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="modal">
+      <div className="bill-form">
+        <h2>Create New Bill</h2>
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label>Tenant *</label>
+            <select
+              value={formData.tenant_id}
+              onChange={(e) => handleTenantChange(e.target.value)}
+              required
+            >
+              <option value="">Select Tenant</option>
+              {tenants.map((tenant) => (
+                <option key={tenant.id} value={tenant.id}>
+                  {tenant.full_name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label>Property</label>
+            <select
+              value={formData.property_id}
+              disabled={true}
+              required
+            >
+              <option value="">Select Property</option>
+              {properties.map((property) => (
+                <option key={property.id} value={property.id}>
+                  {property.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label>Month *</label>
+            <input
+              type="text"
+              value={formData.month}
+              onChange={(e) => setFormData({ ...formData, month: e.target.value })}
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Amount *</label>
+            <input
+              type="number"
+              value={formData.amount}
+              onChange={(e) => setFormData({ ...formData, amount: parseFloat(e.target.value) })}
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Due Date *</label>
+            <input
+              type="date"
+              value={formData.due_date}
+              onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Status</label>
+            <select
+              value={formData.status}
+              onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
+              required
+            >
+              <option value="Due">Due</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+
+          <div className="form-actions">
+            <button type="submit" className="btn-primary" disabled={loading}>
+              {loading ? 'Creating...' : 'Create Bill'}
+            </button>
+            <button type="button" className="btn-secondary" onClick={onClose}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default BillForm;
