@@ -1,6 +1,10 @@
 export type TenantStatus = 'Active' | 'Inactive';
 
 export interface Tenant {
+  property?: {
+    name: string;
+    [key: string]: any;
+  };
   id: string;
   full_name: string;
   phone: string;
@@ -20,10 +24,6 @@ export interface Tenant {
   updated_at: string;
 }
 
-export interface TenantBill extends Tenant {
-  property_id: string;
-  monthly_rent: number;
-}
 
 export interface TenantFormData extends Omit<Tenant, 'id' | 'created_at' | 'updated_at'> {
   id?: string;

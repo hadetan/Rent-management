@@ -2,13 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../services/supabase.ts';
 import { Tenant } from '../types/tenant.ts';
-import { formatCurrency } from '../utils/formatters.ts';
+import { formatCurrency, getOrdinalSuffix } from '../utils/formatters.ts';
 import DocumentUpload from '../components/tenants/DocumentUpload.tsx';
 import LoadingSpinner from '../components/shared/LoadingSpinner.tsx';
 import ErrorMessage from '../components/shared/ErrorMessage.tsx';
 import '../styles/TenantDetails.css';
 
-const TenantDetails = () => {
+const TenantDetails: React.FC = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [tenant, setTenant] = useState<Tenant | null>(null);
@@ -73,7 +73,7 @@ const TenantDetails = () => {
             <p><strong>Security Deposit:</strong> {formatCurrency(tenant.security_deposit)}</p>
             <p><strong>Start Date:</strong> {new Date(tenant.start_date).toLocaleDateString()}</p>
             <p><strong>End Date:</strong> {tenant.end_date ? new Date(tenant.end_date).toLocaleDateString() : 'N/A'}</p>
-            <p><strong>Payment Due Date:</strong> {tenant.payment_due_date}th of every month</p>
+            <p><strong>Payment Due Date:</strong> {getOrdinalSuffix(tenant.payment_due_date)} of every month</p>
           </div>
         </div>
 
