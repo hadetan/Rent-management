@@ -1,4 +1,4 @@
-import { PaymentWithDetails } from '../types/payment';
+import { PaymentWithDetails } from '../types/payment.ts';
 
 export const receiptService = {
   printReceipt(payment: PaymentWithDetails) {

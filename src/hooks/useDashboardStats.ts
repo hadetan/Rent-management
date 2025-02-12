@@ -10,10 +10,14 @@ export const useDashboardStats = () => {
   useEffect(() => {
     async function fetchDashboardStats() {
       try {
-        const [properties, payments, tenants] = await Promise.all([
+        const [properties, payments, bills, tenants] = await Promise.all([
           supabase.from('properties').select('*'),
           supabase.from('payments').select('*'),
-          supabase.from('tenants').select('*')
+          supabase.from('bills').select('*'),
+          supabase.from('tenants').select(`
+            *,
+            property:properties(name)
+          `)
         ]);
 
         // Calculate statistics
@@ -32,9 +36,10 @@ export const useDashboardStats = () => {
           occupiedProperties,
           vacantProperties,
           monthlyCollection,
-          rentCollection: calculateRentCollection(payments.data || []),
+          rentCollection: calculateRentCollection(payments.data || [], bills.data || []),
           propertyStatus: calculatePropertyStatus(properties.data || []),
-          recentPayments: (payments.data || []).slice(0, 5)
+          recentPayments: (payments.data || []).slice(0, 5),
+          upcomingLeaseEndings: calculateLeaseEndings(tenants.data || [])
         });
       } catch (err) {
         setError(err as Error);
@@ -50,13 +55,25 @@ export const useDashboardStats = () => {
 };
 
 // Helper functions
-function calculateRentCollection(payments: any[]) {
-  // Group payments by month
-  return payments.reduce((acc, payment) => {
+function calculateRentCollection(payments: any[], bills: any[]) {
+  const collected: Record<string, number> = {};
+  const pending: Record<string, number> = {};
+
+  // Calculate collected rents
+  payments.forEach(payment => {
     const month = new Date(payment.payment_date).toLocaleString('default', { month: 'short' });
-    acc[month] = (acc[month] || 0) + payment.total_amount;
-    return acc;
-  }, {});
+    collected[month] = (collected[month] || 0) + payment.total_amount;
+  });
+
+  // Calculate pending rents
+  bills.forEach(bill => {
+    if (bill.status === 'Due') {
+      const month = bill.month.split(' ')[0].slice(0, 3); // Convert 'January 2024' to 'Jan'
+      pending[month] = (pending[month] || 0) + bill.amount;
+    }
+  });
+
+  return { collected, pending };
 }
 
 function calculatePropertyStatus(properties: any[]) {
@@ -64,4 +81,28 @@ function calculatePropertyStatus(properties: any[]) {
     rented: properties.filter(p => p.status === 'Rented').length,
     vacant: properties.filter(p => p.status === 'Vacant').length
   };
+}
+
+function calculateLeaseEndings(tenants: any[]) {
+  const today = new Date();
+  const thirtyDaysFromNow = new Date();
+  thirtyDaysFromNow.setDate(today.getDate() + 30);
+
+  return tenants
+    .filter(tenant => 
+      tenant.end_date && 
+      tenant.status === 'Active' &&
+      new Date(tenant.end_date) > today &&
+      new Date(tenant.end_date) <= thirtyDaysFromNow
+    )
+    .map(tenant => ({
+      tenant_id: tenant.id,
+      tenant_name: tenant.full_name,
+      property_name: tenant.property?.name || 'Unknown Property',
+      end_date: tenant.end_date,
+      days_remaining: Math.ceil(
+        (new Date(tenant.end_date).getTime() - today.getTime()) / (1000 * 3600 * 24)
+      )
+    }))
+    .sort((a, b) => a.days_remaining - b.days_remaining);
 }

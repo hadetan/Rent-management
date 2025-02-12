@@ -1,6 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Property } from '../../types/property.ts';
 import { formatCurrency } from '../../utils/formatters.ts';
+import MaintenanceRecords from './MaintenanceRecords.tsx';
+import { maintenanceService } from '../../services/maintenanceService.ts';
+import '../../styles/PropertyDetails.css'
 
 interface PropertyDetailsProps {
   property: Property;
@@ -8,6 +11,27 @@ interface PropertyDetailsProps {
 }
 
 const PropertyDetails: React.FC<PropertyDetailsProps> = ({ property, onClose }) => {
+  const [maintenanceCosts, setMaintenanceCosts] = useState({
+    monthly: 0,
+    yearly: 0
+  });
+
+  useEffect(() => {
+    fetchMaintenanceCosts();
+  }, [property.id]);
+
+  const fetchMaintenanceCosts = async () => {
+    try {
+      const [monthly, yearly] = await Promise.all([
+        maintenanceService.getMaintenanceCosts(property.id, 'month'),
+        maintenanceService.getMaintenanceCosts(property.id, 'year')
+      ]);
+      setMaintenanceCosts({ monthly, yearly });
+    } catch (error) {
+      console.error('Error fetching maintenance costs:', error);
+    }
+  };
+
   return (
     <div className="modal">
       <div className="property-details-modal">
@@ -95,6 +119,34 @@ const PropertyDetails: React.FC<PropertyDetailsProps> = ({ property, onClose }) 
               <p className="notes">{property.notes}</p>
             </div>
           )}
+
+          {/* Add Maintenance Costs Summary */}
+          <div className="detail-section">
+            <h3>Maintenance Overview</h3>
+            <div className="detail-grid">
+              <div className="detail-item">
+                <label>This Month's Costs</label>
+                <span className="maintenance-cost">
+                  {formatCurrency(maintenanceCosts.monthly)}
+                </span>
+              </div>
+              <div className="detail-item">
+                <label>This Year's Costs</label>
+                <span className="maintenance-cost">
+                  {formatCurrency(maintenanceCosts.yearly)}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Add Maintenance Records Component */}
+          <MaintenanceRecords propertyId={property.id} />
+        </div>
+
+        <div className="modal-actions">
+          <button className="btn-secondary" onClick={onClose}>
+            Close
+          </button>
         </div>
       </div>
     </div>

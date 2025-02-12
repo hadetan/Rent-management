@@ -1,6 +1,7 @@
 import React from 'react';
-import { PaymentWithDetails } from '../../types/payment';
-import { formatCurrency } from '../../utils/formatters';
+import { PaymentWithDetails } from '../../types/payment.ts';
+import { formatCurrency } from '../../utils/formatters.ts';
+import '../../styles/Receipt.css'
 
 interface ReceiptProps {
   payment: PaymentWithDetails;

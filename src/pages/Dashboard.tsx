@@ -1,13 +1,44 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useDashboardStats } from '../hooks/useDashboardStats.ts';
+import { metricsService } from '../services/metricsService.ts';
 import StatCard from '../components/dashboard/StatCard.tsx';
 import RentCollection from '../components/dashboard/RentCollection.tsx';
 import PropertyStatus from '../components/dashboard/PropertyStatus.tsx';
 import PaymentHistory from '../components/dashboard/PaymentHistory.tsx';
+import PaymentAlerts from '../components/dashboard/PaymentAlerts.tsx';
+import LeaseEndingAlerts from '../components/dashboard/LeaseEndingAlerts.tsx';
+import { alertService } from '../services/alertService.ts';
+import { Alert } from '../types/alert.ts';
 import '../styles/Dashboard.css';
+import '../styles/PaymentAlerts.css';
 
 const Dashboard = () => {
   const { stats, loading, error } = useDashboardStats();
+  const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [metrics, setMetrics] = useState<any>(null);
+
+  useEffect(() => {
+    fetchAlerts();
+    loadMetrics();
+  }, []);
+
+  const fetchAlerts = async () => {
+    try {
+      const alertData = await alertService.getPaymentAlerts();
+      setAlerts(alertData);
+    } catch (error) {
+      console.error('Error fetching alerts:', error);
+    }
+  };
+
+  const loadMetrics = async () => {
+    try {
+      const data = await metricsService.getDashboardMetrics();
+      setMetrics(data);
+    } catch (err) {
+      console.error('Error loading metrics:', err);
+    }
+  };
 
   if (loading) return <div>Loading...</div>;
   if (error) return <div>Error loading dashboard data</div>;
@@ -17,6 +48,8 @@ const Dashboard = () => {
   return (
     <div className="dashboard">
       <h1>Dashboard</h1>
+      
+      <PaymentAlerts alerts={alerts} />
       
       <div className="stats-grid">
         <StatCard
@@ -41,11 +74,37 @@ const Dashboard = () => {
         />
       </div>
 
+      <div className="metrics-grid">
+        <StatCard
+          title="Collection Rate"
+          value={`${metrics?.collectionRate.toFixed(1)}%`}
+          icon="💰"
+        />
+        <StatCard
+          title="Property Utilization"
+          value={`${metrics?.utilizationRate.toFixed(1)}%`}
+          icon="🏠"
+        />
+        <StatCard
+          title="Avg. Tenant Duration"
+          value={`${metrics?.averageTenancyMonths} months`}
+          icon="📅"
+        />
+        <StatCard
+          title="Yearly Maintenance"
+          value={`₹${metrics?.yearlyMaintenance.toLocaleString()}`}
+          icon="🔧"
+        />
+      </div>
+
       <div className="charts-grid">
         <RentCollection data={stats.rentCollection} />
         <PropertyStatus data={stats.propertyStatus} />
-        <PaymentHistory data={stats.recentPayments} />
       </div>
+
+      <LeaseEndingAlerts leases={stats.upcomingLeaseEndings} />
+      
+      <PaymentHistory data={stats.recentPayments} />
     </div>
   );
 };

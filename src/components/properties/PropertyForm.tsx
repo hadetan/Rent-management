@@ -1,17 +1,18 @@
 import React, { useState } from 'react';
-import { Property, PropertyFormData } from '../../types/property';
+import { Property, PropertyType } from '../../types/property.ts';
 
 interface PropertyFormProps {
   property?: Property | null;
-  onSubmit: (data: PropertyFormData) => Promise<void>;
+  onSubmit: (data: Omit<Property, 'id' | 'created_at' | 'updated_at'>) => Promise<void>;
   onClose: () => void;
 }
 
 const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose }) => {
-  const [formData, setFormData] = useState<PropertyFormData>({
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
     name: property?.name || '',
     address: property?.address || '',
-    property_type: property?.property_type || 'Apartment',
+    property_type: property?.property_type || 'Apartment' as PropertyType,
     floor_unit: property?.floor_unit || '',
     area: property?.area || 0,
     planned_rent: property?.planned_rent || 0,
@@ -21,34 +22,153 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
     notes: property?.notes || ''
   });
 
+  const amenitiesList = [
+    'Air Conditioning',
+    'Balcony',
+    'Parking',
+    'Security',
+    'Power Backup',
+    'Lift',
+    'Water Supply',
+    'Garden',
+    'Gym',
+    'Swimming Pool'
+  ];
+
+  const handleAmenityToggle = (amenity: string) => {
+    const updatedAmenities = formData.amenities.includes(amenity)
+      ? formData.amenities.filter(a => a !== amenity)
+      : [...formData.amenities, amenity];
+    
+    setFormData({ ...formData, amenities: updatedAmenities });
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLoading(true);
     try {
       await onSubmit(formData);
       onClose();
     } catch (error) {
       console.error('Error submitting property:', error);
+      alert('Failed to save property');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <div className="modal">
-      <div className="modal-content">
-        <h2>{property ? 'Edit' : 'Add'} Property</h2>
+      <div className="property-form">
+        <h2>{property ? 'Edit' : 'Add New'} Property</h2>
         <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>Name</label>
-            <input
-              type="text"
-              value={formData.name}
-              onChange={(e) => setFormData({...formData, name: e.target.value})}
+          <div className="form-grid">
+            <div className="form-group">
+              <label>Property Name *</label>
+              <input
+                type="text"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Property Type *</label>
+              <select
+                value={formData.property_type}
+                onChange={(e) => setFormData({ ...formData, property_type: e.target.value as PropertyType })}
+                required
+              >
+                <option value="Apartment">Apartment</option>
+                <option value="House">House</option>
+                <option value="Commercial">Commercial</option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label>Floor/Unit Number</label>
+              <input
+                type="text"
+                value={formData.floor_unit}
+                onChange={(e) => setFormData({ ...formData, floor_unit: e.target.value })}
+                placeholder="e.g., 4th Floor, Unit B"
+              />
+            </div>
+            </div>
+
+            <div className="form-group">
+              <label>Area (sq. ft.) *</label>
+              <input
+                type="number"
+                value={formData.area}
+                onChange={(e) => setFormData({ ...formData, area: parseFloat(e.target.value) })}
+                required
+                min="0"
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Planned Rent (₹) *</label>
+              <input
+                type="number"
+                value={formData.planned_rent}
+                onChange={(e) => setFormData({ ...formData, planned_rent: parseFloat(e.target.value) })}
+                required
+                min="0"
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Status</label>
+              <select
+                value={formData.status}
+                onChange={(e) => setFormData({ ...formData, status: e.target.value as 'Rented' | 'Vacant' })}
+              >
+                <option value="Vacant">Vacant</option>
+                <option value="Rented">Rented</option>
+              </select>
+            </div>
+          {/* </div> */}
+
+          <div className="form-group full-width">
+            <label>Address *</label>
+            <textarea
+              value={formData.address}
+              onChange={(e) => setFormData({ ...formData, address: e.target.value })}
               required
+              rows={3}
             />
           </div>
-          {/* Add other form fields similarly */}
+
+          <div className="form-group full-width">
+            <label>Amenities</label>
+            <div className="amenities-grid">
+              {amenitiesList.map((amenity) => (
+                <label key={amenity} className="amenity-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={formData.amenities.includes(amenity)}
+                    onChange={() => handleAmenityToggle(amenity)}
+                  />
+                  {amenity}
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div className="form-group full-width">
+            <label>Notes</label>
+            <textarea
+              value={formData.notes}
+              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+              rows={3}
+            />
+          </div>
+
           <div className="form-actions">
-            <button type="submit" className="btn-primary">
-              {property ? 'Update' : 'Add'} Property
+            <button type="submit" className="btn-primary" disabled={loading}>
+              {loading ? 'Saving...' : (property ? 'Update' : 'Add')} Property
             </button>
             <button type="button" className="btn-secondary" onClick={onClose}>
               Cancel

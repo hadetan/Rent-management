@@ -1,11 +1,28 @@
+/* Add modal styles at the top */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
 .receipt-container {
-  background: white;
+  background-color: white;
   padding: 30px;
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0,0,0,0.15);
   width: 100%;
   max-width: 800px;
-  margin: 20px auto;
+  margin: 0 auto;  /* Changed from 20px auto to 0 auto */
+  max-height: 90vh;
+  overflow-y: auto;
 }
 
 .receipt-header {
@@ -66,9 +83,17 @@
 }
 
 @media print {
+  .modal {
+    position: relative;
+    background: none;
+    padding: 0;
+  }
+
   .receipt-container {
     box-shadow: none;
     padding: 20px;
+    max-height: none;
+    overflow: visible;
   }
 
   .receipt-actions {

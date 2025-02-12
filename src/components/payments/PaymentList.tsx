@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { PaymentWithDetails } from '../../types/payment';
-import Receipt from './Receipt';
-import { receiptService } from '../../services/receiptService';
+import { PaymentWithDetails } from '../../types/payment.ts';
+import Receipt from './Receipt.tsx';
+import { receiptService } from '../../services/receiptService.ts';
 
 interface PaymentListProps {
   payments: PaymentWithDetails[];
@@ -38,15 +38,43 @@ const PaymentList: React.FC<PaymentListProps> = ({ payments, onDelete }) => {
                 <td>{new Date(payment.payment_date).toLocaleDateString()}</td>
                 <td>{payment.tenant.full_name}</td>
                 <td>{payment.property.name}</td>
-                >
-                  Delete
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+                <td>₹{payment.total_amount}</td>
+                <td>{payment.payment_mode}</td>
+                <td>{payment.payment_to}</td>
+                <td>
+                  <div className="payment-actions">
+                    <button
+                      onClick={() => setSelectedPayment(payment)}
+                      className="btn-view"
+                    >
+                      View Receipt
+                    </button>
+                    <button
+                      className="btn-delete"
+                      onClick={() => {
+                        if (window.confirm('Are you sure you want to delete this payment?')) {
+                          onDelete(payment.id, payment.bill_id);
+                        }
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {selectedPayment && (
+        <Receipt
+          payment={selectedPayment}
+          onClose={() => setSelectedPayment(null)}
+          onPrint={handlePrintReceipt}
+        />
+      )}
+    </>
   );
 };
 

@@ -42,6 +42,14 @@
 .detail-section h3 {
   color: #333;
   margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.detail-section h3::before {
+  content: '🔧';
+  font-size: 1.2em;
 }
 
 .detail-grid {
@@ -87,9 +95,22 @@
   white-space: pre-wrap;
 }
 
+.maintenance-cost {
+  font-weight: 500;
+  color: #2e7d32;
+}
+
+.maintenance-overview {
+  background: #f8f9fa;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
 @media (max-width: 768px) {
   .property-details-modal {
     padding: 16px;
+    width: 95%;
   }
 
   .detail-grid {

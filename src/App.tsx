@@ -10,6 +10,7 @@ import Tenants from './pages/Tenants.tsx';
 import Payments from './pages/Payments.tsx';
 import Bills from './pages/Bills.tsx';
 import Layout from './components/shared/Layout.tsx';
+import TenantDetails from './pages/TenantDetails.tsx';
 import './App.css';
 
 function App() {
@@ -23,6 +24,7 @@ function App() {
               <Route path="/" element={<Dashboard />} />
               <Route path="/properties" element={<Properties />} />
               <Route path="/tenants" element={<Tenants />} />
+              <Route path="/tenants/:id" element={<TenantDetails />} />
               <Route path="/payments" element={<Payments />} />
               <Route path="/bills" element={<Bills />} />
             </Route>

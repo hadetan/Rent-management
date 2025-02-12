@@ -3,12 +3,22 @@ export interface DashboardStats {
   occupiedProperties: number;
   vacantProperties: number;
   monthlyCollection: number;
-  rentCollection: Record<string, number>;
+  rentCollection: {
+    collected: Record<string, number>;
+    pending: Record<string, number>;
+  };
   propertyStatus: {
     rented: number;
     vacant: number;
   };
   recentPayments: Payment[];
+  upcomingLeaseEndings: Array<{
+    tenant_id: string;
+    tenant_name: string;
+    property_name: string;
+    end_date: string;
+    days_remaining: number;
+  }>;
 }
 
 export interface Payment {

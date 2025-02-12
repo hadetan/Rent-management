@@ -76,13 +76,28 @@ export const billService = {
   },
 
   async deleteBill(id: string) {
-    const { error } = await supabase
-      .from('bills')
-      .delete()
-      .eq('id', id);
+    try {
+      // First delete related payments
+      const { error: paymentsError } = await supabase
+        .from('payments')
+        .delete()
+        .eq('bill_id', id);
 
-    if (error) {
-      throw new Error(`Error deleting bill: ${error.message}`);
+      if (paymentsError) {
+        throw new Error(`Error deleting related payments: ${paymentsError.message}`);
+      }
+
+      // Then delete the bill
+      const { error: billError } = await supabase
+        .from('bills')
+        .delete()
+        .eq('id', id);
+
+      if (billError) {
+        throw new Error(`Error deleting bill: ${billError.message}`);
+      }
+    } catch (err) {
+      throw new Error(`Error in delete operation: ${err.message}`);
     }
   },
 
