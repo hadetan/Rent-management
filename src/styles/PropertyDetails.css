@@ -28,6 +28,12 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  margin-bottom: 15px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: end;
 }
 
 .detail-section {

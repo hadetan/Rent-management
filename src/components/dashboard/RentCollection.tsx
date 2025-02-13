@@ -56,14 +56,26 @@ const RentCollection: React.FC<RentCollectionProps> = ({ data }) => {
 
   const options = {
     responsive: true,
+    maintainAspectRatio: false,
     plugins: {
       legend: {
         position: 'top' as const,
+        align: 'start' as const,
+        labels: {
+          boxWidth: 12,
+          padding: 15,
+          font: {
+            size: window.innerWidth <= 768 ? 10 : 12
+          }
+        }
       },
       title: {
         display: true,
         text: 'Monthly Rent Collection',
-      },
+        font: {
+          size: window.innerWidth <= 768 ? 14 : 16
+        }
+      }
     },
     scales: {
       y: {
@@ -72,8 +84,20 @@ const RentCollection: React.FC<RentCollectionProps> = ({ data }) => {
           display: true,
           text: 'Amount (₹)',
         },
+        ticks: {
+          font: {
+            size: window.innerWidth <= 768 ? 10 : 12
+          }
+        }
       },
-    },
+      x: {
+        ticks: {
+          font: {
+            size: window.innerWidth <= 768 ? 10 : 12
+          }
+        }
+      }
+    }
   };
 
   return (

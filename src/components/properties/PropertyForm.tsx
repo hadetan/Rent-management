@@ -60,7 +60,10 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
   return (
     <div className="modal">
       <div className="property-form">
-        <h2>{property ? 'Edit' : 'Add New'} Property</h2>
+        <div className="modal-header">
+          <h2>{property ? 'Edit' : 'Add New'} Property</h2>
+          <button className="close-button" onClick={onClose}>&times;</button>
+        </div>
         <form onSubmit={handleSubmit}>
           <div className="form-grid">
             <div className="form-group">

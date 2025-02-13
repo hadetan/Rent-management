@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext.tsx';
 import '../../styles/Navbar.css';
@@ -10,6 +10,16 @@ interface NavbarProps {
 const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const handleSignOut = async () => {
     try {
@@ -23,9 +33,11 @@ const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
   return (
     <nav className="navbar">
       <div className="navbar-left">
-        <button className="menu-button" onClick={onMenuClick}>
-          Menu
-        </button>
+        {!isMobile && ( // Only show menu button on desktop
+          <button className="menu-button" onClick={onMenuClick}>
+            Menu
+          </button>
+        )}
         <h1>Rental Management</h1>
       </div>
       

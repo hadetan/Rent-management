@@ -123,8 +123,9 @@ textarea {
   resize: vertical;
 }
 
-.form-actions {
+.properties-page .form-actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: 10px;
   margin-top: 20px;
@@ -137,5 +138,40 @@ textarea {
 
   .form-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.close-button {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 4px 8px;
+  color: #666;
+  transition: color 0.2s;
+}
+
+.close-button:hover {
+  color: #333;
+}
+
+.property-form h2 {
+  margin: 0; /* Remove margin since it's now in the header */
+}
+
+@media (max-width: 768px) {
+  .modal-header {
+    margin-bottom: 15px;
+  }
+
+  .close-button {
+    font-size: 20px;
   }
 }

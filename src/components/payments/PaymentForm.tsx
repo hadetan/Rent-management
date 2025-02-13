@@ -87,7 +87,10 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onSubmit, onClose }) => {
   return (
     <div className="modal">
       <div className="payment-form">
-        <h2>Record Payment</h2>
+        <div className="modal-header">
+          <h2>Record Payment</h2>
+          <button className="close-button" onClick={onClose}>&times;</button>
+        </div>
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label>Tenant</label>

@@ -15,6 +15,8 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen }) => {
     { path: '/payments', icon: 'fas fa-money-bill', label: 'Payments' },
   ];
 
+  const isMobile = window.innerWidth <= 768;
+
   return (
     <aside className={`sidebar ${isOpen ? 'open' : 'closed'}`}>
       <nav className="sidebar-nav">
@@ -25,6 +27,11 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen }) => {
             className={({ isActive }) => 
               `nav-item ${isActive ? 'active' : ''}`
             }
+            onClick={(e) => {
+              if (isMobile) {
+                e.stopPropagation(); // Prevent menu from closing on mobile
+              }
+            }}
           >
             <i className={item.icon}></i>
             <span className="nav-label">{item.label}</span>

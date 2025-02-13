@@ -4,15 +4,16 @@
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 20px;
   margin-bottom: 30px;
 }
 
 .charts-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
   gap: 20px;
+  margin: 20px 0;
 }
 
 .stat-card {
@@ -44,6 +45,19 @@
   padding: 20px;
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  width: 100%;
+  height: auto;
+  min-height: 300px;
+  max-height: 400px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-container canvas {
+  max-width: 100% !important;
+  height: auto !important;
+  flex: 1;
 }
 
 .payment-table th {
@@ -167,4 +181,85 @@
 .btn-outline:hover {
   background: #1976d2;
   color: white;
+}
+
+@media (max-width: 768px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr); /* Show 2 cards per row */
+    gap: 10px; /* Reduce gap */
+    margin-bottom: 15px;
+  }
+
+  .metrics-grid {
+    grid-template-columns: repeat(2, 1fr); /* Show 2 cards per row */
+    gap: 10px;
+  }
+
+  .stat-card, .metric-card {
+    padding: 12px; /* Reduce padding */
+  }
+
+  .stat-card .icon {
+    font-size: 18px; /* Smaller icon */
+    margin-bottom: 5px;
+  }
+
+  .stat-card .title {
+    font-size: 12px; /* Smaller title */
+  }
+
+  .stat-card .value {
+    font-size: 18px; /* Smaller value */
+  }
+
+  .metric-value {
+    font-size: 18px;
+    margin: 5px 0;
+  }
+
+  .metric-label {
+    font-size: 12px;
+  }
+
+  .charts-grid {
+    grid-template-columns: 1fr; /* Stack charts vertically */
+    gap: 15px;
+  }
+
+  .chart-container {
+    min-height: 250px;
+    padding: 15px;
+  }
+
+  /* Adjust chart controls for better mobile display */
+  .chart-controls {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .toggle-btn {
+    padding: 4px 8px;
+    font-size: 0.9em;
+  }
+}
+
+/* For very small screens */
+@media (max-width: 480px) {
+  .stats-grid, .metrics-grid {
+    gap: 8px;
+  }
+
+  .stat-card, .metric-card {
+    padding: 10px;
+  }
+
+  .stat-card .value,
+  .metric-value {
+    font-size: 16px;
+  }
+
+  .chart-container {
+    min-height: 200px;
+    padding: 10px;
+  }
 }

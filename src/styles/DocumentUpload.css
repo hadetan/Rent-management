@@ -4,14 +4,73 @@
 
 .upload-controls {
   display: flex;
-  gap: 10px;
+  gap: 15px;
   margin-bottom: 20px;
+  align-items: center;
 }
 
 .upload-controls select {
+  flex: 1;
+  max-width: 200px;
   padding: 8px;
   border: 1px solid #ddd;
   border-radius: 4px;
+}
+
+.file-input-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.file-input {
+  position: absolute;
+  width: 0.1px;
+  height: 0.1px;
+  opacity: 0;
+  overflow: hidden;
+  z-index: -1;
+}
+
+.file-input-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: #4285f4;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.file-input-label:hover {
+  background: #3574e2;
+}
+
+.file-input-label i {
+  font-size: 1.2em;
+}
+
+/* Add loading state styling */
+.file-input-label.loading {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .upload-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .upload-controls select {
+    max-width: 100%;
+  }
+
+  .file-input-label {
+    text-align: center;
+    justify-content: center;
+  }
 }
 
 .documents-list {

@@ -69,7 +69,11 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
   return (
     <div className="modal">
       <div className="tenant-form">
-        <h2>{tenant ? 'Edit' : 'Add New'} Tenant</h2>
+        <div className="modal-header">
+          <h2>{tenant ? 'Edit' : 'Add New'} Tenant</h2>
+          <button className="close-button" onClick={onClose}>&times;</button>
+        </div>
+        
         <form onSubmit={handleSubmit}>
           <div className="form-grid">
             <div className="form-group">

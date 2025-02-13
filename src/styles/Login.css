@@ -53,7 +53,7 @@
   box-shadow: 0 0 0 2px rgba(66,133,244,0.1);
 }
 
-.btn-primary {
+.login-container .btn-primary {
   width: 100%;
   padding: 10px;
   background: #4285f4;
@@ -71,4 +71,72 @@
 .btn-primary:disabled {
   background: #ccc;
   cursor: not-allowed;
+}
+
+/* Add responsive styles */
+@media (max-width: 768px) {
+  .login-card {
+    width: 90%;
+    padding: 25px;
+    margin: 20px;
+  }
+
+  .login-card h1 {
+    font-size: 24px;
+    margin-bottom: 25px;
+  }
+
+  .form-group {
+    margin-bottom: 15px;
+  }
+
+  .form-group input {
+    padding: 10px;
+    font-size: 16px; /* Prevent zoom on iOS */
+  }
+
+  .login-container .btn-primary {
+    padding: 12px;
+    font-size: 16px;
+  }
+}
+
+/* Very small screens */
+@media (max-width: 480px) {
+  .login-card {
+    width: 95%;
+    padding: 20px;
+    margin: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  .login-card h1 {
+    font-size: 22px;
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    font-size: 14px;
+  }
+
+  .error-message {
+    font-size: 14px;
+    padding: 8px;
+  }
+}
+
+/* Handle landscape orientation */
+@media (max-height: 600px) and (orientation: landscape) {
+  .login-container {
+    align-items: flex-start;
+    padding: 20px 0;
+  }
+
+  .login-card {
+    margin: 0 auto;
+  }
+
+  .form-group {
+    margin-bottom: 12px;
+  }
 }

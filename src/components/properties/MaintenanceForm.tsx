@@ -39,7 +39,11 @@ const MaintenanceForm: React.FC<MaintenanceFormProps> = ({ propertyId, record, o
   return (
     <div className="modal">
       <div className="maintenance-form">
-        <h2>{record ? 'Edit' : 'Add'} Maintenance Record</h2>
+        <div className="modal-header">
+          <h2>{record ? 'Edit' : 'Add'} Maintenance Record</h2>
+          <button className="close-button" onClick={onClose}>&times;</button>
+        </div>
+        
         <form onSubmit={handleSubmit}>
           <div className="form-grid">
             <div className="form-group">

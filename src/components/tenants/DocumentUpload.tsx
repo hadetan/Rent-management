@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { documentService } from '../../services/documentService.ts';
 import { TenantDocument, DocumentType } from '../../types/document.ts';
 import '../../styles/DocumentUpload.css';
@@ -11,6 +11,7 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ tenantId }) => {
   const [documents, setDocuments] = useState<TenantDocument[]>([]);
   const [loading, setLoading] = useState(false);
   const [uploadType, setUploadType] = useState<DocumentType>('Other');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     fetchDocuments();
@@ -54,6 +55,10 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ tenantId }) => {
     }
   };
 
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
+  };
+
   return (
     <div className="document-upload">
       <div className="upload-controls">
@@ -67,12 +72,25 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ tenantId }) => {
           <option value="Police_Verification">Police Verification</option>
           <option value="Other">Other</option>
         </select>
-        <input
-          type="file"
-          onChange={handleFileUpload}
-          disabled={loading}
-          accept=".pdf,.jpg,.jpeg,.png"
-        />
+        
+        <div className="file-input-wrapper">
+          <input
+            ref={fileInputRef}
+            type="file"
+            onChange={handleFileUpload}
+            disabled={loading}
+            accept=".pdf,.jpg,.jpeg,.png"
+            className="file-input"
+            id="file-upload"
+          />
+          <label 
+            htmlFor="file-upload" 
+            className={`file-input-label ${loading ? 'loading' : ''}`}
+          >
+            <i className="fas fa-cloud-upload-alt"></i>
+            {loading ? 'Uploading...' : 'Upload Document'}
+          </label>
+        </div>
       </div>
 
       <div className="documents-list">

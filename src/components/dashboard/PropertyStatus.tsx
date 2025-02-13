@@ -37,15 +37,20 @@ const PropertyStatus: React.FC<PropertyStatusProps> = ({ data }) => {
 
   const options = {
     responsive: true,
+    maintainAspectRatio: false,
     plugins: {
       legend: {
-        position: 'top' as const,
-      },
-      title: {
-        display: true,
-        text: 'Property Status',
-      },
-    },
+        position: 'right' as const,
+        align: 'center' as const,
+        labels: {
+          boxWidth: 12,
+          padding: 15,
+          font: {
+            size: window.innerWidth <= 768 ? 10 : 12
+          }
+        }
+      }
+    }
   };
 
   return (

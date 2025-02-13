@@ -1,6 +1,7 @@
 import React from 'react';
 import { Tenant } from '../../types/tenant';
 
+
 interface TenantListProps {
   tenants: Tenant[];
   onEdit: (tenant: Tenant) => void;

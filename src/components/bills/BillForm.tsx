@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '../../services/supabase.ts';
 import { BillFormData } from '../../types/bill.ts';
 import { Property } from '../../types/property.ts';
+import '../../styles/Bills.css';
 interface BillTenant {
   id: string;
   full_name: string;
@@ -80,7 +81,10 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
   return (
     <div className="modal">
       <div className="bill-form">
-        <h2>Create New Bill</h2>
+        <div className="modal-header">
+          <h2>Create New Bill</h2>
+          <button className="close-button" onClick={onClose}>&times;</button>
+        </div>
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label>Tenant *</label>

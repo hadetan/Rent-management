@@ -121,6 +121,31 @@
   color: #666;
 }
 
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.close-button {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 4px 8px;
+  color: #666;
+  transition: color 0.2s;
+}
+
+.close-button:hover {
+  color: #333;
+}
+
+.maintenance-form h2 {
+  margin: 0;
+}
+
 @media (max-width: 768px) {
   .maintenance-list {
     grid-template-columns: 1fr;
@@ -133,5 +158,13 @@
 
   .maintenance-form .form-grid {
     grid-template-columns: 1fr;
+  }
+
+  .modal-header {
+    margin-bottom: 15px;
+  }
+
+  .close-button {
+    font-size: 20px;
   }
 }
