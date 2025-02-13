@@ -4,6 +4,8 @@ import TenantForm from '../components/tenants/TenantForm.tsx';
 import { useTenants } from '../hooks/useTenants.ts';
 import { Tenant } from '../types/tenant.ts';
 import '../styles/Tenants.css';
+import LoadingSpinner from '../components/shared/LoadingSpinner.tsx';
+import ErrorMessage from '../components/shared/ErrorMessage.tsx';
 
 const Tenants = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -25,8 +27,8 @@ const Tenants = () => {
     setSelectedTenant(null);
   };
 
-  if (loading) return <div>Loading...</div>;
-  if (error) return <div>Error loading tenants</div>;
+  if (loading) return <LoadingSpinner />;
+  if (error) return <ErrorMessage message={error} />;
 
   return (
     <div className="tenants-page">

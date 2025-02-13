@@ -7,6 +7,8 @@ import PropertyStatus from '../components/dashboard/PropertyStatus.tsx';
 import PaymentHistory from '../components/dashboard/PaymentHistory.tsx';
 import PaymentAlerts from '../components/dashboard/PaymentAlerts.tsx';
 import LeaseEndingAlerts from '../components/dashboard/LeaseEndingAlerts.tsx';
+import LoadingSpinner from '../components/shared/LoadingSpinner.tsx';
+import ErrorMessage from '../components/shared/ErrorMessage.tsx';
 import { alertService } from '../services/alertService.ts';
 import { Alert } from '../types/alert.ts';
 import '../styles/Dashboard.css';
@@ -40,10 +42,9 @@ const Dashboard = () => {
     }
   };
 
-  if (loading) return <div>Loading...</div>;
-  if (error) return <div>Error loading dashboard data</div>;
-
-  if (!stats) return <div>No data available</div>;
+  if (loading) return <LoadingSpinner />;
+  if (error) return <ErrorMessage message={error.message} />;
+  if (!stats) return <ErrorMessage message="No data available" />;
 
   return (
     <div className="dashboard">
