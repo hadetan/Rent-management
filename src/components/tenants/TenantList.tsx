@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tenant } from '../../types/tenant';
-
+import { Link } from 'react-router-dom';
 
 interface TenantListProps {
   tenants: Tenant[];
@@ -36,7 +36,10 @@ const TenantList: React.FC<TenantListProps> = ({ tenants, onEdit, onDelete }) =>
           </div>
 
           <div className="tenant-actions">
-            <button onClick={() => onEdit(tenant)} className="btn-edit">
+            <Link to={`/tenants/${tenant.id}`} className="btn-primary">
+              View Details
+            </Link>
+            <button onClick={() => onEdit(tenant)} className="btn-secondary">
               Edit
             </button>
             <button 

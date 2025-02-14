@@ -19,6 +19,7 @@
   background: white;
   border-radius: 8px;
   padding: 20px;
+  margin-bottom: 20px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
@@ -124,6 +125,27 @@
 .tenant-actions {
   display: flex;
   gap: 10px;
+  margin-top: 15px;
+}
+
+.tenant-actions .btn-primary {
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 768px) {
+  .tenant-actions {
+    flex-wrap: wrap;
+  }
+  
+  .tenant-actions > * {
+    flex: 1;
+    text-align: center;
+  }
 }
 
 .form-section h3 {
