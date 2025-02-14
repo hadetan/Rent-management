@@ -29,6 +29,16 @@ const Properties = () => {
     setSelectedProperty(null);
   };
 
+  const handleDelete = async (id: string) => {
+    if (window.confirm('Are you sure you want to delete this property?')) {
+      try {
+        await deleteProperty(id);
+      } catch (error) {
+        alert(error.message || 'Failed to delete property');
+      }
+    }
+  };
+
   if (loading) return <LoadingSpinner />;
   if (error) return <ErrorMessage message={error} onRetry={propertyService.fetchProperties} />;
 
@@ -44,7 +54,7 @@ const Properties = () => {
       <PropertyList
         properties={properties}
         onEdit={handleEdit}
-        onDelete={deleteProperty}
+        onDelete={handleDelete}
       />
 
       {isFormOpen && (

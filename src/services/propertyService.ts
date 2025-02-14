@@ -100,46 +100,31 @@ export const propertyService = {
 
   async deleteProperty(id: string) {
     try {
-      // First, check if property has active tenants
-      const { data: tenants } = await supabase
+      // First, check for active tenants
+      const { data: tenants, error: tenantError } = await supabase
         .from('tenants')
-        .select('id')
+        .select('id, status')
         .eq('property_id', id)
         .eq('status', 'Active');
+
+      if (tenantError) throw tenantError;
 
       if (tenants && tenants.length > 0) {
         throw new Error('Cannot delete property with active tenants. Please remove or deactivate tenants first.');
       }
 
-      // Delete related records in correct order
-      // 1. Delete payments
-      await supabase
-        .from('payments')
-        .delete()
-        .eq('property_id', id);
-
-      // 2. Delete bills
-      await supabase
-        .from('bills')
-        .delete()
-        .eq('property_id', id);
-
-      // 3. Delete inactive tenants
-      await supabase
-        .from('tenants')
-        .delete()
-        .eq('property_id', id)
-        .eq('status', 'Inactive');
-
-      // 4. Finally delete the property
+      // If no active tenants, proceed with deletion
       const { error } = await supabase
         .from('properties')
         .delete()
         .eq('id', id);
 
       if (error) throw error;
-    } catch (err) {
-      throw new Error(`Error deleting property: ${err.message}`);
+
+      return { success: true };
+    } catch (error) {
+      console.error('Error in deleteProperty:', error);
+      throw error;
     }
   }
 };
