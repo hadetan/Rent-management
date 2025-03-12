@@ -6,11 +6,12 @@ import { Property } from '../../types/property.tsx';
 import { Tenant } from '../../types/tenant.tsx';
 
 interface PaymentFormProps {
+  initialTenantId?: string | null;
   onSubmit: (data: Omit<Payment, 'id' | 'created_at' | 'updated_at'>) => Promise<void>;
   onClose: () => void;
 }
 
-const PaymentForm: React.FC<PaymentFormProps> = ({ onSubmit, onClose }) => {
+const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, onClose }) => {
   const [loading, setLoading] = useState(false);
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [properties, setProperties] = useState<Property[]>([]);
@@ -38,6 +39,26 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onSubmit, onClose }) => {
     }
   }, [selectedTenant, selectedProperty]);
 
+  useEffect(() => {
+    if (pendingBills.length > 0) {
+      setSelectedBill(pendingBills[0].id);
+      setFormData(prev => ({
+        ...prev,
+        total_amount: pendingBills[0].amount
+      }));
+    }
+  }, [pendingBills]);
+
+  useEffect(() => {
+    if (initialTenantId) {
+      setSelectedTenant(initialTenantId);
+      const tenant = tenants.find(t => t.id === initialTenantId);
+      if (tenant) {
+        setSelectedProperty(tenant.property_id);
+      }
+    }
+  }, [initialTenantId, tenants]);
+
   const fetchTenants = async () => {
     const { data } = await supabase
       .from('tenants')
@@ -62,7 +83,22 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onSubmit, onClose }) => {
       .eq('tenant_id', selectedTenant)
       .eq('property_id', selectedProperty)
       .eq('status', 'Due');
-    if (data) setPendingBills(data);
+    if (data) {
+      setPendingBills(data);
+      if (data.length > 0) {
+        setSelectedBill(data[0].id);
+        setFormData(prev => ({
+          ...prev,
+          total_amount: data[0].amount
+        }));
+      } else {
+        setSelectedBill('');
+        setFormData(prev => ({
+          ...prev,
+          total_amount: 0
+        }));
+      }
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -96,7 +132,14 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onSubmit, onClose }) => {
             <label>Tenant</label>
             <select
               value={selectedTenant}
-              onChange={(e) => setSelectedTenant(e.target.value)}
+              onChange={(e) => {
+                const tenant = tenants.find(t => t.id === e.target.value);
+                setSelectedTenant(e.target.value);
+                if (tenant) {
+                  setSelectedProperty(tenant.property_id);
+                  setSelectedBill('');
+                }
+              }}
               required
             >
               <option value="">Select Tenant</option>
@@ -116,11 +159,13 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onSubmit, onClose }) => {
               required
             >
               <option value="">Select Property</option>
-              {properties.map((property) => (
-                <option key={property.id} value={property.id}>
-                  {property.name}
-                </option>
-              ))}
+              {properties
+                .filter(property => property.id === selectedProperty)
+                .map((property) => (
+                  <option key={property.id} value={property.id}>
+                    {property.name}
+                  </option>
+                ))}
             </select>
           </div>
 

@@ -1,6 +1,6 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Alert } from '../../types/alert.ts';
-import { Link } from 'react-router-dom';
 import { formatCurrency } from '../../utils/formatters.ts';
 
 interface PaymentAlertsProps {
@@ -8,6 +8,17 @@ interface PaymentAlertsProps {
 }
 
 const PaymentAlerts: React.FC<PaymentAlertsProps> = ({ alerts }) => {
+  const navigate = useNavigate();
+
+  const handleRecordPayment = (tenantId: string) => {
+    navigate('/payments', { 
+      state: { 
+        openPaymentForm: true,
+        selectedTenantId: tenantId 
+      }
+    });
+  };
+
   if (alerts.length === 0) {
     return null;
   }
@@ -33,7 +44,12 @@ const PaymentAlerts: React.FC<PaymentAlertsProps> = ({ alerts }) => {
               <p className="alert-message">{alert.message}</p>
             </div>
             <div className="alert-footer">
-              <Link to="/payments" className="btn-primary">Record Payment</Link>
+              <button 
+                className="btn-primary"
+                onClick={() => handleRecordPayment(alert.tenant_id)}
+              >
+                Record Payment
+              </button>
             </div>
           </div>
         ))}
