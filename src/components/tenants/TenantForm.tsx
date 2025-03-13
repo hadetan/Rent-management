@@ -29,9 +29,6 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
     status: tenant?.status || 'Active',
     notes: tenant?.notes || ''
   });
-  const [showValidation, setShowValidation] = useState(false);
-
-  // Add new state for validation
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
   const [wasSubmitAttempted, setWasSubmitAttempted] = useState(false);
 
@@ -48,7 +45,6 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
     if (data) setProperties(data);
   };
 
-  // Add validation rules
   const validatePhone = (phone: string) => {
     return phone.replace(/\D/g, '').slice(0, 10);
   };
@@ -89,32 +85,6 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
     }
   };
 
-  const validateField = (name: string, value: any) => {
-    if (!value || (typeof value === 'string' && !value.trim())) {
-      setValidationErrors(prev => ({
-        ...prev,
-        [name]: 'This field is required'
-      }));
-      return false;
-    }
-
-    // Add specific validation for full name
-    if (name === 'full_name' && value.length > 50) {
-      setValidationErrors(prev => ({
-        ...prev,
-        [name]: 'Name should not exceed 50 characters'
-      }));
-      return false;
-    }
-
-    setValidationErrors(prev => {
-      const updated = { ...prev };
-      delete updated[name];
-      return updated;
-    });
-    return true;
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setWasSubmitAttempted(true);
@@ -127,7 +97,6 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
     try {
       await onSubmit(formData);
       
-      // If this is a new tenant, update property status
       if (!tenant && formData.property_id) {
         await supabase
           .from('properties')
@@ -151,7 +120,7 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
           <h2>{tenant ? 'Edit' : 'Add New'} Tenant</h2>
           <button className="close-button" onClick={onClose}>&times;</button>
         </div>
-        <form onSubmit={handleSubmit} className={showValidation ? 'show-validation' : ''}>
+        <form onSubmit={handleSubmit} noValidate>
           <div className="form-grid">
             <div className="form-group">
               <label>Full Name *</label>
@@ -386,7 +355,6 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
             />
             </div>
           </div>
-          {/* Add Document Upload section only when editing */}
           {tenant && (
             <div className="form-section">
               <h3>Documents</h3>

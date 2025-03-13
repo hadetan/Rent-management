@@ -129,7 +129,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, on
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Validate all required fields
+    // Remove form.checkValidity() check and use only our custom validation
     const isValid = [
       validateField('tenant', selectedTenant),
       validateField('property', selectedProperty),
@@ -166,7 +166,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, on
           <h2>Record Payment</h2>
           <button className="close-button" onClick={onClose}>&times;</button>
         </div>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate> {/* Add noValidate here */}
           <div className="form-group">
             <label>Tenant *</label>
             <select
@@ -180,7 +180,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, on
                   setSelectedBill('');
                 }
               }}
-              required
+              // Remove required attribute
             >
               <option value="">Select Tenant</option>
               {tenants.map((tenant) => (
@@ -202,7 +202,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, on
                 validateField('property', e.target.value);
                 setSelectedProperty(e.target.value);
               }}
-              required
+              // Remove required attribute
             >
               <option value="">Select Property</option>
               {properties
@@ -231,7 +231,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, on
                   total_amount: bill?.amount || 0
                 }));
               }}
-              required
+              // Remove required attribute
             >
               <option value="">Select Bill</option>
               {pendingBills.map((bill) => (
@@ -257,7 +257,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, on
                   total_amount: parseFloat(e.target.value)
                 });
               }}
-              required
+              // Remove required attribute
             />
             {validationMessages.amount && (
               <span className="validation-message">{validationMessages.amount}</span>
@@ -265,7 +265,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, on
           </div>
 
           <div className="form-group">
-            <label>Payment Mode *</label>
+            <label>Payment Mode</label>
             <select
               value={formData.payment_mode}
               onChange={(e) => {
@@ -275,7 +275,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, on
                   payment_mode: e.target.value as any
                 });
               }}
-              required
+              // Remove required attribute
             >
               <option value="Cash">Cash</option>
               <option value="Online">Online</option>
@@ -287,7 +287,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, on
           </div>
 
           <div className="form-group">
-            <label>Collected By *</label>
+            <label>Collected By</label>
             <select
               value={formData.payment_to}
               onChange={(e) => {
@@ -297,7 +297,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, on
                   payment_to: e.target.value as any
                 });
               }}
-              required
+              // Remove required attribute
             >
               <option value="Ahamad">Ahamad</option>
               <option value="Rehan">Rehan</option>
@@ -323,7 +323,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, on
                   payment_date: e.target.value
                 });
               }}
-              required
+              // Remove required attribute
             />
             {validationMessages.paymentDate && (
               <span className="validation-message">{validationMessages.paymentDate}</span>

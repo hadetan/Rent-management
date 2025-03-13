@@ -3,6 +3,7 @@ import { supabase } from '../../services/supabase.ts';
 import { BillFormData } from '../../types/bill.ts';
 import { Property } from '../../types/property.ts';
 import '../../styles/Bills.css';
+
 interface BillTenant {
   id: string;
   full_name: string;
@@ -26,6 +27,8 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
     amount: 0,
     due_date: new Date().toISOString().split('T')[0],
   });
+  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+  const [wasSubmitAttempted, setWasSubmitAttempted] = useState(false);
 
   useEffect(() => {
     fetchTenants();
@@ -60,8 +63,37 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
     }
   };
 
+  const validateForm = () => {
+    const errors: Record<string, string> = {};
+    
+    if (!formData.tenant_id) errors.tenant_id = 'This field is required';
+    if (!formData.property_id) errors.property_id = 'This field is required';
+    if (!formData.month) errors.month = 'This field is required';
+    if (!formData.amount || formData.amount <= 0) errors.amount = 'Please enter a valid amount';
+    if (!formData.due_date) errors.due_date = 'This field is required';
+
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const clearError = (field: string) => {
+    if (wasSubmitAttempted) {
+      setValidationErrors(prev => {
+        const updated = { ...prev };
+        delete updated[field];
+        return updated;
+      });
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setWasSubmitAttempted(true);
+    
+    if (!validateForm()) {
+      return;
+    }
+
     setLoading(true);
     try {
       const { error } = await supabase
@@ -85,12 +117,15 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
           <h2>Create New Bill</h2>
           <button className="close-button" onClick={onClose}>&times;</button>
         </div>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
           <div className="form-group">
             <label>Tenant *</label>
             <select
               value={formData.tenant_id}
-              onChange={(e) => handleTenantChange(e.target.value)}
+              onChange={(e) => {
+                handleTenantChange(e.target.value);
+                clearError('tenant_id');
+              }}
               required
             >
               <option value="">Select Tenant</option>
@@ -100,6 +135,9 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
                 </option>
               ))}
             </select>
+            {validationErrors.tenant_id && (
+              <span className="validation-message">{validationErrors.tenant_id}</span>
+            )}
           </div>
 
           <div className="form-group">
@@ -116,6 +154,9 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
                 </option>
               ))}
             </select>
+            {validationErrors.property_id && (
+              <span className="validation-message">{validationErrors.property_id}</span>
+            )}
           </div>
 
           <div className="form-group">
@@ -123,9 +164,15 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
             <input
               type="text"
               value={formData.month}
-              onChange={(e) => setFormData({ ...formData, month: e.target.value })}
+              onChange={(e) => {
+                setFormData({ ...formData, month: e.target.value });
+                clearError('month');
+              }}
               required
             />
+            {validationErrors.month && (
+              <span className="validation-message">{validationErrors.month}</span>
+            )}
           </div>
 
           <div className="form-group">
@@ -133,9 +180,15 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
             <input
               type="number"
               value={formData.amount}
-              onChange={(e) => setFormData({ ...formData, amount: parseFloat(e.target.value) })}
+              onChange={(e) => {
+                setFormData({ ...formData, amount: parseFloat(e.target.value) });
+                clearError('amount');
+              }}
               required
             />
+            {validationErrors.amount && (
+              <span className="validation-message">{validationErrors.amount}</span>
+            )}
           </div>
 
           <div className="form-group">
@@ -143,9 +196,15 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
             <input
               type="date"
               value={formData.due_date}
-              onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
+              onChange={(e) => {
+                setFormData({ ...formData, due_date: e.target.value });
+                clearError('due_date');
+              }}
               required
             />
+            {validationErrors.due_date && (
+              <span className="validation-message">{validationErrors.due_date}</span>
+            )}
           </div>
 
           <div className="form-group">

@@ -50,8 +50,8 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
     
     if (!formData.name.trim()) errors.name = 'This field is required';
     if (!formData.address.trim()) errors.address = 'This field is required';
-    if (!formData.area || formData.area <= 0) errors.area = 'Please enter a valid area';
-    if (!formData.planned_rent || formData.planned_rent <= 0) errors.planned_rent = 'Please enter a valid rent amount';
+    if (!formData.area || Number(formData.area) <= 0) errors.area = 'Please enter a valid area';
+    if (!formData.planned_rent || Number(formData.planned_rent) <= 0) errors.planned_rent = 'Please enter a valid rent amount';
 
     setValidationErrors(errors);
     return Object.keys(errors).length === 0;
@@ -67,6 +67,18 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
     }
   };
 
+  const handleNumericInput = (e: React.ChangeEvent<HTMLInputElement>, field: 'area' | 'planned_rent') => {
+    const value = e.target.value;
+    // Only allow numbers and empty string
+    if (value === '' || /^\d*$/.test(value)) {
+      setFormData({ 
+        ...formData, 
+        [field]: value === '' ? '' : parseInt(value)
+      });
+      clearError(field);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setWasSubmitAttempted(true);
@@ -77,7 +89,12 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
 
     setLoading(true);
     try {
-      await onSubmit(formData);
+      const submissionData = {
+        ...formData,
+        area: Number(formData.area),
+        planned_rent: Number(formData.planned_rent)
+      };
+      await onSubmit(submissionData);
       onClose();
     } catch (error) {
       console.error('Error submitting property:', error);
@@ -94,7 +111,8 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
           <h2>{property ? 'Edit' : 'Add New'} Property</h2>
           <button className="close-button" onClick={onClose}>&times;</button>
         </div>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
+          {/* Move form actions outside of form-grid */}
           <div className="form-grid">
             <div className="form-group">
               <label>Property Name *</label>
@@ -134,22 +152,14 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
                 placeholder="e.g., 4th Floor, Unit B"
               />
             </div>
-            </div>
 
             <div className="form-group">
               <label>Area (sq. ft.) *</label>
               <input
-                type="number"
+                type="text" // Changed from number to text for better control
                 value={formData.area}
-                onChange={(e) => {
-                  setFormData({ 
-                    ...formData, 
-                    area: parseFloat(e.target.value) || ''
-                  });
-                  clearError('area');
-                }}
+                onChange={(e) => handleNumericInput(e, 'area')}
                 min="1"
-                required
               />
               {validationErrors.area && (
                 <span className="validation-message">{validationErrors.area}</span>
@@ -159,17 +169,10 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
             <div className="form-group">
               <label>Planned Rent (₹) *</label>
               <input
-                type="number"
+                type="text" // Changed from number to text for better control
                 value={formData.planned_rent}
-                onChange={(e) => {
-                  setFormData({ 
-                    ...formData, 
-                    planned_rent: parseFloat(e.target.value) || ''
-                  });
-                  clearError('planned_rent');
-                }}
+                onChange={(e) => handleNumericInput(e, 'planned_rent')}
                 min="1"
-                required
               />
               {validationErrors.planned_rent && (
                 <span className="validation-message">{validationErrors.planned_rent}</span>
@@ -186,47 +189,47 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
                 <option value="Rented">Rented</option>
               </select>
             </div>
-          {/* </div> */}
 
-          <div className="form-group full-width">
-            <label>Address *</label>
-            <textarea
-              value={formData.address}
-              onChange={(e) => {
-                setFormData({ ...formData, address: e.target.value });
-                clearError('address');
-              }}
-              required
-              rows={3}
-            />
-            {validationErrors.address && (
-              <span className="validation-message">{validationErrors.address}</span>
-            )}
-          </div>
-
-          <div className="form-group full-width">
-            <label>Amenities</label>
-            <div className="amenities-grid">
-              {amenitiesList.map((amenity) => (
-                <label key={amenity} className="amenity-checkbox">
-                  <input
-                    type="checkbox"
-                    checked={formData.amenities.includes(amenity)}
-                    onChange={() => handleAmenityToggle(amenity)}
-                  />
-                  {amenity}
-                </label>
-              ))}
+            <div className="form-group full-width">
+              <label>Address *</label>
+              <textarea
+                value={formData.address}
+                onChange={(e) => {
+                  setFormData({ ...formData, address: e.target.value });
+                  clearError('address');
+                }}
+                required
+                rows={3}
+              />
+              {validationErrors.address && (
+                <span className="validation-message">{validationErrors.address}</span>
+              )}
             </div>
-          </div>
 
-          <div className="form-group full-width">
-            <label>Notes</label>
-            <textarea
-              value={formData.notes}
-              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              rows={3}
-            />
+            <div className="form-group full-width">
+              <label>Amenities</label>
+              <div className="amenities-grid">
+                {amenitiesList.map((amenity) => (
+                  <label key={amenity} className="amenity-checkbox">
+                    <input
+                      type="checkbox"
+                      checked={formData.amenities.includes(amenity)}
+                      onChange={() => handleAmenityToggle(amenity)}
+                    />
+                    {amenity}
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div className="form-group full-width">
+              <label>Notes</label>
+              <textarea
+                value={formData.notes}
+                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                rows={3}
+              />
+            </div>
           </div>
 
           <div className="form-actions">
