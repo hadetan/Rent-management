@@ -275,7 +275,7 @@
 
 .bills-page {
   padding: 20px;
-  background-color: var(--bgc);
+  /* background-color: var(--bgc); */
   border-radius: 5px;
 }
 
