@@ -251,13 +251,14 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, on
               type="number"
               value={formData.total_amount}
               onChange={(e) => {
-                validateField('amount', e.target.value);
+                const value = Math.max(0, parseFloat(e.target.value) || 0);
+                validateField('amount', value);
                 setFormData({
                   ...formData,
-                  total_amount: parseFloat(e.target.value)
+                  total_amount: value
                 });
               }}
-              // Remove required attribute
+              min="0"
             />
             {validationMessages.amount && (
               <span className="validation-message">{validationMessages.amount}</span>
@@ -317,13 +318,19 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, on
               type="date"
               value={formData.payment_date}
               onChange={(e) => {
+                // Validate year is not more than 4 digits
+                const date = new Date(e.target.value);
+                const year = date.getFullYear();
+                if (year > 9999) {
+                  return; // Don't update if year is more than 4 digits
+                }
                 validateField('paymentDate', e.target.value);
                 setFormData({
                   ...formData,
                   payment_date: e.target.value
                 });
               }}
-              // Remove required attribute
+              max="9999-12-31" // Add max date attribute
             />
             {validationMessages.paymentDate && (
               <span className="validation-message">{validationMessages.paymentDate}</span>

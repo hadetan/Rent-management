@@ -181,9 +181,11 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
               type="number"
               value={formData.amount}
               onChange={(e) => {
-                setFormData({ ...formData, amount: parseFloat(e.target.value) });
+                const value = Math.max(0, parseFloat(e.target.value) || 0);
+                setFormData({ ...formData, amount: value });
                 clearError('amount');
               }}
+              min="0"
               required
             />
             {validationErrors.amount && (
@@ -197,9 +199,16 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
               type="date"
               value={formData.due_date}
               onChange={(e) => {
+                // Validate year is not more than 4 digits
+                const date = new Date(e.target.value);
+                const year = date.getFullYear();
+                if (year > 9999) {
+                  return; // Don't update if year is more than 4 digits
+                }
                 setFormData({ ...formData, due_date: e.target.value });
                 clearError('due_date');
               }}
+              max="9999-12-31" // Add max date attribute
               required
             />
             {validationErrors.due_date && (
