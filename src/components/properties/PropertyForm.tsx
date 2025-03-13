@@ -9,13 +9,15 @@ interface PropertyFormProps {
 
 const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose }) => {
   const [loading, setLoading] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+  const [wasSubmitAttempted, setWasSubmitAttempted] = useState(false);
   const [formData, setFormData] = useState({
     name: property?.name || '',
     address: property?.address || '',
     property_type: property?.property_type || 'Apartment' as PropertyType,
     floor_unit: property?.floor_unit || '',
-    area: property?.area || 0,
-    planned_rent: property?.planned_rent || 0,
+    area: property?.area || '',  // Change initial value from 0 to empty string
+    planned_rent: property?.planned_rent || '', // Change initial value from 0 to empty string
     amenities: property?.amenities || [],
     status: property?.status || 'Vacant',
     date_added: property?.date_added || new Date().toISOString().split('T')[0],
@@ -43,8 +45,36 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
     setFormData({ ...formData, amenities: updatedAmenities });
   };
 
+  const validateForm = () => {
+    const errors: Record<string, string> = {};
+    
+    if (!formData.name.trim()) errors.name = 'This field is required';
+    if (!formData.address.trim()) errors.address = 'This field is required';
+    if (!formData.area || formData.area <= 0) errors.area = 'Please enter a valid area';
+    if (!formData.planned_rent || formData.planned_rent <= 0) errors.planned_rent = 'Please enter a valid rent amount';
+
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const clearError = (field: string) => {
+    if (wasSubmitAttempted) {
+      setValidationErrors(prev => {
+        const updated = { ...prev };
+        delete updated[field];
+        return updated;
+      });
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setWasSubmitAttempted(true);
+    
+    if (!validateForm()) {
+      return;
+    }
+
     setLoading(true);
     try {
       await onSubmit(formData);
@@ -71,9 +101,15 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
               <input
                 type="text"
                 value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                onChange={(e) => {
+                  setFormData({ ...formData, name: e.target.value });
+                  clearError('name');
+                }}
                 required
               />
+              {validationErrors.name && (
+                <span className="validation-message">{validationErrors.name}</span>
+              )}
             </div>
 
             <div className="form-group">
@@ -105,10 +141,19 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
               <input
                 type="number"
                 value={formData.area}
-                onChange={(e) => setFormData({ ...formData, area: parseFloat(e.target.value) })}
+                onChange={(e) => {
+                  setFormData({ 
+                    ...formData, 
+                    area: parseFloat(e.target.value) || ''
+                  });
+                  clearError('area');
+                }}
+                min="1"
                 required
-                min="0"
               />
+              {validationErrors.area && (
+                <span className="validation-message">{validationErrors.area}</span>
+              )}
             </div>
 
             <div className="form-group">
@@ -116,10 +161,19 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
               <input
                 type="number"
                 value={formData.planned_rent}
-                onChange={(e) => setFormData({ ...formData, planned_rent: parseFloat(e.target.value) })}
+                onChange={(e) => {
+                  setFormData({ 
+                    ...formData, 
+                    planned_rent: parseFloat(e.target.value) || ''
+                  });
+                  clearError('planned_rent');
+                }}
+                min="1"
                 required
-                min="0"
               />
+              {validationErrors.planned_rent && (
+                <span className="validation-message">{validationErrors.planned_rent}</span>
+              )}
             </div>
 
             <div className="form-group">
@@ -138,10 +192,16 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
             <label>Address *</label>
             <textarea
               value={formData.address}
-              onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+              onChange={(e) => {
+                setFormData({ ...formData, address: e.target.value });
+                clearError('address');
+              }}
               required
               rows={3}
             />
+            {validationErrors.address && (
+              <span className="validation-message">{validationErrors.address}</span>
+            )}
           </div>
 
           <div className="form-group full-width">

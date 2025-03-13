@@ -1,5 +1,7 @@
 .tenants-page {
   padding: 20px;
+  background-color: var(--bgc);
+  border-radius: 5px;
 }
 
 .tenants-header {
@@ -92,6 +94,24 @@
   padding: 8px;
   border: 1px solid #ddd;
   border-radius: 4px;
+}
+
+/* Remove invalid input styles */
+.form-group input:invalid,
+.form-group select:invalid {
+  border-color: #ddd;  /* Reset to default border color */
+}
+
+/* Update validation message style */
+.validation-message {
+  color: #dc3545;
+  font-size: 0.8em;
+  margin-top: 4px;
+  display: none; /* Hide by default */
+}
+
+.show-validation .validation-message {
+  display: block; /* Show when parent has show-validation class */
 }
 
 .form-grid {
@@ -252,4 +272,18 @@
   .close-button {
     font-size: 20px;
   }
+}
+
+.form-hint {
+  color: #666;
+  font-size: 0.8em;
+  margin-top: 4px;
+  display: block;
+}
+
+/* Remove browser default validation styling */
+input:invalid,
+select:invalid {
+  box-shadow: none;
+  border-color: #ddd;
 }

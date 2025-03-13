@@ -15,21 +15,32 @@ const PropertyList: React.FC<PropertyListProps> = ({ properties, onEdit, onDelet
     setSelectedProperty(property);
   };
 
+  const truncateText = (text: string, maxLength: number) => {
+    return text.length > maxLength ? `${text.substring(0, maxLength)}...` : text;
+  };
+
   return (
     <>
       <div className="property-list">
         {properties.map((property) => (
           <div key={property.id} className="property-card">
             <div className="property-header">
-              <h3>{property.name}</h3>
+              <h3>{truncateText(property.name, 30)}</h3>
               <span className={`status ${property.status.toLowerCase()}`}>
                 {property.status}
               </span>
             </div>
             <div className="property-details">
-              <p>{property.address}</p>
+              <p className="truncate-text" title={property.address}>
+                {truncateText(property.address, 50)}
+              </p>
               <p>Type: {property.property_type}</p>
               <p>Rent: ₹{property.planned_rent}</p>
+              {property.notes && (
+                <p className="truncate-text" title={property.notes}>
+                  Notes: {truncateText(property.notes, 40)}
+                </p>
+              )}
             </div>
             <div className="property-actions">
               <button onClick={() => handlePropertyClick(property)} className="btn-view">
@@ -39,11 +50,7 @@ const PropertyList: React.FC<PropertyListProps> = ({ properties, onEdit, onDelet
                 Edit
               </button>
               <button 
-                onClick={() => {
-                  if (window.confirm('Are you sure you want to delete this property?')) {
-                    onDelete(property.id);
-                  }
-                }} 
+                onClick={() => onDelete(property.id)} 
                 className="btn-delete"
               >
                 Delete

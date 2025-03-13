@@ -1,5 +1,7 @@
 .properties-page {
   padding: 20px;
+  background-color: var(--bgc);
+  border-radius: 5px;
 }
 
 .properties-header {
@@ -174,4 +176,21 @@ textarea {
   .close-button {
     font-size: 20px;
   }
+}
+
+.property-details {
+  margin: 15px 0;
+  color: #666;
+}
+
+.property-details p {
+  margin: 5px 0;
+}
+
+.truncate-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  display: block;
 }

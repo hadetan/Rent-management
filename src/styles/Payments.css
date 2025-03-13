@@ -1,5 +1,7 @@
 .payments-page {
   padding: 20px;
+  background-color: var(--bgc);
+  border-radius: 5px;
 }
 
 .payments-header {
@@ -164,4 +166,18 @@ html {
   .close-button {
     font-size: 20px;
   }
+}
+
+.validation-message {
+  color: #dc3545;
+  font-size: 0.8em;
+  margin-top: 4px;
+  display: block;
+  transition: all 0.2s ease;
+}
+
+/* Remove these styles or override them */
+.form-group input:invalid,
+.form-group select:invalid {
+  border-color: #ddd !important; /* Use !important to ensure it overrides browser defaults */
 }

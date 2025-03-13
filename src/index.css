@@ -42,3 +42,7 @@ code {
   align-items: center;
   justify-content: center;
 }
+
+:root {
+  --bgc: #1cc8c54d
+}

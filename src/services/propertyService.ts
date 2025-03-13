@@ -99,32 +99,13 @@ export const propertyService = {
   },
 
   async deleteProperty(id: string) {
-    try {
-      // First, check for active tenants
-      const { data: tenants, error: tenantError } = await supabase
-        .from('tenants')
-        .select('id, status')
-        .eq('property_id', id)
-        .eq('status', 'Active');
+    const { error } = await supabase
+      .from('properties')
+      .delete()
+      .eq('id', id);
 
-      if (tenantError) throw tenantError;
-
-      if (tenants && tenants.length > 0) {
-        throw new Error('Cannot delete property with active tenants. Please remove or deactivate tenants first.');
-      }
-
-      // If no active tenants, proceed with deletion
-      const { error } = await supabase
-        .from('properties')
-        .delete()
-        .eq('id', id);
-
-      if (error) throw error;
-
-      return { success: true };
-    } catch (error) {
-      console.error('Error in deleteProperty:', error);
-      throw error;
+    if (error) {
+      throw new Error(`Error deleting property: ${error.message}`);
     }
   }
 };

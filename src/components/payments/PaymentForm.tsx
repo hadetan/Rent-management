@@ -28,6 +28,17 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, on
     notes: ''
   });
 
+  // Add validation message states
+  const [validationMessages, setValidationMessages] = useState({
+    tenant: '',
+    property: '',
+    bill: '',
+    amount: '',
+    paymentMode: '',
+    paymentTo: '',
+    paymentDate: ''
+  });
+
   useEffect(() => {
     fetchTenants();
     fetchProperties();
@@ -101,8 +112,36 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, on
     }
   };
 
+  const validateField = (name: string, value: any) => {
+    if (!value || (typeof value === 'string' && !value.trim())) {
+      setValidationMessages(prev => ({
+        ...prev,
+        [name]: 'This field is required'
+      }));
+      return false;
+    }
+    setValidationMessages(prev => ({
+      ...prev,
+      [name]: ''
+    }));
+    return true;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Validate all required fields
+    const isValid = [
+      validateField('tenant', selectedTenant),
+      validateField('property', selectedProperty),
+      validateField('bill', selectedBill),
+      validateField('amount', formData.total_amount),
+      validateField('paymentMode', formData.payment_mode),
+      validateField('paymentTo', formData.payment_to),
+      validateField('paymentDate', formData.payment_date)
+    ].every(Boolean);
+
+    if (!isValid) return;
+
     setLoading(true);
     try {
       await onSubmit({
@@ -129,10 +168,11 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, on
         </div>
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label>Tenant</label>
+            <label>Tenant *</label>
             <select
               value={selectedTenant}
               onChange={(e) => {
+                validateField('tenant', e.target.value);
                 const tenant = tenants.find(t => t.id === e.target.value);
                 setSelectedTenant(e.target.value);
                 if (tenant) {
@@ -149,13 +189,19 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, on
                 </option>
               ))}
             </select>
+            {validationMessages.tenant && (
+              <span className="validation-message">{validationMessages.tenant}</span>
+            )}
           </div>
 
           <div className="form-group">
-            <label>Property</label>
+            <label>Property *</label>
             <select
               value={selectedProperty}
-              onChange={(e) => setSelectedProperty(e.target.value)}
+              onChange={(e) => {
+                validateField('property', e.target.value);
+                setSelectedProperty(e.target.value);
+              }}
               required
             >
               <option value="">Select Property</option>
@@ -167,13 +213,17 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, on
                   </option>
                 ))}
             </select>
+            {validationMessages.property && (
+              <span className="validation-message">{validationMessages.property}</span>
+            )}
           </div>
 
           <div className="form-group">
-            <label>Bill</label>
+            <label>Bill *</label>
             <select
               value={selectedBill}
               onChange={(e) => {
+                validateField('bill', e.target.value);
                 const bill = pendingBills.find(b => b.id === e.target.value);
                 setSelectedBill(e.target.value);
                 setFormData(prev => ({
@@ -190,45 +240,63 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, on
                 </option>
               ))}
             </select>
+            {validationMessages.bill && (
+              <span className="validation-message">{validationMessages.bill}</span>
+            )}
           </div>
 
           <div className="form-group">
-            <label>Amount</label>
+            <label>Amount *</label>
             <input
               type="number"
               value={formData.total_amount}
-              onChange={(e) => setFormData({
-                ...formData,
-                total_amount: parseFloat(e.target.value)
-              })}
+              onChange={(e) => {
+                validateField('amount', e.target.value);
+                setFormData({
+                  ...formData,
+                  total_amount: parseFloat(e.target.value)
+                });
+              }}
               required
             />
+            {validationMessages.amount && (
+              <span className="validation-message">{validationMessages.amount}</span>
+            )}
           </div>
 
           <div className="form-group">
-            <label>Payment Mode</label>
+            <label>Payment Mode *</label>
             <select
               value={formData.payment_mode}
-              onChange={(e) => setFormData({
-                ...formData,
-                payment_mode: e.target.value as any
-              })}
+              onChange={(e) => {
+                validateField('paymentMode', e.target.value);
+                setFormData({
+                  ...formData,
+                  payment_mode: e.target.value as any
+                });
+              }}
               required
             >
               <option value="Cash">Cash</option>
               <option value="Online">Online</option>
               <option value="Other">Other</option>
             </select>
+            {validationMessages.paymentMode && (
+              <span className="validation-message">{validationMessages.paymentMode}</span>
+            )}
           </div>
 
           <div className="form-group">
-            <label>Collected By</label>
+            <label>Collected By *</label>
             <select
               value={formData.payment_to}
-              onChange={(e) => setFormData({
-                ...formData,
-                payment_to: e.target.value as any
-              })}
+              onChange={(e) => {
+                validateField('paymentTo', e.target.value);
+                setFormData({
+                  ...formData,
+                  payment_to: e.target.value as any
+                });
+              }}
               required
             >
               <option value="Ahamad">Ahamad</option>
@@ -238,19 +306,28 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, on
               <option value="Asad">Asad</option>
               <option value="Other">Other</option>
             </select>
+            {validationMessages.paymentTo && (
+              <span className="validation-message">{validationMessages.paymentTo}</span>
+            )}
           </div>
 
           <div className="form-group">
-            <label>Payment Date</label>
+            <label>Payment Date *</label>
             <input
               type="date"
               value={formData.payment_date}
-              onChange={(e) => setFormData({
-                ...formData,
-                payment_date: e.target.value
-              })}
+              onChange={(e) => {
+                validateField('paymentDate', e.target.value);
+                setFormData({
+                  ...formData,
+                  payment_date: e.target.value
+                });
+              }}
               required
             />
+            {validationMessages.paymentDate && (
+              <span className="validation-message">{validationMessages.paymentDate}</span>
+            )}
           </div>
 
           <div className="form-group">

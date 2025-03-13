@@ -67,8 +67,13 @@
   transition: background-color 0.2s;
 }
 
-.bill-actions {
+/* .bill-actions {
+
   gap: 8px;
+} */
+
+.bill-actions button {
+  margin: 0 5px 0 0;
 }
 
 .status-badge {
@@ -270,6 +275,8 @@
 
 .bills-page {
   padding: 20px;
+  background-color: var(--bgc);
+  border-radius: 5px;
 }
 
 /* .bill-table th {
