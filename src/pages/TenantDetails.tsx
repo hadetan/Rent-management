@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { supabase } from '../services/supabase.ts';
 import { Tenant } from '../types/tenant.ts';
 import { formatCurrency, getOrdinalSuffix } from '../utils/formatters.ts';
@@ -62,20 +62,39 @@ const TenantDetails: React.FC = () => {
             <p><strong>Emergency Contact:</strong> {tenant.emergency_contact || 'N/A'}</p>
             <p><strong>Aadhar No:</strong> {tenant.aadhar_no}</p>
             <p><strong>PAN No:</strong> {tenant.pan_no || 'N/A'}</p>
+            <p><strong>Status:</strong> <span className={`status ${tenant.status.toLowerCase()}`}>{tenant.status}</span></p>
           </div>
         </div>
 
-        <div className="detail-card">
-          <h3>Lease Information</h3>
-          <div className="detail-content">
-            <p><strong>Property:</strong> {tenant.property?.name}</p>
-            <p><strong>Monthly Rent:</strong> {formatCurrency(tenant.monthly_rent)}</p>
-            <p><strong>Security Deposit:</strong> {formatCurrency(tenant.security_deposit)}</p>
-            <p><strong>Start Date:</strong> {new Date(tenant.start_date).toLocaleDateString()}</p>
-            <p><strong>End Date:</strong> {tenant.end_date ? new Date(tenant.end_date).toLocaleDateString() : 'N/A'}</p>
-            <p><strong>Payment Due Date:</strong> {getOrdinalSuffix(tenant.payment_due_date)} of every month</p>
+        {tenant.status === 'Active' ? (
+          <div className="detail-card">
+            <h3>Current Lease Information</h3>
+            <div className="detail-content">
+              <p><strong>Property:</strong> {tenant.property?.name}</p>
+              <p><strong>Monthly Rent:</strong> {formatCurrency(tenant.monthly_rent)}</p>
+              <p><strong>Security Deposit:</strong> {formatCurrency(tenant.security_deposit)}</p>
+              <p><strong>Start Date:</strong> {new Date(tenant.start_date).toLocaleDateString()}</p>
+              <p><strong>End Date:</strong> {tenant.end_date ? new Date(tenant.end_date).toLocaleDateString() : 'N/A'}</p>
+              <p><strong>Payment Due Date:</strong> {getOrdinalSuffix(tenant.payment_due_date)} of every month</p>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="detail-card">
+            <h3>Previous Lease Information</h3>
+            <div className="detail-content">
+              <p><strong>Last Property:</strong> {tenant.property?.name || 'Unknown'}</p>
+              <p><strong>Last Active Period:</strong></p>
+              <p>{new Date(tenant.start_date).toLocaleDateString()} - {tenant.end_date ? new Date(tenant.end_date).toLocaleDateString() : 'N/A'}</p>
+              <div className="inactive-notice">
+                ℹ️ This tenant is no longer active. 
+                <Link to="/settlements" className="settlements-link">
+                  Check the Settlements page
+                </Link> 
+                for any outstanding balances.
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="detail-card documents-section">
           <h3>Documents</h3>

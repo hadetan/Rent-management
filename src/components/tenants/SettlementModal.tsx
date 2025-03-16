@@ -72,6 +72,14 @@ const SettlementModal: React.FC<SettlementModalProps> = ({ tenant, onClose, onDe
   const remainingAfterDeposit = Math.max(0, currentBalance - securityDeposit);
   const finalOutstanding = Math.max(0, remainingAfterDeposit - additionalPayment);
 
+  const handleAdditionalPaymentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const inputValue = Math.max(0, parseFloat(e.target.value) || 0);
+    // Limit the input to not exceed the remaining amount after deposit
+    const maxAllowedPayment = remainingAfterDeposit;
+    const validatedValue = Math.min(inputValue, maxAllowedPayment);
+    setAdditionalPayment(validatedValue);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -161,9 +169,14 @@ const SettlementModal: React.FC<SettlementModalProps> = ({ tenant, onClose, onDe
               <input
                 type="number"
                 value={additionalPayment}
-                onChange={(e) => setAdditionalPayment(Math.max(0, parseFloat(e.target.value) || 0))}
+                onChange={handleAdditionalPaymentChange}
                 min="0"
+                max={remainingAfterDeposit} // Add max attribute
+                step="any" // Allow decimal values
               />
+              {/* <span className="form-hint">
+                Maximum allowed: {formatCurrency(remainingAfterDeposit)}
+              </span> */}
             </div>
             <div className="detail-row final-settlement">
               <label>Final Outstanding Amount:</label>

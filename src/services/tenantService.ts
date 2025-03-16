@@ -4,6 +4,43 @@ import { Tenant } from '../types/tenant.ts';
 export const tenantService = {
   // ...existing code...
 
+  async addTenant(data: any) {
+    try {
+      // Create tenant
+      const { data: tenant, error: tenantError } = await supabase
+        .from('tenants')
+        .insert([data])
+        .select()
+        .single();
+
+      if (tenantError) throw tenantError;
+
+      // Generate initial bill
+      const currentMonth = new Date().toLocaleString('default', { month: 'long', year: 'numeric' });
+      const dueDate = new Date();
+      dueDate.setMonth(dueDate.getMonth() + 1);
+      dueDate.setDate(0); // Last day of current month
+
+      const { error: billError } = await supabase
+        .from('bills')
+        .insert([{
+          tenant_id: tenant.id,
+          property_id: data.property_id,
+          amount: data.monthly_rent,
+          month: currentMonth,
+          due_date: dueDate.toISOString().split('T')[0],
+          status: 'Due'
+        }]);
+
+      if (billError) throw billError;
+
+      return tenant;
+    } catch (error) {
+      console.error('Error in addTenant:', error);
+      throw error;
+    }
+  },
+
   async deleteTenant(id: string) {
     try {
       // First, delete related documents
@@ -142,5 +179,20 @@ export const tenantService = {
       console.error('Error in getOutstandingSettlements:', err);
       throw err;
     }
-  }
+  },
+
+  async deleteTenantSettlements(tenantId: string) {
+    try {
+      const { error } = await supabase
+        .from('tenant_settlements')
+        .delete()
+        .eq('tenant_id', tenantId);
+
+      if (error) throw error;
+      return { success: true };
+    } catch (err: any) {
+      console.error('Error deleting settlements:', err);
+      throw err;
+    }
+  },
 };

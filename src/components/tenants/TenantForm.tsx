@@ -43,12 +43,52 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
   }, []);
 
   const fetchAvailableProperties = async () => {
-    const { data } = await supabase
-      .from('properties')
-      .select('*')
-      .or(`status.eq.Vacant${tenant ? `,id.eq.${tenant.property_id}` : ''}`);
-    
-    if (data) setProperties(data);
+    try {
+      // Get all properties with their tenant information
+      const { data: allProperties } = await supabase
+        .from('properties')
+        .select(`
+          *,
+          tenants (
+            id,
+            status
+          )
+        `);
+
+      if (!allProperties) return;
+
+      // Filter properties:
+      // 1. Include vacant properties
+      // 2. For active tenants, include their current property
+      const availableProperties = allProperties.filter(property => {
+        // If editing an active tenant, only show their current property
+        if (tenant?.status === 'Active') {
+          return property.id === tenant.property_id;
+        }
+
+        // For new tenants or inactive tenants:
+        // Show only vacant properties or the property they were last in (if it's still vacant)
+        if (property.status === 'Vacant') {
+          return true;
+        }
+
+        // Include their previous property if they're being edited
+        if (tenant && property.id === tenant.property_id) {
+          // Only if the property is not occupied by another active tenant
+          const hasOtherActiveTenant = property.tenants?.some(t => 
+            t.status === 'Active' && t.id !== tenant.id
+          );
+          return !hasOtherActiveTenant;
+        }
+
+        return false;
+      });
+
+      setProperties(availableProperties);
+    } catch (error) {
+      console.error('Error fetching properties:', error);
+      alert('Error loading properties');
+    }
   };
 
   const validatePhone = (phone: string) => {
@@ -229,7 +269,7 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
                   clearError('property_id');
                 }}
                 required
-                disabled={!!tenant}
+                disabled={tenant?.status === 'Active'} // Only disable for active tenants
               >
                 <option value="">Select Property</option>
                 {properties.map((property) => (

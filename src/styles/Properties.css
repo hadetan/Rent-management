@@ -31,6 +31,25 @@
   margin-bottom: 15px;
 }
 
+.property-title {
+  color: #333;
+  margin: 0;
+  transition: color 0.2s;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.property-header.clickable:hover .property-title {
+  color: #007bff;
+}
+
+.property-header.clickable {
+  padding: 5px 0;
+  transition: all 0.2s ease;
+}
+
 .status {
   padding: 4px 8px;
   border-radius: 4px;

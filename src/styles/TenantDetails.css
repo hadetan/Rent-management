@@ -50,6 +50,16 @@
   grid-column: 1 / -1;
 }
 
+.settlements-link {
+  color: #007bff;
+  text-decoration: none;
+  margin: 0 5px;
+}
+
+.settlements-link:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 768px) {
   .details-grid {
     grid-template-columns: 1fr;

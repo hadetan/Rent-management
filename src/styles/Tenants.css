@@ -414,3 +414,36 @@ select:invalid {
   font-weight: 700;
   font-size: 1.1em;
 }
+
+.tenant-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.tenant-group {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.group-header {
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+.group-header h2 {
+  color: #333;
+  font-size: 1.5em;
+  margin: 0;
+}
+
+.no-tenants {
+  text-align: center;
+  padding: 20px;
+  color: #666;
+  background: #f8f9fa;
+  border-radius: 4px;
+}

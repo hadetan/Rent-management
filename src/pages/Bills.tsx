@@ -6,17 +6,9 @@ import LoadingSpinner from '../components/shared/LoadingSpinner.tsx';
 import ErrorMessage from '../components/shared/ErrorMessage.tsx';
 import '../styles/Bills.css';
 
-const Bills = () => {
+const Bills: React.FC = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const { bills, loading, error, generateMonthlyBills, updateBill, deleteBill } = useBills();
-
-  const handleGenerateBills = async () => {
-    try {
-      await generateMonthlyBills();
-    } catch (err) {
-      console.error('Error generating bills:', err);
-    }
-  };
+  const { bills, loading, error, updateBill, deleteBill } = useBills();
 
   if (loading) return <LoadingSpinner />;
   if (error) return <ErrorMessage message={error.message} />;
@@ -25,14 +17,9 @@ const Bills = () => {
     <div className="bills-page">
       <div className="bills-header">
         <h1>Bills</h1>
-        <div className="bills-actions">
-          <button className="btn-secondary" onClick={handleGenerateBills}>
-            Generate Monthly Bills
-          </button>
-          <button className="btn-primary" onClick={() => setIsFormOpen(true)}>
-            Create Bill
-          </button>
-        </div>
+        <button className="btn-primary" onClick={() => setIsFormOpen(true)}>
+          Create Bill
+        </button>
       </div>
 
       <BillList

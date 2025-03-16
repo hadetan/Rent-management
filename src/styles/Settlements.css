@@ -9,6 +9,7 @@
   margin-top: 20px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
   overflow-x: auto;
+  border-top: 1px solid #eee;
 }
 
 .settlements-table table {
@@ -53,6 +54,89 @@
   text-align: center;
   padding: 40px;
   color: #666;
+}
+
+.tenant-settlements-group {
+  background: white;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.tenant-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  overflow-x: scroll;
+}
+
+.tenant-header:hover {
+  background: #f8f9fa;
+}
+
+.tenant-info h3 {
+  margin: 0;
+  color: #333;
+}
+
+.tenant-contact {
+  display: flex;
+  gap: 15px;
+  margin-top: 5px;
+  color: #666;
+  font-size: 0.9em;
+}
+
+.tenant-summary {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.total-outstanding {
+  font-weight: 500;
+  color: #dc3545;
+}
+
+.settlement-count {
+  color: #666;
+  font-size: 0.9em;
+}
+
+.settlements-list {
+  margin-top: 20px;
+}
+
+.settlements-header .btn-delete {
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.settlements-header .btn-delete:hover {
+  background: #c82333;
+}
+
+.tenant-summary .btn-delete {
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.tenant-summary .btn-delete:hover {
+  background: #c82333;
 }
 
 @media (max-width: 768px) {
