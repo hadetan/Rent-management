@@ -1,0 +1,62 @@
+.settlements-page {
+  padding: 20px;
+}
+
+.settlements-table {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  overflow-x: auto;
+}
+
+.settlements-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.settlements-table th,
+.settlements-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.settlements-table th {
+  background: #f8f9fa;
+  font-weight: 500;
+}
+
+.email {
+  color: #666;
+  font-size: 0.9em;
+}
+
+.status-badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+
+.status-badge.pending {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.status-badge.cleared {
+  background: #d4edda;
+  color: #155724;
+}
+
+.no-settlements {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+}
+
+@media (max-width: 768px) {
+  .settlements-table {
+    font-size: 0.9em;
+  }
+}

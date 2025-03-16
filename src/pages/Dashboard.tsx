@@ -13,6 +13,7 @@ import { alertService } from '../services/alertService.ts';
 import { Alert } from '../types/alert.ts';
 import '../styles/Dashboard.css';
 import '../styles/PaymentAlerts.css';
+import OutstandingSettlements from '../components/dashboard/OutstandingSettlements.tsx';
 
 const Dashboard = () => {
   const { stats, loading, error } = useDashboardStats();
@@ -103,6 +104,8 @@ const Dashboard = () => {
         <PropertyStatus data={stats.propertyStatus} />
       </div>
 
+      <OutstandingSettlements />
+      
       <LeaseEndingAlerts leases={stats.upcomingLeaseEndings} />
       
       <PaymentHistory data={stats.recentPayments} />

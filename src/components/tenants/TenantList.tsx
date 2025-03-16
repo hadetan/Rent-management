@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Tenant } from '../../types/tenant';
 import { Link } from 'react-router-dom';
+import SettlementModal from './SettlementModal.tsx';
+import { tenantService } from '../../services/tenantService.ts';
 
 interface TenantListProps {
   tenants: Tenant[];
@@ -9,12 +11,20 @@ interface TenantListProps {
 }
 
 const TenantList: React.FC<TenantListProps> = ({ tenants, onEdit, onDelete }) => {
+  const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
+
+  const truncateText = (text: string, maxLength: number = 25) => {
+    return text.length > maxLength ? `${text.substring(0, maxLength)}...` : text;
+  };
+
   return (
     <div className="tenant-list">
       {tenants.map((tenant) => (
         <div key={tenant.id} className="tenant-card">
           <div className="tenant-header">
-            <h3>{tenant.full_name}</h3>
+            <h3 className="truncate-text" title={tenant.full_name}>
+              {truncateText(tenant.full_name)}
+            </h3>
             <span className={`status ${tenant.status.toLowerCase()}`}>
               {tenant.status}
             </span>
@@ -43,6 +53,12 @@ const TenantList: React.FC<TenantListProps> = ({ tenants, onEdit, onDelete }) =>
               Edit
             </button>
             <button 
+              onClick={() => setSelectedTenant(tenant)}
+              className="btn-warning"
+            >
+              Deboard
+            </button>
+            <button 
               onClick={() => {
                 if (window.confirm('Are you sure you want to delete this tenant?')) {
                   onDelete(tenant.id);
@@ -55,6 +71,23 @@ const TenantList: React.FC<TenantListProps> = ({ tenants, onEdit, onDelete }) =>
           </div>
         </div>
       ))}
+
+      {selectedTenant && (
+        <SettlementModal
+          tenant={selectedTenant}
+          onClose={() => setSelectedTenant(null)}
+          onDeboard={async (settlementData) => {
+            try {
+              await tenantService.deboardTenant(selectedTenant.id, settlementData);
+              // Don't delete the tenant, just update their status
+              window.location.reload(); // Refresh to show updated status
+            } catch (error: any) {
+              console.error('Error in settlement:', error);
+              alert(error.message || 'Failed to process settlement');
+            }
+          }}
+        />
+      )}
     </div>
   );
 };

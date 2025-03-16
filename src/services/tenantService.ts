@@ -62,5 +62,84 @@ export const tenantService = {
     }
   },
 
-  // ...existing code...
+  async deboardTenant(id: string, settlementData: any) {
+    try {
+      // Create settlement record first
+      const { data: settlementRecord, error: settlementError } = await supabase
+        .from('tenant_settlements')
+        .insert([{
+          tenant_id: id,
+          property_id: settlementData.property_id,
+          total_amount: settlementData.total_amount,
+          paid_amount: settlementData.paid_amount,
+          outstanding_amount: settlementData.outstanding_amount,
+          security_deposit: settlementData.security_deposit,
+          settlement_date: new Date().toISOString().split('T')[0],
+          settlement_notes: settlementData.settlement_notes,
+          status: 'Pending'  // Always set to Pending when there's outstanding amount
+        }])
+        .select();
+
+      if (settlementError) throw settlementError;
+
+      // Update tenant status to Inactive
+      const { error: tenantError } = await supabase
+        .from('tenants')
+        .update({ status: 'Inactive' })
+        .eq('id', id);
+
+      if (tenantError) throw tenantError;
+
+      // Update property status to Vacant
+      const { error: propertyError } = await supabase
+        .from('properties')
+        .update({ status: 'Vacant' })
+        .eq('id', settlementData.property_id);
+
+      if (propertyError) throw propertyError;
+
+      // Update bills status to Cancelled
+      const { error: billsError } = await supabase
+        .from('bills')
+        .update({ status: 'Cancelled' })
+        .eq('tenant_id', id)
+        .eq('status', 'Due');
+
+      if (billsError) throw billsError;
+
+      return { success: true, data: settlementRecord };
+    } catch (err: any) {
+      console.error('Error in deboardTenant:', err);
+      throw err;
+    }
+  },
+
+  async getOutstandingSettlements() {
+    try {
+      const { data, error } = await supabase
+        .from('tenant_settlements')
+        .select(`
+          *,
+          tenant:tenants (
+            id,
+            full_name,
+            phone,
+            email
+          ),
+          property:properties (
+            id,
+            name
+          )
+        `)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      
+      console.log('Settlements data:', data); // Debug log
+      return data || [];
+    } catch (err) {
+      console.error('Error in getOutstandingSettlements:', err);
+      throw err;
+    }
+  }
 };

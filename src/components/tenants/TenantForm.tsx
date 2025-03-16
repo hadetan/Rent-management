@@ -13,6 +13,13 @@ interface TenantFormProps {
 const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) => {
   const [loading, setLoading] = useState(false);
   const [properties, setProperties] = useState<Property[]>([]);
+
+  const calculateEndDate = (startDate: string): string => {
+    const date = new Date(startDate);
+    date.setMonth(date.getMonth() + 11);
+    return date.toISOString().split('T')[0];
+  };
+
   const [formData, setFormData] = useState({
     full_name: tenant?.full_name || '',
     phone: tenant?.phone || '',
@@ -21,12 +28,11 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
     aadhar_no: tenant?.aadhar_no || '',
     pan_no: tenant?.pan_no || '',
     start_date: tenant?.start_date || new Date().toISOString().split('T')[0],
-    end_date: tenant?.end_date || '',
+    end_date: tenant?.end_date || calculateEndDate(new Date().toISOString().split('T')[0]),
     monthly_rent: tenant?.monthly_rent || 0,
     security_deposit: tenant?.security_deposit || 0,
     payment_due_date: tenant?.payment_due_date || 5,
     property_id: tenant?.property_id || '',
-    status: tenant?.status || 'Active',
     notes: tenant?.notes || ''
   });
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
@@ -58,7 +64,6 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
     
     if (!formData.full_name.trim()) errors.full_name = 'This field is required';
     if (!formData.phone.trim()) errors.phone = 'This field is required';
-    if (!formData.aadhar_no.trim()) errors.aadhar_no = 'This field is required';
     if (!formData.property_id) errors.property_id = 'This field is required';
     if (!formData.monthly_rent || formData.monthly_rent <= 0) errors.monthly_rent = 'This field is required';
     if (!formData.security_deposit || formData.security_deposit <= 0) errors.security_deposit = 'This field is required';
@@ -78,6 +83,16 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
         return updated;
       });
     }
+  };
+
+  const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newStartDate = e.target.value;
+    setFormData({
+      ...formData,
+      start_date: newStartDate,
+      end_date: calculateEndDate(newStartDate)
+    });
+    clearError('start_date');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -177,7 +192,7 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
             </div>
 
             <div className="form-group">
-              <label>Aadhar Number *</label>
+              <label>Aadhar Number</label> {/* Removed asterisk */}
               <input
                 type="text"
                 value={formData.aadhar_no}
@@ -190,7 +205,6 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
                 }}
                 pattern="[0-9]{12}"
                 maxLength={12}
-                required
               />
               {validationErrors.aadhar_no && (
                 <span className="validation-message">{validationErrors.aadhar_no}</span>
@@ -292,10 +306,7 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
               <input
                 type="date"
                 value={formData.start_date}
-                onChange={(e) => {
-                  setFormData({ ...formData, start_date: e.target.value });
-                  clearError('start_date');
-                }}
+                onChange={handleStartDateChange}
                 max="9999-12-31"
                 required
               />
@@ -329,16 +340,6 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
               {validationErrors.end_date && (
                 <span className="validation-message">{validationErrors.end_date}</span>
               )}
-            </div>
-            <div className="form-group">
-              <label>Status</label>
-              <select
-                value={formData.status}
-                onChange={(e) => setFormData({ ...formData, status: e.target.value as 'Active' | 'Inactive' })}
-              >
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-              </select>
             </div>
           
           <div className="form-group">

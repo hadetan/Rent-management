@@ -11,6 +11,7 @@ import Payments from './pages/Payments.tsx';
 import Bills from './pages/Bills.tsx';
 import Layout from './components/shared/Layout.tsx';
 import TenantDetails from './pages/TenantDetails.tsx';
+import Settlements from './pages/Settlements.tsx';
 import './App.css';
 
 function App() {
@@ -27,6 +28,7 @@ function App() {
               <Route path="/tenants/:id" element={<TenantDetails />} />
               <Route path="/payments" element={<Payments />} />
               <Route path="/bills" element={<Bills />} />
+              <Route path="/settlements" element={<Settlements />} />
             </Route>
           </Routes>
         </BrowserRouter>

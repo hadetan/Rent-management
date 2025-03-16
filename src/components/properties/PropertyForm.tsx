@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Property, PropertyType } from '../../types/property.ts';
+import { Property, PropertyType, PropertyStatus } from '../../types/property.ts';
 
 interface PropertyFormProps {
   property?: Property | null;
@@ -19,7 +19,7 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
     area: property?.area || '',  // Change initial value from 0 to empty string
     planned_rent: property?.planned_rent || '', // Change initial value from 0 to empty string
     amenities: property?.amenities || [],
-    status: property?.status || 'Vacant',
+    status: 'Vacant' as PropertyStatus, // Always set to Vacant for new properties
     date_added: property?.date_added || new Date().toISOString().split('T')[0],
     notes: property?.notes || ''
   });
@@ -177,17 +177,6 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
               {validationErrors.planned_rent && (
                 <span className="validation-message">{validationErrors.planned_rent}</span>
               )}
-            </div>
-
-            <div className="form-group">
-              <label>Status</label>
-              <select
-                value={formData.status}
-                onChange={(e) => setFormData({ ...formData, status: e.target.value as 'Rented' | 'Vacant' })}
-              >
-                <option value="Vacant">Vacant</option>
-                <option value="Rented">Rented</option>
-              </select>
             </div>
 
             <div className="form-group full-width">

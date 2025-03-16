@@ -183,6 +183,38 @@
   color: white;
 }
 
+.outstanding-settlements {
+  margin: 20px 0;
+}
+
+.settlements-table {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.settlements-table table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.settlements-table th,
+.settlements-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.settlements-table th {
+  background: #f8f9fa;
+  font-weight: 500;
+}
+
+.settlements-table .amount-pending {
+  color: #dc3545;
+  font-weight: 500;
+}
+
 @media (max-width: 768px) {
   .stats-grid {
     grid-template-columns: repeat(2, 1fr); /* Show 2 cards per row */
@@ -240,6 +272,15 @@
   .toggle-btn {
     padding: 4px 8px;
     font-size: 0.9em;
+  }
+
+  .settlements-table {
+    font-size: 0.9em;
+  }
+  
+  .settlements-table th,
+  .settlements-table td {
+    padding: 8px;
   }
 }
 

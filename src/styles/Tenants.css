@@ -287,3 +287,104 @@ select:invalid {
   box-shadow: none;
   border-color: #ddd;
 }
+
+.truncate-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px; /* Adjust this value based on your needs */
+}
+
+.settlement-modal {
+  background: white;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  width: 90%;
+  max-width: 500px;
+}
+
+.settlement-details {
+  margin: 20px 0;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding: 10px;
+  background: #f8f9fa;
+  border-radius: 4px;
+}
+
+.detail-row.highlight {
+  background: #e9ecef;
+  border: 1px solid #dee2e6;
+}
+
+.detail-row.warning {
+  background: #fff3cd;
+  border: 1px solid #ffeeba;
+}
+
+.detail-row label {
+  font-weight: 500;
+  color: #495057;
+}
+
+.detail-row input,
+.detail-row textarea {
+  width: 200px;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.warning-text {
+  color: #856404;
+  font-size: 0.9em;
+  margin: 0;
+  padding: 5px;
+}
+
+.settlements-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+.settlements-table th,
+.settlements-table td {
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+  text-align: left;
+}
+
+.settlements-table .amount-pending {
+  color: #dc3545;
+  font-weight: 500;
+}
+
+.btn-warning {
+  background: #ffc107;
+  color: #000;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-warning:hover {
+  background: #ffb300;
+}
+
+.amount-paid {
+  color: #1e8e3e;
+  font-weight: 500;
+}
+
+.amount-due {
+  color: #d93025;
+  font-weight: 500;
+}
