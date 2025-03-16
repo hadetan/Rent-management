@@ -1,6 +1,6 @@
-.settlements-page {
+/* .settlements-page {
   padding: 20px;
-}
+} */
 
 .settlements-table {
   background: white;
@@ -101,6 +101,19 @@
   color: #dc3545;
 }
 
+.total-outstanding.zero-amount {
+  color: #28a745;
+}
+
+.amount-pending {
+  color: #dc3545;
+  font-weight: 500;
+}
+
+.amount-pending.zero-amount {
+  color: #28a745;
+}
+
 .settlement-count {
   color: #666;
   font-size: 0.9em;
@@ -141,6 +154,90 @@
 
 @media (max-width: 768px) {
   .settlements-table {
+    font-size: 0.9em;
+  }
+
+  .tenant-header {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+    overflow-x: hidden;
+  }
+
+  .tenant-summary {
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 10px;
+  }
+
+  .total-outstanding {
+    width: 100%;
+  }
+
+  .settlement-count {
+    flex: 1;
+  }
+
+  .settlements-table {
+    padding: 10px;
+  }
+
+  .settlements-table table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .settlements-table th,
+  .settlements-table td {
+    padding: 8px;
+    font-size: 0.9em;
+  }
+
+  .tenant-contact {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .btn-delete {
+    padding: 6px 10px;
+    font-size: 0.8em;
+  }
+}
+
+@media (max-width: 480px) {
+  .tenant-settlements-group {
+    margin-bottom: 10px;
+  }
+
+  .tenant-header {
+    padding: 15px;
+  }
+
+  .tenant-info h3 {
+    font-size: 1em;
+  }
+
+  .tenant-contact {
+    font-size: 0.8em;
+  }
+
+  .total-outstanding {
+    font-size: 0.9em;
+  }
+
+  .settlement-count {
+    font-size: 0.8em;
+  }
+
+  .status-badge {
+    font-size: 0.75em;
+    padding: 3px 6px;
+  }
+
+  .no-settlements {
+    padding: 20px;
     font-size: 0.9em;
   }
 }

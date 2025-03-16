@@ -12,8 +12,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen }) => {
     { path: '/properties', icon: 'fas fa-building', label: 'Properties' },
     { path: '/tenants', icon: 'fas fa-users', label: 'Tenants' },
     { path: '/bills', icon: 'fas fa-file-invoice', label: 'Bills' },
-    { path: '/payments', icon: 'fas fa-money-bill', label: 'Payments' },
-    { path: '/settlements', icon: 'fas fa-exclamation-circle', label: 'Settlements' }, // Add this line
+    { path: '/payments', icon: 'fas fa-money-bill', label: 'Payments' }
   ];
 
   const isMobile = window.innerWidth <= 768;

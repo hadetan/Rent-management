@@ -21,6 +21,14 @@ const OutstandingSettlements: React.FC = () => {
     }
   };
 
+  const renderOutstandingAmount = (amount: number) => {
+    return (
+      <td className={`amount-pending ${amount === 0 ? 'zero-amount' : ''}`}>
+        {formatCurrency(amount)}
+      </td>
+    );
+  };
+
   if (loading) return <div>Loading...</div>;
   if (settlements.length === 0) return null;
 
@@ -48,9 +56,7 @@ const OutstandingSettlements: React.FC = () => {
                   {settlement.tenant.email}
                 </td>
                 <td>{new Date(settlement.settlement_date).toLocaleDateString()}</td>
-                <td className="amount-pending">
-                  {formatCurrency(settlement.outstanding_amount)}
-                </td>
+                {renderOutstandingAmount(settlement.outstanding_amount)}
               </tr>
             ))}
           </tbody>

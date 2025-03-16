@@ -10,6 +10,17 @@ interface ReceiptProps {
 }
 
 const Receipt: React.FC<ReceiptProps> = ({ payment, onClose, onPrint }) => {
+  // Function to determine payment description
+  const getDescription = () => {
+    if (payment.bill?.month) {
+      return <p>for the month of <strong>{payment.bill.month}</strong></p>;
+    }
+    if (payment.notes) {
+      return <p><strong>{payment.notes}</strong></p>;
+    }
+    return null;
+  };
+
   return (
     <div className="modal">
       <div className="receipt-container" id="receipt-content">
@@ -26,7 +37,7 @@ const Receipt: React.FC<ReceiptProps> = ({ payment, onClose, onPrint }) => {
           <p>Received with thanks from <strong>{payment.tenant.full_name}</strong></p>
           <p>a sum of <strong>{formatCurrency(payment.total_amount)}</strong></p>
           <p>towards the rent of property <strong>{payment.property.name}</strong></p>
-          <p>for the month of <strong>{payment.bill.month}</strong></p>
+          {getDescription()}
           <p>Payment Mode: <strong>{payment.payment_mode}</strong></p>
           <p>Collected By: <strong>{payment.payment_to}</strong></p>
         </div>
@@ -37,7 +48,6 @@ const Receipt: React.FC<ReceiptProps> = ({ payment, onClose, onPrint }) => {
             <p>Authorized Signature</p>
           </div>
           <div className="receipt-stamp">
-            {/* Add your stamp/logo here if needed */}
           </div>
         </div>
 
