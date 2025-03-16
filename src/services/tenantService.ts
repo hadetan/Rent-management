@@ -64,8 +64,8 @@ export const tenantService = {
 
   async deboardTenant(id: string, settlementData: any) {
     try {
-      // Create settlement record first
-      const { data: settlementRecord, error: settlementError } = await supabase
+      // Start a transaction by using .from().insert() multiple times before committing
+      const { data: settlement, error: settlementError } = await supabase
         .from('tenant_settlements')
         .insert([{
           tenant_id: id,
@@ -74,9 +74,10 @@ export const tenantService = {
           paid_amount: settlementData.paid_amount,
           outstanding_amount: settlementData.outstanding_amount,
           security_deposit: settlementData.security_deposit,
-          settlement_date: new Date().toISOString().split('T')[0],
+          additional_payment: settlementData.additional_payment,
+          settlement_date: settlementData.settlement_date,
           settlement_notes: settlementData.settlement_notes,
-          status: 'Pending'  // Always set to Pending when there's outstanding amount
+          status: settlementData.outstanding_amount > 0 ? 'Pending' : 'Cleared'
         }])
         .select();
 
@@ -107,7 +108,7 @@ export const tenantService = {
 
       if (billsError) throw billsError;
 
-      return { success: true, data: settlementRecord };
+      return { success: true, data: settlement };
     } catch (err: any) {
       console.error('Error in deboardTenant:', err);
       throw err;

@@ -40,3 +40,7 @@ ADD CONSTRAINT tenant_settlements_property_id_fkey
 FOREIGN KEY (property_id)
 REFERENCES properties(id)
 ON DELETE CASCADE;
+
+-- Add additional_payment column if it doesn't exist
+ALTER TABLE IF EXISTS tenant_settlements
+ADD COLUMN IF NOT EXISTS additional_payment NUMERIC DEFAULT 0;

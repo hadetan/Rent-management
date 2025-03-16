@@ -302,6 +302,8 @@ select:invalid {
   box-shadow: 0 4px 12px rgba(0,0,0,0.15);
   width: 90%;
   max-width: 500px;
+  height: 90%;
+  overflow-x: scroll;
 }
 
 .settlement-details {
@@ -328,6 +330,11 @@ select:invalid {
   border: 1px solid #ffeeba;
 }
 
+.detail-row.info {
+  background: #e3f2fd;
+  border: 1px solid #90caf9;
+}
+
 .detail-row label {
   font-weight: 500;
   color: #495057;
@@ -344,6 +351,13 @@ select:invalid {
 .warning-text {
   color: #856404;
   font-size: 0.9em;
+  margin: 0;
+  padding: 5px;
+}
+
+.info-text {
+  color: #1976d2;
+  font-size: 0.95em;
   margin: 0;
   padding: 5px;
 }
@@ -387,4 +401,16 @@ select:invalid {
 .amount-due {
   color: #d93025;
   font-weight: 500;
+}
+
+.final-settlement {
+  background: #e9ecef;
+  border: 1px solid #dee2e6;
+  font-weight: bold;
+}
+
+.amount-outstanding {
+  color: #dc3545;
+  font-weight: 700;
+  font-size: 1.1em;
 }
