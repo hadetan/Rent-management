@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import SettlementModal from './SettlementModal.tsx';
 import { tenantService } from '../../services/tenantService.ts';
 import { supabase } from '../../services/supabase.ts';
+import { formatDate } from '../../utils/formatters.ts';
 
 interface TenantListProps {
   tenants: Tenant[];
@@ -22,19 +23,34 @@ const TenantList: React.FC<TenantListProps> = ({ tenants, onEdit }) => {
 
   const fetchTenantBalances = async () => {
     for (const tenant of tenants) {
+      // Get bills
       const { data: bills } = await supabase
         .from('bills')
         .select('amount')
         .eq('tenant_id', tenant.id);
 
+      // Get regular payments (excluding settlement payments)
       const { data: payments } = await supabase
         .from('payments')
         .select('total_amount')
-        .eq('tenant_id', tenant.id);
+        .eq('tenant_id', tenant.id)
+        .neq('payment_to', 'Settlement');
+
+      // Get settlements to handle them separately
+      const { data: settlements } = await supabase
+        .from('tenant_settlements')
+        .select('*')
+        .eq('tenant_id', tenant.id)
+        .order('created_at', { ascending: false });
 
       const totalBills = (bills || []).reduce((sum, bill) => sum + bill.amount, 0);
-      const totalPayments = (payments || []).reduce((sum, payment) => sum + payment.total_amount, 0);
-      const balance = totalBills - totalPayments;
+      const regularPayments = (payments || []).reduce((sum, payment) => sum + payment.total_amount, 0);
+      
+      // If there's a settlement, use its outstanding amount directly
+      const latestSettlement = settlements?.[0];
+      const balance = latestSettlement 
+        ? latestSettlement.outstanding_amount 
+        : totalBills - regularPayments;
 
       setTenantBalances(prev => ({
         ...prev,
@@ -94,9 +110,9 @@ const TenantList: React.FC<TenantListProps> = ({ tenants, onEdit }) => {
               </div>
 
               <div className="tenant-dates">
-                <span>Start: {new Date(tenant.start_date).toLocaleDateString()}</span>
+                <span>Start: {formatDate(tenant.start_date)}</span>
                 {tenant.end_date && (
-                  <span>End: {new Date(tenant.end_date).toLocaleDateString()}</span>
+                  <span>End: {formatDate(tenant.end_date)}</span>
                 )}
               </div>
 
@@ -104,12 +120,13 @@ const TenantList: React.FC<TenantListProps> = ({ tenants, onEdit }) => {
                 <button onClick={() => onEdit(tenant)} className="btn-secondary">
                   Edit
                 </button>
+                {console.log((tenantBalances[tenant.id]), tenant.full_name)}
                 {tenantBalances[tenant.id] > 0 && (
                   <button 
                     onClick={() => setSelectedTenant(tenant)}
                     className="btn-warning"
                   >
-                    Deboard
+                    {tenant.status === 'Active' ? 'Deboard' : 'Settle'}
                   </button>
                 )}
               </div>
@@ -154,9 +171,9 @@ const TenantList: React.FC<TenantListProps> = ({ tenants, onEdit }) => {
               </div>
 
               <div className="tenant-dates">
-                <span>Start: {new Date(tenant.start_date).toLocaleDateString()}</span>
+                <span>Start: {formatDate(tenant.start_date)}</span>
                 {tenant.end_date && (
-                  <span>End: {new Date(tenant.end_date).toLocaleDateString()}</span>
+                  <span>End: {formatDate(tenant.end_date)}</span>
                 )}
               </div>
 
@@ -164,12 +181,13 @@ const TenantList: React.FC<TenantListProps> = ({ tenants, onEdit }) => {
                 <button onClick={() => onEdit(tenant)} className="btn-secondary">
                   Edit
                 </button>
+                {console.log((tenantBalances[tenant.id]), tenant.full_name)}
                 {tenantBalances[tenant.id] > 0 && (
                   <button 
                     onClick={() => setSelectedTenant(tenant)}
                     className="btn-warning"
                   >
-                    Deboard
+                    {tenant.status === 'Active' ? 'Deboard' : 'Settle'}
                   </button>
                 )}
               </div>

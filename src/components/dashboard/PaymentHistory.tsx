@@ -1,5 +1,6 @@
 import React from 'react';
 import { Payment } from '../../types/dashboard';
+import { formatDate } from '../../utils/formatters.ts';
 
 interface PaymentHistoryProps {
   data: Payment[];
@@ -20,7 +21,7 @@ const PaymentHistory: React.FC<PaymentHistoryProps> = ({ data }) => {
         <tbody>
           {data.map((payment) => (
             <tr key={payment.id}>
-              <td>{new Date(payment.payment_date).toLocaleDateString()}</td>
+              <td>{formatDate(payment.payment_date)}</td>
               <td>₹{payment.total_amount}</td>
               <td>{payment.payment_mode}</td>
             </tr>

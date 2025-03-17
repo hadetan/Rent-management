@@ -101,7 +101,7 @@ export const tenantService = {
 
   async deboardTenant(id: string, settlementData: any) {
     try {
-      // Start a transaction by using .from().insert() multiple times before committing
+      // Create settlement record 
       const { data: settlement, error: settlementError } = await supabase
         .from('tenant_settlements')
         .insert([{
@@ -120,10 +120,13 @@ export const tenantService = {
 
       if (settlementError) throw settlementError;
 
-      // Update tenant status to Inactive
+      // Update tenant status to Inactive AND reset security deposit to 0 since it's being returned/adjusted
       const { error: tenantError } = await supabase
         .from('tenants')
-        .update({ status: 'Inactive' })
+        .update({ 
+          status: 'Inactive',
+          security_deposit: 0  // Reset security deposit to 0 after settlement
+        })
         .eq('id', id);
 
       if (tenantError) throw tenantError;

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import PaymentList from '../components/payments/PaymentList.tsx';
 import PaymentForm from '../components/payments/PaymentForm.tsx';
 import SettlementsTab from '../components/payments/Settlements.tsx';
@@ -10,8 +10,27 @@ import ErrorMessage from '../components/shared/ErrorMessage.tsx';
 
 const Payments: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'payments' | 'settlements'>('payments');
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [isFormOpen, setIsFormOpen] = useState(() => {
+    // Initialize form state based on navigation state
+    return location.state?.openPaymentForm || false;
+  });
+  const [initialFormData, setInitialFormData] = useState(() => {
+    return location.state?.selectedTenantId ? {
+      tenantId: location.state.selectedTenantId,
+      amount: location.state?.prefilledData?.amount,
+      dueDate: location.state?.prefilledData?.dueDate
+    } : null;
+  });
   const { payments, loading, error, addPayment, deletePayment } = usePayments();
+
+  // Clear location state after reading it
+  useEffect(() => {
+    if (location.state) {
+      navigate(location.pathname, { replace: true });
+    }
+  }, []);
 
   return (
     <div className="payments-page">
@@ -50,7 +69,11 @@ const Payments: React.FC = () => {
             <>
               <PaymentList payments={payments} onDelete={deletePayment} />
               {isFormOpen && (
-                <PaymentForm onClose={() => setIsFormOpen(false)} onSubmit={addPayment} />
+                <PaymentForm 
+                  initialData={initialFormData}
+                  onClose={() => setIsFormOpen(false)} 
+                  onSubmit={addPayment} 
+                />
               )}
             </>
           ) : (

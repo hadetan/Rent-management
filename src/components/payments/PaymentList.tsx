@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { PaymentWithDetails } from '../../types/payment.ts';
 import Receipt from './Receipt.tsx';
 import { receiptService } from '../../services/receiptService.ts';
+import { formatDate } from '../../utils/formatters.ts';
 
 interface PaymentListProps {
   payments: PaymentWithDetails[];
@@ -35,7 +36,7 @@ const PaymentList: React.FC<PaymentListProps> = ({ payments, onDelete }) => {
           <tbody>
             {payments.map((payment) => (
               <tr key={payment.id}>
-                <td>{new Date(payment.payment_date).toLocaleDateString()}</td>
+                <td>{formatDate(payment.payment_date)}</td>
                 <td>{payment.tenant.full_name}</td>
                 <td>{payment.property.name}</td>
                 <td>₹{payment.total_amount}</td>

@@ -24,6 +24,30 @@
   border-left: 4px solid #ffc107;
 }
 
+/* Add new styles for lease alerts */
+.alert-info {
+  border-left: 4px solid #2196f3;
+}
+
+.days-remaining {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
+.days-remaining.urgent {
+  background: #fce8e6;
+  color: #d32f2f;
+}
+
+.alert-date {
+  color: #666;
+  font-size: 0.9em;
+  margin-top: 5px;
+}
+
 .alert-header {
   display: flex;
   justify-content: space-between;

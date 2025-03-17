@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { tenantService } from '../services/tenantService.ts';
-import { formatCurrency } from '../utils/formatters.ts';
+import { formatCurrency, formatDate } from '../utils/formatters.ts';
 import LoadingSpinner from '../components/shared/LoadingSpinner.tsx';
 import ErrorMessage from '../components/shared/ErrorMessage.tsx';
 import '../styles/Settlements.css';
@@ -145,7 +145,7 @@ const Settlements = () => {
                   <tbody>
                     {data.settlements.map((settlement: any) => (
                       <tr key={settlement.id}>
-                        <td>{new Date(settlement.settlement_date).toLocaleDateString()}</td>
+                        <td>{formatDate(settlement.settlement_date)}</td>
                         <td>{settlement.property.name}</td>
                         <td>{formatCurrency(settlement.total_amount)}</td>
                         <td className="amount-paid">{formatCurrency(settlement.paid_amount)}</td>

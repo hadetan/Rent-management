@@ -6,12 +6,16 @@ import { Property } from '../../types/property.tsx';
 import { Tenant } from '../../types/tenant.tsx';
 
 interface PaymentFormProps {
-  initialTenantId?: string | null;
+  initialData?: {
+    tenantId: string;
+    amount?: number;
+    dueDate?: string;
+  } | null;
   onSubmit: (data: Omit<Payment, 'id' | 'created_at' | 'updated_at'>) => Promise<void>;
   onClose: () => void;
 }
 
-const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, onClose }) => {
+const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClose }) => {
   const [loading, setLoading] = useState(false);
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [properties, setProperties] = useState<Property[]>([]);
@@ -61,14 +65,22 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialTenantId, onSubmit, on
   }, [pendingBills]);
 
   useEffect(() => {
-    if (initialTenantId) {
-      setSelectedTenant(initialTenantId);
-      const tenant = tenants.find(t => t.id === initialTenantId);
+    if (initialData?.tenantId) {
+      setSelectedTenant(initialData.tenantId);
+      const tenant = tenants.find(t => t.id === initialData.tenantId);
       if (tenant) {
         setSelectedProperty(tenant.property_id);
+
+        // If amount is provided, use it
+        if (initialData.amount) {
+          setFormData(prev => ({
+            ...prev,
+            total_amount: initialData.amount
+          }));
+        }
       }
     }
-  }, [initialTenantId, tenants]);
+  }, [initialData, tenants]);
 
   const fetchTenants = async () => {
     const { data } = await supabase

@@ -83,7 +83,7 @@ export const documentService = {
 
   getDocumentUrl(filePath: string) {
     const { data } = supabase.storage
-      .from('documents')
+      .from('tenant-documents')
       .getPublicUrl(filePath);
     
     return data.publicUrl;

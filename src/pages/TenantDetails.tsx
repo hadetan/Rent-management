@@ -2,11 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { supabase } from '../services/supabase.ts';
 import { Tenant } from '../types/tenant.ts';
-import { formatCurrency, getOrdinalSuffix } from '../utils/formatters.ts';
+import { formatCurrency, getOrdinalSuffix, formatDate } from '../utils/formatters.ts';
 import DocumentUpload from '../components/tenants/DocumentUpload.tsx';
 import LoadingSpinner from '../components/shared/LoadingSpinner.tsx';
 import ErrorMessage from '../components/shared/ErrorMessage.tsx';
 import '../styles/TenantDetails.css';
+import TenantBills from '../components/tenants/TenantBills.tsx';
+import TenantPayments from '../components/tenants/TenantPayments.tsx';
 
 const TenantDetails: React.FC = () => {
   const { id } = useParams();
@@ -14,6 +16,7 @@ const TenantDetails: React.FC = () => {
   const [tenant, setTenant] = useState<Tenant | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'bills' | 'payments'>('bills');
 
   useEffect(() => {
     fetchTenantDetails();
@@ -73,8 +76,8 @@ const TenantDetails: React.FC = () => {
               <p><strong>Property:</strong> {tenant.property?.name}</p>
               <p><strong>Monthly Rent:</strong> {formatCurrency(tenant.monthly_rent)}</p>
               <p><strong>Security Deposit:</strong> {formatCurrency(tenant.security_deposit)}</p>
-              <p><strong>Start Date:</strong> {new Date(tenant.start_date).toLocaleDateString()}</p>
-              <p><strong>End Date:</strong> {tenant.end_date ? new Date(tenant.end_date).toLocaleDateString() : 'N/A'}</p>
+              <p><strong>Start Date:</strong> {formatDate(tenant.start_date)}</p>
+              <p><strong>End Date:</strong> {tenant.end_date ? formatDate(tenant.end_date) : 'N/A'}</p>
               <p><strong>Payment Due Date:</strong> {getOrdinalSuffix(tenant.payment_due_date)} of every month</p>
             </div>
           </div>
@@ -84,7 +87,7 @@ const TenantDetails: React.FC = () => {
             <div className="detail-content">
               <p><strong>Last Property:</strong> {tenant.property?.name || 'Unknown'}</p>
               <p><strong>Last Active Period:</strong></p>
-              <p>{new Date(tenant.start_date).toLocaleDateString()} - {tenant.end_date ? new Date(tenant.end_date).toLocaleDateString() : 'N/A'}</p>
+              <p>{formatDate(tenant.start_date)} - {tenant.end_date ? formatDate(tenant.end_date) : 'N/A'}</p>
               <div className="inactive-notice">
                 ℹ️ This tenant is no longer active. 
                 <Link to="/settlements" className="settlements-link">
@@ -96,11 +99,6 @@ const TenantDetails: React.FC = () => {
           </div>
         )}
 
-        <div className="detail-card documents-section">
-          <h3>Documents</h3>
-          <DocumentUpload tenantId={tenant.id} />
-        </div>
-
         {tenant.notes && (
           <div className="detail-card">
             <h3>Notes</h3>
@@ -109,6 +107,36 @@ const TenantDetails: React.FC = () => {
             </div>
           </div>
         )}
+
+        <div className="detail-card documents-section">
+          <h3>Documents</h3>
+          <DocumentUpload tenantId={tenant.id} />
+        </div>
+      </div>
+
+      <div className="tenant-data-section">
+        <div className="tab-header">
+          <button 
+            className={`tab-btn ${activeTab === 'bills' ? 'active' : ''}`}
+            onClick={() => setActiveTab('bills')}
+          >
+            Bills
+          </button>
+          <button 
+            className={`tab-btn ${activeTab === 'payments' ? 'active' : ''}`}
+            onClick={() => setActiveTab('payments')}
+          >
+            Payments
+          </button>
+        </div>
+
+        <div className="tab-content">
+          {activeTab === 'bills' ? (
+            <TenantBills tenantId={tenant.id} />
+          ) : (
+            <TenantPayments tenantId={tenant.id} />
+          )}
+        </div>
       </div>
     </div>
   );

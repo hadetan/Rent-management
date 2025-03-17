@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Bill } from '../../types/bill.ts';
-import { formatCurrency } from '../../utils/formatters.ts';
+import { formatCurrency, formatDate } from '../../utils/formatters.ts';
 
 interface BillListProps {
   bills: Bill[];
@@ -94,7 +94,7 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onDelete }) => {
                 <td>{bill.tenant.full_name}</td>
                 <td>{bill.property.name}</td>
                 <td>{formatCurrency(bill.amount)}</td>
-                <td>{new Date(bill.due_date).toLocaleDateString()}</td>
+                <td>{formatDate(bill.due_date)}</td>
                 <td>
                   <span className={`status-badge ${getStatusClass(bill.status)}`}>
                     {bill.status}

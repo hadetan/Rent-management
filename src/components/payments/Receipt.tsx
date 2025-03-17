@@ -1,6 +1,6 @@
 import React from 'react';
 import { PaymentWithDetails } from '../../types/payment.ts';
-import { formatCurrency } from '../../utils/formatters.ts';
+import { formatCurrency, formatDate } from '../../utils/formatters.ts';
 import '../../styles/Receipt.css'
 
 interface ReceiptProps {
@@ -30,7 +30,7 @@ const Receipt: React.FC<ReceiptProps> = ({ payment, onClose, onPrint }) => {
         </div>
 
         <div className="receipt-date">
-          <p>Date: {new Date(payment.payment_date).toLocaleDateString()}</p>
+          <p>Date: {formatDate(payment.payment_date)}</p>
         </div>
 
         <div className="receipt-body">

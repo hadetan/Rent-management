@@ -1,0 +1,63 @@
+import React, { useState, useEffect } from 'react';
+import { supabase } from '../../services/supabase.ts';
+import { formatCurrency, formatDate } from '../../utils/formatters.ts';
+
+interface TenantBillsProps {
+  tenantId: string;
+}
+
+const TenantBills: React.FC<TenantBillsProps> = ({ tenantId }) => {
+  const [bills, setBills] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchBills();
+  }, [tenantId]);
+
+  const fetchBills = async () => {
+    const { data, error } = await supabase
+      .from('bills')
+      .select('*')
+      .eq('tenant_id', tenantId)
+      .order('created_at', { ascending: false });
+
+    if (data) {
+      setBills(data);
+    }
+    setLoading(false);
+  };
+
+  if (loading) return <div>Loading bills...</div>;
+
+  return (
+    <div className="tenant-bills">
+      <table>
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th>Amount</th>
+            <th>Due Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {bills.map(bill => (
+            <tr key={bill.id}>
+              <td>{bill.month}</td>
+              <td>{formatCurrency(bill.amount)}</td>
+              <td>{formatDate(bill.due_date)}</td>
+              <td>
+                <span className={`status-badge ${bill.status.toLowerCase()}`}>
+                  {bill.status}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {bills.length === 0 && <p className="no-data">No bills found</p>}
+    </div>
+  );
+};
+
+export default TenantBills;

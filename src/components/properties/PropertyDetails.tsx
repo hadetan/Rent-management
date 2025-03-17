@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Property } from '../../types/property.ts';
-import { formatCurrency } from '../../utils/formatters.ts';
+import { formatCurrency, formatDate } from '../../utils/formatters.ts';
 import MaintenanceRecords from './MaintenanceRecords.tsx';
 import { maintenanceService } from '../../services/maintenanceService.ts';
 import '../../styles/PropertyDetails.css'
@@ -68,7 +68,7 @@ const PropertyDetails: React.FC<PropertyDetailsProps> = ({ property, onClose }) 
               </div>
               <div className="detail-item">
                 <label>Added On</label>
-                <span>{new Date(property.date_added).toLocaleDateString()}</span>
+                <span>{formatDate(property.date_added)}</span>
               </div>
             </div>
           </div>
@@ -101,7 +101,7 @@ const PropertyDetails: React.FC<PropertyDetailsProps> = ({ property, onClose }) 
                 </div>
                 <div className="detail-item">
                   <label>Since</label>
-                  <span>{new Date(property.tenant.start_date).toLocaleDateString()}</span>
+                  <span>{formatDate(property.tenant.start_date)}</span>
                 </div>
                 <div className="detail-item">
                   <label>Status</label>

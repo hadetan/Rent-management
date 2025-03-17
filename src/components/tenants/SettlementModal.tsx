@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Tenant } from '../../types/tenant.ts';
-import { formatCurrency } from '../../utils/formatters.ts';
+import { formatCurrency, formatDate } from '../../utils/formatters.ts';
 import { supabase } from '../../services/supabase.ts';
 
 interface SettlementModalProps {
@@ -140,7 +140,7 @@ const SettlementModal: React.FC<SettlementModalProps> = ({ tenant, onClose, onDe
               <div className="detail-row info">
                 <p className="info-text">
                   💡 Previous settlement: {formatCurrency(previousSettlements[0].outstanding_amount)} outstanding
-                  from {new Date(previousSettlements[0].settlement_date).toLocaleDateString()}
+                  from {formatDate(previousSettlements[0].settlement_date)}
                 </p>
               </div>
             )}

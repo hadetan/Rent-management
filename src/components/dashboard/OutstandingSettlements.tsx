@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { tenantService } from '../../services/tenantService.ts';
-import { formatCurrency } from '../../utils/formatters.ts';
+import { formatCurrency, formatDate } from '../../utils/formatters.ts';
 
 const OutstandingSettlements: React.FC = () => {
   const [settlements, setSettlements] = useState<any[]>([]);
@@ -55,7 +55,7 @@ const OutstandingSettlements: React.FC = () => {
                   {settlement.tenant.phone}<br />
                   {settlement.tenant.email}
                 </td>
-                <td>{new Date(settlement.settlement_date).toLocaleDateString()}</td>
+                <td>{formatDate(settlement.settlement_date)}</td>
                 {renderOutstandingAmount(settlement.outstanding_amount)}
               </tr>
             ))}

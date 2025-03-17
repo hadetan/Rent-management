@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { documentService } from '../../services/documentService.ts';
 import { TenantDocument, DocumentType } from '../../types/document.ts';
 import '../../styles/DocumentUpload.css';
+import { formatDate } from '../../utils/formatters.ts';
 
 interface DocumentUploadProps {
   tenantId: string;
@@ -59,6 +60,11 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ tenantId }) => {
     fileInputRef.current?.click();
   };
 
+  const downloadDocument = (doc: any) => {
+    const url = documentService.getDocumentUrl(doc.file_path);
+    window.open(url, '_blank');
+  };
+
   return (
     <div className="document-upload">
       <div className="upload-controls">
@@ -100,18 +106,16 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ tenantId }) => {
               <span className="document-type">{doc.document_type}</span>
               <span className="document-name">{doc.file_name}</span>
               <span className="document-date">
-                {new Date(doc.uploaded_at).toLocaleDateString()}
+                {formatDate(doc.uploaded_at)}
               </span>
             </div>
             <div className="document-actions">
-              <a
-                href={documentService.getDocumentUrl(doc.file_path)}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button 
+                onClick={() => downloadDocument(doc)} 
                 className="btn-view"
               >
                 View
-              </a>
+              </button>
               <button
                 onClick={() => handleDelete(doc.id)}
                 className="btn-delete"

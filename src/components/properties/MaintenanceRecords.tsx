@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { MaintenanceRecord } from '../../types/maintenance.ts';
-import { formatCurrency } from '../../utils/formatters.ts';
+import { formatCurrency, formatDate } from '../../utils/formatters.ts';
 import MaintenanceForm from './MaintenanceForm.tsx';
 import { useMaintenanceRecords } from '../../hooks/useMaintenanceRecords.ts';
 import '../../styles/Maintenance.css';
@@ -40,8 +40,8 @@ const MaintenanceRecords: React.FC<MaintenanceRecordsProps> = ({ propertyId }) =
               <p>{record.description}</p>
               <p className="cost">Cost: {formatCurrency(record.cost)}</p>
               <p className="dates">
-                {new Date(record.start_date).toLocaleDateString()}
-                {record.end_date && ` - ${new Date(record.end_date).toLocaleDateString()}`}
+                {formatDate(record.start_date)}
+                {record.end_date && ` - ${formatDate(record.end_date)}`}
               </p>
               {record.vendor_details && <p className="vendor">Vendor: {record.vendor_details}</p>}
             </div>

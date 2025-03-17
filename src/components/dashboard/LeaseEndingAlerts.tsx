@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { formatDate } from '../../utils/formatters.ts';
 
 interface LeaseEnding {
   tenant_id: string;
@@ -30,7 +31,7 @@ const LeaseEndingAlerts: React.FC<LeaseEndingAlertsProps> = ({ leases = [] }) =>
             <div className="lease-alert-body">
               <p className="tenant-name">{lease.tenant_name}</p>
               <p className="property-name">{lease.property_name}</p>
-              <p className="end-date">Ends: {new Date(lease.end_date).toLocaleDateString()}</p>
+              <p className="end-date">Ends: {formatDate(lease.end_date)}</p>
             </div>
             <div className="lease-alert-actions">
               <Link to={`/tenants/${lease.tenant_id}`} className="btn-outline">
