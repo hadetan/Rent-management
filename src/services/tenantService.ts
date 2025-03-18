@@ -185,8 +185,6 @@ export const tenantService = {
 				.order('created_at', { ascending: false });
 
 			if (error) throw error;
-
-			console.log('Settlements data:', data); // Debug log
 			return data || [];
 		} catch (err) {
 			console.error('Error in getOutstandingSettlements:', err);

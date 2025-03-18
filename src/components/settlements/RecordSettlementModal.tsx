@@ -32,7 +32,7 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
 
   const fetchEligibleTenants = async () => {
     try {
-      // Get all tenants with their bills and payments
+      // Get all tenants with their bills, payments, and latest settlement
       const { data: tenants } = await supabase
         .from('tenants')
         .select(`
@@ -40,17 +40,51 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
           full_name,
           property_id,
           security_deposit,
-          bills!bills_tenant_id_fkey(amount),
-          payments!payments_tenant_id_fkey(total_amount)
+          status,
+          bills!bills_tenant_id_fkey (
+            id,
+            amount,
+            status
+          ),
+          payments!payments_tenant_id_fkey (
+            id,
+            total_amount
+          ),
+          tenant_settlements!tenant_settlements_tenant_id_fkey (
+            id,
+            outstanding_amount,
+            created_at
+          )
         `);
 
       if (!tenants) return;
 
-      // Filter tenants who have pending amounts
+      // Filter eligible tenants
       const eligibleTenants = tenants.filter(tenant => {
-        const totalBills = tenant.bills.reduce((sum, bill) => sum + bill.amount, 0);
-        const totalPayments = tenant.payments.reduce((sum, payment) => sum + payment.total_amount, 0);
-        return totalBills > totalPayments;
+        // Calculate total bills (excluding cancelled bills)
+        const totalBills = tenant.bills
+          .filter(bill => bill.status !== 'Cancelled')
+          .reduce((sum, bill) => sum + bill.amount, 0);
+
+        // Calculate total regular payments
+        const regularPayments = tenant.payments
+          .reduce((sum, payment) => sum + payment.total_amount, 0);
+
+        // Get the latest settlement if any
+        const settlements = tenant.tenant_settlements;
+        const latestSettlement = settlements?.length > 0 
+          ? settlements.sort((a, b) => 
+              new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+            )[0]
+          : null;
+
+        // Calculate final balance
+        const balance = latestSettlement 
+          ? latestSettlement.outstanding_amount 
+          : totalBills - regularPayments;
+
+        // Tenant is eligible if they have a positive balance
+        return balance > 0;
       });
 
       setAvailableTenants(eligibleTenants);
@@ -117,6 +151,14 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
   const securityDeposit = isSecurityDepositApplied ? 0 : (selectedTenant?.security_deposit || 0);
   const remainingAfterDeposit = Math.max(0, currentBalance - securityDeposit);
   const finalOutstanding = Math.max(0, remainingAfterDeposit - additionalPayment);
+
+  const handleAdditionalPaymentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const inputValue = Math.max(0, parseFloat(e.target.value) || 0);
+    // Limit the input to not exceed the remaining amount after deposit
+    const maxAllowedPayment = remainingAfterDeposit;
+    const validatedValue = Math.min(inputValue, maxAllowedPayment);
+    setAdditionalPayment(validatedValue);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -242,7 +284,7 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
                   <input
                     type="number"
                     value={additionalPayment}
-                    onChange={(e) => setAdditionalPayment(Math.max(0, parseFloat(e.target.value) || 0))}
+                    onChange={handleAdditionalPaymentChange}
                     min="0"
                     max={remainingAfterDeposit}
                     step="any"
