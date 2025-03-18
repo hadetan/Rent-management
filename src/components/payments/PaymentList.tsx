@@ -9,6 +9,15 @@ interface PaymentListProps {
   onDelete: (id: string, billId: string) => Promise<void>;
 }
 
+const sortPayments = (payments: PaymentWithDetails[]) => {
+  return [...payments].sort((a, b) => {
+    // Convert strings to Date objects for proper comparison
+    const dateA = new Date(a.payment_date + (a.created_at ? `T${a.created_at.split('T')[1]}` : ''));
+    const dateB = new Date(b.payment_date + (b.created_at ? `T${b.created_at.split('T')[1]}` : ''));
+    return dateB.getTime() - dateA.getTime(); // Most recent first
+  });
+};
+
 const PaymentList: React.FC<PaymentListProps> = ({ payments, onDelete }) => {
   const [selectedPayment, setSelectedPayment] = useState<PaymentWithDetails | null>(null);
 
@@ -34,7 +43,7 @@ const PaymentList: React.FC<PaymentListProps> = ({ payments, onDelete }) => {
             </tr>
           </thead>
           <tbody>
-            {payments.map((payment) => (
+            {sortPayments(payments).map((payment) => (
               <tr key={payment.id}>
                 <td>{formatDate(payment.payment_date)}</td>
                 <td>{payment.tenant.full_name}</td>

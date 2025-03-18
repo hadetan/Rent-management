@@ -51,6 +51,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  font-size: 1.1em;
 }
 
 .detail-section h3::before {
@@ -59,32 +60,42 @@
 }
 
 .detail-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .detail-item {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #f8f9fa;
+  border-radius: 4px;
+  margin: 0;
 }
 
 .detail-item label {
   font-size: 0.9em;
   color: #666;
+  font-weight: 500;
 }
 
 .address {
   padding: 12px;
   background: #f8f9fa;
   border-radius: 4px;
+  line-height: 1.5;
+  color: #333;
 }
 
 .amenities-list {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  padding: 12px;
+  background: #f8f9fa;
+  border-radius: 4px;
 }
 
 .amenity-tag {
@@ -92,6 +103,7 @@
   padding: 4px 12px;
   border-radius: 16px;
   font-size: 0.9em;
+  color: #495057;
 }
 
 .notes {
@@ -99,6 +111,8 @@
   background: #f8f9fa;
   border-radius: 4px;
   white-space: pre-wrap;
+  line-height: 1.5;
+  color: #333;
 }
 
 .maintenance-cost {
@@ -117,9 +131,77 @@
   .property-details-modal {
     padding: 16px;
     width: 95%;
+    max-height: 90vh;
   }
 
   .detail-grid {
     grid-template-columns: 1fr;
+  }
+
+  .property-details-modal {
+    width: 95%;
+    padding: 15px;
+    margin: 10px;
+  }
+
+  .detail-section {
+    padding: 15px;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+  }
+
+  .maintenance-section {
+    margin-top: 20px;
+    border-top: 1px solid #eee;
+  }
+
+  .maintenance-section h3 {
+    margin-bottom: 15px;
+  }
+
+  .modal-actions {
+    position: sticky;
+    bottom: 0;
+    background: white;
+    padding: 15px 0;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+    margin-top: 20px;
+  }
+
+  .modal-actions button {
+    width: 100%;
+    margin: 5px 0;
+  }
+
+  .detail-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .detail-item label {
+    margin-bottom: 4px;
+  }
+
+  .amenities-list {
+    padding: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .property-details-modal {
+    padding: 12px;
+  }
+
+  .modal-header h2 {
+    font-size: 1.2em;
+  }
+
+  .detail-section h3 {
+    font-size: 1em;
+  }
+
+  .amenity-tag {
+    font-size: 0.85em;
   }
 }

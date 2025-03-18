@@ -120,7 +120,6 @@ const TenantList: React.FC<TenantListProps> = ({ tenants, onEdit }) => {
                 <button onClick={() => onEdit(tenant)} className="btn-secondary">
                   Edit
                 </button>
-                {console.log((tenantBalances[tenant.id]), tenant.full_name)}
                 {tenantBalances[tenant.id] > 0 && (
                   <button 
                     onClick={() => setSelectedTenant(tenant)}
@@ -181,7 +180,6 @@ const TenantList: React.FC<TenantListProps> = ({ tenants, onEdit }) => {
                 <button onClick={() => onEdit(tenant)} className="btn-secondary">
                   Edit
                 </button>
-                {console.log((tenantBalances[tenant.id]), tenant.full_name)}
                 {tenantBalances[tenant.id] > 0 && (
                   <button 
                     onClick={() => setSelectedTenant(tenant)}

@@ -61,10 +61,22 @@ const TenantDetails: React.FC = () => {
           <h3>Personal Information</h3>
           <div className="detail-content">
             <p><strong>Phone:</strong> {tenant.phone}</p>
-            <p><strong>Email:</strong> {tenant.email || 'N/A'}</p>
-            <p><strong>Emergency Contact:</strong> {tenant.emergency_contact || 'N/A'}</p>
-            <p><strong>Aadhar No:</strong> {tenant.aadhar_no}</p>
-            <p><strong>PAN No:</strong> {tenant.pan_no || 'N/A'}</p>
+            <p><strong>Email:</strong> {tenant.email ? 
+              tenant.email : 
+              <span className="not-provided">Email not provided</span>
+            }</p>
+            <p><strong>Emergency Contact:</strong> {tenant.emergency_contact ? 
+              tenant.emergency_contact : 
+              <span className="not-provided">Emergency contact not provided</span>
+            }</p>
+            <p><strong>Aadhar No:</strong> {tenant.aadhar_no ? 
+              tenant.aadhar_no : 
+              <span className="not-provided">Aadhar number not provided</span>
+            }</p>
+            <p><strong>PAN No:</strong> {tenant.pan_no ? 
+              tenant.pan_no : 
+              <span className="not-provided">PAN number not provided</span>
+            }</p>
             <p><strong>Status:</strong> <span className={`status ${tenant.status.toLowerCase()}`}>{tenant.status}</span></p>
           </div>
         </div>
@@ -86,19 +98,22 @@ const TenantDetails: React.FC = () => {
             <h3>Previous Lease Information</h3>
             <div className="detail-content">
               <p><strong>Last Property:</strong> {tenant.property?.name || 'Unknown'}</p>
-              <p><strong>Last Active Period:</strong></p>
-              <p>{formatDate(tenant.start_date)} - {tenant.end_date ? formatDate(tenant.end_date) : 'N/A'}</p>
-              <div className="inactive-notice">
+              <p>
+                <strong>Last Active Period:</strong>
+                {formatDate(tenant.start_date)} - {tenant.end_date ? formatDate(tenant.end_date) : 'N/A'}
+              </p>
+              {tenant.status === 'Inactive' && (
+                <div className="inactive-notice">
                 ℹ️ This tenant is no longer active. 
-                <Link to="/settlements" className="settlements-link">
-                  Check the Settlements page
-                </Link> 
-                for any outstanding balances.
-              </div>
+                  <Link to={`/settlements/${tenant.id}`} className="settlements-link">
+                    Check the Settlements page
+                  </Link>
+                  for any outstanding balances.
+                </div>
+              )}
             </div>
           </div>
         )}
-
         {tenant.notes && (
           <div className="detail-card">
             <h3>Notes</h3>

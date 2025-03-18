@@ -167,4 +167,76 @@
   .close-button {
     font-size: 20px;
   }
+
+  .section-header {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+  }
+
+  .section-header button {
+    width: 100%;
+  }
+
+  .maintenance-card {
+    margin: 10px 0;
+  }
+
+  .maintenance-header {
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .maintenance-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .maintenance-actions button {
+    flex: 1;
+    margin: 0 5px;
+    padding: 8px;
+    font-size: 0.9em;
+  }
+
+  .maintenance-form {
+    width: 95%;
+    padding: 15px;
+    margin: 10px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    font-size: 16px; /* Prevent zoom on iOS */
+  }
+}
+
+@media (max-width: 480px) {
+  .maintenance-section {
+    margin-top: 20px;
+    padding-top: 15px;
+  }
+
+  .section-header h3 {
+    font-size: 1.1em;
+  }
+
+  .maintenance-details p {
+    font-size: 0.9em;
+  }
+
+  .maintenance-card {
+    padding: 12px;
+  }
+
+  .status {
+    font-size: 0.8em;
+  }
 }

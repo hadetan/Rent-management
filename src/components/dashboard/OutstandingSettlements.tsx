@@ -13,7 +13,9 @@ const OutstandingSettlements: React.FC = () => {
   const fetchSettlements = async () => {
     try {
       const data = await tenantService.getOutstandingSettlements();
-      setSettlements(data);
+      // Take only the 5 most recent settlements
+      const recentSettlements = data.slice(0, 5);
+      setSettlements(recentSettlements);
     } catch (error) {
       console.error('Error fetching settlements:', error);
     } finally {
@@ -34,8 +36,8 @@ const OutstandingSettlements: React.FC = () => {
 
   return (
     <div className="dashboard-card outstanding-settlements">
-      <h3>Outstanding Settlements</h3>
       <div className="settlements-table">
+      <h3>Recent Outstanding Settlements</h3>
         <table>
           <thead>
             <tr>

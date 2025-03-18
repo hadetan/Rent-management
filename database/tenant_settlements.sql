@@ -44,3 +44,12 @@ ON DELETE CASCADE;
 -- Add additional_payment column if it doesn't exist
 ALTER TABLE IF EXISTS tenant_settlements
 ADD COLUMN IF NOT EXISTS additional_payment NUMERIC DEFAULT 0;
+
+-- Add foreign key for payments
+ALTER TABLE payments 
+ADD COLUMN settlement_id UUID REFERENCES tenant_settlements(id);
+
+-- Add tracking columns to payments table
+ALTER TABLE IF EXISTS payments
+ADD COLUMN settlement_payment BOOLEAN DEFAULT false,
+ADD COLUMN settlement_date TIMESTAMP WITH TIME ZONE;

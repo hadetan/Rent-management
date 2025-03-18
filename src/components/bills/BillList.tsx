@@ -12,7 +12,17 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onDelete }) => {
   const [filterMonth, setFilterMonth] = useState<string>('');
   const [filterStatus, setFilterStatus] = useState<string>('');
 
-  const filteredBills = bills.filter(bill => {
+  // Sort bills before filtering
+  const sortedBills = [...bills].sort((a, b) => {
+    // First compare by due date
+    const dateComparison = new Date(b.due_date).getTime() - new Date(a.due_date).getTime();
+    if (dateComparison !== 0) return dateComparison;
+    
+    // If due dates are same, compare by creation time
+    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+  });
+
+  const filteredBills = sortedBills.filter(bill => {
     const matchesMonth = !filterMonth || bill.month.includes(filterMonth);
     const matchesStatus = !filterStatus || bill.status === filterStatus;
     return matchesMonth && matchesStatus;
@@ -32,7 +42,7 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onDelete }) => {
   };
 
   const handleStatusChange = async (billId: string, newStatus: Bill['status']) => {
-    if (window.confirm(`Are you sure you want to mark this bill as ${newStatus}?`)) {
+    if (window.confirm(`Are you sure you want to cancel this bill?`)) {
       try {
         await onUpdate(billId, newStatus);
       } catch (error) {
@@ -102,22 +112,13 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onDelete }) => {
                 </td>
                 <td>
                   <div className="bill-actions">
-                    {bill.status === 'Due' && (
-                      <button
-                        className="btn-success"
-                        onClick={() => handleStatusChange(bill.id, 'Completed')}
-                      >
-                        Mark Paid
-                      </button>
-                    )}
-                    {bill.status === 'Due' && (
-                      <button
-                        className="btn-warning"
-                        onClick={() => handleStatusChange(bill.id, 'Cancelled')}
-                      >
-                        Cancel
-                      </button>
-                    )}
+                    <button
+                      className="btn-warning"
+                      onClick={() => handleStatusChange(bill.id, 'Cancelled')}
+                      disabled={bill.status !== 'Due'} // Disable if not Due
+                    >
+                      Cancel
+                    </button>
                     <button
                       className="btn-delete"
                       onClick={() => {

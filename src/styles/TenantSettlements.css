@@ -1,0 +1,132 @@
+.tenant-settlements-page {
+  padding: 20px;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.btn-back {
+  background: white;
+  border: 1px solid #ddd;
+  color: #666;
+  cursor: pointer;
+  font-size: 1.1em;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.btn-back:hover {
+  color: #333;
+  background: #f8f9fa;
+  border-color: #ccc;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.header-content h1 {
+  margin: 0;
+  color: #333;
+}
+
+.tenant-info {
+  color: #666;
+  margin: 5px 0 0;
+}
+
+.settlements-table-container {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  overflow-x: auto;
+}
+
+.settlements-table-container table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 800px;
+}
+
+.settlements-table-container th,
+.settlements-table-container td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.settlements-table-container th {
+  background: #f8f9fa;
+  font-weight: 500;
+  color: #666;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.status-badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+
+.status-badge.pending {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.status-badge.cleared {
+  background: #d4edda;
+  color: #155724;
+}
+
+.amount-pending {
+  color: #dc3545;
+  font-weight: 500;
+}
+
+.amount-pending.zero-amount {
+  color: #28a745;
+}
+
+.amount-paid {
+  color: #28a745;
+  font-weight: 500;
+}
+
+.no-settlements {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .btn-back {
+    align-self: flex-start;
+  }
+
+  .settlements-table-container {
+    padding: 10px;
+    margin: 0 -15px;
+    border-radius: 0;
+  }
+
+  .settlements-table-container th,
+  .settlements-table-container td {
+    padding: 10px 8px;
+    font-size: 0.9em;
+  }
+}

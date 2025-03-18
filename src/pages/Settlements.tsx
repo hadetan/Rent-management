@@ -3,6 +3,7 @@ import { tenantService } from '../services/tenantService.ts';
 import { formatCurrency, formatDate } from '../utils/formatters.ts';
 import LoadingSpinner from '../components/shared/LoadingSpinner.tsx';
 import ErrorMessage from '../components/shared/ErrorMessage.tsx';
+import RecordSettlementModal from '../components/settlements/RecordSettlementModal.tsx';
 import '../styles/Settlements.css';
 
 const Settlements = () => {
@@ -10,6 +11,7 @@ const Settlements = () => {
   const [expandedTenants, setExpandedTenants] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showRecordModal, setShowRecordModal] = useState(false);
 
   const refreshSettlements = async () => {
     setLoading(true);
@@ -50,7 +52,13 @@ const Settlements = () => {
   };
 
   const getTotalOutstanding = (settlements: any[]) => {
-    return settlements.reduce((sum, s) => sum + s.outstanding_amount, 0);
+    // Sort settlements by date to get the most recent first
+    const sortedSettlements = [...settlements].sort(
+      (a, b) => new Date(b.settlement_date).getTime() - new Date(a.settlement_date).getTime()
+    );
+
+    // Only use the most recent settlement's outstanding amount
+    return sortedSettlements[0]?.outstanding_amount || 0;
   };
 
   const renderOutstandingAmount = (amount: number) => {
@@ -93,7 +101,12 @@ const Settlements = () => {
   return (
     <div className="settlements-page">
       <div className="settlements-header">
-        {/* <h1>Outstanding Settlements</h1> */}
+        <button 
+          className="btn-primary" 
+          onClick={() => setShowRecordModal(true)}
+        >
+          Record Settlement
+        </button>
       </div>
 
       <div className="settlements-list">
@@ -171,6 +184,22 @@ const Settlements = () => {
           </div>
         )}
       </div>
+
+      {showRecordModal && (
+        <RecordSettlementModal
+          onClose={() => setShowRecordModal(false)}
+          onSubmit={async (settlementData) => {
+            try {
+              await tenantService.deboardTenant(settlementData.tenant_id, settlementData);
+              refreshSettlements();
+              setShowRecordModal(false);
+            } catch (error: any) {
+              console.error('Error recording settlement:', error);
+              alert(error.message || 'Failed to record settlement');
+            }
+          }}
+        />
+      )}
     </div>
   );
 };

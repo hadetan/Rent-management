@@ -101,7 +101,7 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
         .insert([formData]);
 
       if (error) throw error;
-      onClose();
+      onClose(); // This will trigger the refresh in parent component
     } catch (error) {
       console.error('Error creating bill:', error);
       alert('Failed to create bill');

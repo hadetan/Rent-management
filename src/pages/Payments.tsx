@@ -51,11 +51,6 @@ const Payments: React.FC = () => {
               Settlements
             </button>
           </div>
-          {activeTab === 'payments' && (
-            <button className="btn-primary" onClick={() => setIsFormOpen(true)}>
-              Record Payment
-            </button>
-          )}
         </div>
       </div>
 
@@ -67,6 +62,11 @@ const Payments: React.FC = () => {
         <div className="tab-content">
           {activeTab === 'payments' ? (
             <>
+            {activeTab === 'payments' && (
+              <button className="btn-primary" onClick={() => setIsFormOpen(true)}>
+                Record Payment
+              </button>
+            )}
               <PaymentList payments={payments} onDelete={deletePayment} />
               {isFormOpen && (
                 <PaymentForm 

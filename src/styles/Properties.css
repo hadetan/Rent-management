@@ -196,6 +196,15 @@ textarea {
 }
 
 @media (max-width: 768px) {
+  .properties-header {
+    display: block;
+    text-align: center;
+  }
+
+  .properties-header .btn-primary {
+    margin-top: 15px;
+  }
+
   .modal-header {
     margin-bottom: 15px;
   }

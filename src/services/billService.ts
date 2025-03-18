@@ -7,16 +7,20 @@ export const billService = {
       .from('bills')
       .select(`
         *,
-        tenant:tenants(id, full_name),
-        property:properties(id, name)
+        tenant:tenants (
+          id,
+          full_name
+        ),
+        property:properties (
+          id,
+          name
+        )
       `)
-      .order('due_date', { ascending: false });
+      .order('due_date', { ascending: false })  // Primary sort by due date
+      .order('created_at', { ascending: false }); // Secondary sort by creation time
 
-    if (error) {
-      throw new Error(`Error fetching bills: ${error.message}`);
-    }
-
-    return data as Bill[];
+    if (error) throw error;
+    return data;
   },
 
   async getBillById(id: string) {

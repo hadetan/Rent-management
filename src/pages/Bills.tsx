@@ -8,7 +8,12 @@ import '../styles/Bills.css';
 
 const Bills: React.FC = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const { bills, loading, error, updateBill, deleteBill } = useBills();
+  const { bills, loading, error, updateBill, deleteBill, refresh } = useBills();
+
+  const handleFormClose = async () => {
+    setIsFormOpen(false);
+    await refresh(); // Refresh bills list after form closes
+  };
 
   if (loading) return <LoadingSpinner />;
   if (error) return <ErrorMessage message={error.message} />;
@@ -30,7 +35,7 @@ const Bills: React.FC = () => {
 
       {isFormOpen && (
         <BillForm
-          onClose={() => setIsFormOpen(false)}
+          onClose={handleFormClose}  // Changed from setIsFormOpen(false)
         />
       )}
     </div>

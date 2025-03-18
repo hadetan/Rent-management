@@ -15,14 +15,17 @@ const TenantPayments: React.FC<TenantPaymentsProps> = ({ tenantId }) => {
   }, [tenantId]);
 
   const fetchPayments = async () => {
-    const { data, error } = await supabase
-      .from('payments')
-      .select('*')
-      .eq('tenant_id', tenantId)
-      .order('payment_date', { ascending: false });
+    try {
+      const { data, error } = await supabase
+        .from('payments')
+        .select('*')
+        .eq('tenant_id', tenantId)
+        .order('payment_date', { ascending: false });
 
-    if (data) {
-      setPayments(data);
+      if (error) throw error;
+      setPayments(data || []);
+    } catch (error) {
+      console.error('Error fetching payments:', error);
     }
     setLoading(false);
   };

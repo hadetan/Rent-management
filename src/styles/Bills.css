@@ -122,16 +122,7 @@
 }
 
 .btn-success {
-  background: #1e8e3e;
-  color: white;
-  border: none;
-  padding: 4px 8px;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.btn-success:hover {
-  background: #1b7e37;
+  display: none;
 }
 
 .btn-warning {
@@ -145,6 +136,17 @@
 
 .btn-warning:hover {
   background: #f2b600;
+}
+
+.btn-warning:disabled {
+  background: #e9ecef;
+  color: #6c757d;
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.btn-warning:disabled:hover {
+  background: #e9ecef;
 }
 
 .btn-delete:hover {
