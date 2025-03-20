@@ -160,6 +160,17 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
     setAdditionalPayment(validatedValue);
   };
 
+  const countWords = (text: string) => {
+    return text.trim().split(/\s+/).filter(word => word.length > 0).length;
+  };
+
+  const handleNotesChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const text = e.target.value;
+    if (text.length <= 50) {
+      setNotes(text);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedTenant) return;
@@ -298,10 +309,13 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
                   <label>Notes:</label>
                   <textarea
                     value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
+                    onChange={handleNotesChange}
                     rows={3}
                     placeholder="Add settlement notes..."
                   />
+                  <span className="form-hint">
+                    {`${notes.length} of 50 characters`}
+                  </span>
                 </div>
                 {finalOutstanding > 0 && (
                   <div className="detail-row warning">

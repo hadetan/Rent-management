@@ -31,6 +31,8 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
     payment_to: 'Ahamad' as const,
     notes: ''
   });
+  const [formEnabled, setFormEnabled] = useState(false);
+  const [maxAllowedAmount, setMaxAllowedAmount] = useState<number>(0);
 
   // Add validation message states
   const [validationMessages, setValidationMessages] = useState({
@@ -81,6 +83,20 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
       }
     }
   }, [initialData, tenants]);
+
+  useEffect(() => {
+    // Enable form only when a tenant is selected
+    setFormEnabled(!!selectedTenant);
+  }, [selectedTenant]);
+
+  useEffect(() => {
+    if (selectedBill) {
+      const selectedBillData = pendingBills.find(b => b.id === selectedBill);
+      if (selectedBillData) {
+        setMaxAllowedAmount(selectedBillData.amount);
+      }
+    }
+  }, [selectedBill, pendingBills]);
 
   const fetchTenants = async () => {
     const { data } = await supabase
@@ -139,6 +155,24 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
     return true;
   };
 
+  const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = Math.max(0, parseFloat(e.target.value) || 0);
+    // Limit the amount to maxAllowedAmount
+    const limitedValue = Math.min(value, maxAllowedAmount);
+    validateField('amount', limitedValue);
+    setFormData({
+      ...formData,
+      total_amount: limitedValue
+    });
+  };
+
+  const handleNotesChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const text = e.target.value;
+    if (text.length <= 50) {
+      setFormData({ ...formData, notes: text });
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     // Remove form.checkValidity() check and use only our custom validation
@@ -190,6 +224,14 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
                 if (tenant) {
                   setSelectedProperty(tenant.property_id);
                   setSelectedBill('');
+                } else {
+                  // Reset form data when no tenant is selected
+                  setSelectedProperty('');
+                  setSelectedBill('');
+                  setFormData(prev => ({
+                    ...prev,
+                    total_amount: 0
+                  }));
                 }
               }}
               // Remove required attribute
@@ -214,7 +256,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
                 validateField('property', e.target.value);
                 setSelectedProperty(e.target.value);
               }}
-              // Remove required attribute
+              disabled={!formEnabled}
             >
               <option value="">Select Property</option>
               {properties
@@ -243,7 +285,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
                   total_amount: bill?.amount || 0
                 }));
               }}
-              // Remove required attribute
+              disabled={!formEnabled}
             >
               <option value="">Select Bill</option>
               {pendingBills.map((bill) => (
@@ -262,16 +304,16 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
             <input
               type="number"
               value={formData.total_amount}
-              onChange={(e) => {
-                const value = Math.max(0, parseFloat(e.target.value) || 0);
-                validateField('amount', value);
-                setFormData({
-                  ...formData,
-                  total_amount: value
-                });
-              }}
+              onChange={handleAmountChange}
               min="0"
+              max={maxAllowedAmount}
+              disabled={!formEnabled}
             />
+            {formEnabled && maxAllowedAmount > 0 && (
+              <span className="form-hint">
+                Maximum allowed: ₹{maxAllowedAmount.toLocaleString()}
+              </span>
+            )}
             {validationMessages.amount && (
               <span className="validation-message">{validationMessages.amount}</span>
             )}
@@ -288,7 +330,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
                   payment_mode: e.target.value as any
                 });
               }}
-              // Remove required attribute
+              disabled={!formEnabled}
             >
               <option value="Cash">Cash</option>
               <option value="Online">Online</option>
@@ -310,7 +352,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
                   payment_to: e.target.value as any
                 });
               }}
-              // Remove required attribute
+              disabled={!formEnabled}
             >
               <option value="Ahamad">Ahamad</option>
               <option value="Rehan">Rehan</option>
@@ -343,6 +385,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
                 });
               }}
               max="9999-12-31" // Add max date attribute
+              disabled={!formEnabled}
             />
             {validationMessages.paymentDate && (
               <span className="validation-message">{validationMessages.paymentDate}</span>
@@ -353,15 +396,20 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
             <label>Notes</label>
             <textarea
               value={formData.notes}
-              onChange={(e) => setFormData({
-                ...formData,
-                notes: e.target.value
-              })}
+              onChange={handleNotesChange}
+              disabled={!formEnabled}
             />
+            <span className="form-hint">
+              {`${formData.notes.length} of 50 characters`}
+            </span>
           </div>
 
           <div className="form-actions">
-            <button type="submit" className="btn-primary" disabled={loading}>
+            <button 
+              type="submit" 
+              className="btn-primary" 
+              disabled={loading || !formEnabled}
+            >
               {loading ? 'Recording...' : 'Record Payment'}
             </button>
             <button type="button" className="btn-secondary" onClick={onClose}>

@@ -10,9 +10,11 @@ const Bills: React.FC = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const { bills, loading, error, updateBill, deleteBill, refresh } = useBills();
 
-  const handleFormClose = async () => {
+  const handleFormClose = async (shouldRefresh: boolean = false) => {
     setIsFormOpen(false);
-    await refresh(); // Refresh bills list after form closes
+    if (shouldRefresh) {
+      await refresh(); // Only refresh if explicitly requested
+    }
   };
 
   if (loading) return <LoadingSpinner />;
@@ -35,7 +37,7 @@ const Bills: React.FC = () => {
 
       {isFormOpen && (
         <BillForm
-          onClose={handleFormClose}  // Changed from setIsFormOpen(false)
+          onClose={handleFormClose}
         />
       )}
     </div>

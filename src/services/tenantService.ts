@@ -1,9 +1,6 @@
 import { supabase } from './supabase.ts';
-import { Tenant } from '../types/tenant.ts';
 
 export const tenantService = {
-	// ...existing code...
-
 	async addTenant(data: any) {
 		try {
 			// Create tenant

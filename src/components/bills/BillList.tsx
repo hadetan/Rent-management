@@ -100,11 +100,11 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onDelete }) => {
           <tbody>
             {filteredBills.map((bill) => (
               <tr key={bill.id}>
-                <td>{bill.month}</td>
-                <td>{bill.tenant.full_name}</td>
-                <td>{bill.property.name}</td>
+                <td>{formatDate(bill.month)}</td> {/* Changed to use formatDate */}
+                <td>{bill.tenant?.full_name}</td>
+                <td>{bill.property?.name}</td>
                 <td>{formatCurrency(bill.amount)}</td>
-                <td>{formatDate(bill.due_date)}</td>
+                <td>{formatDate(bill.due_date)}</td> {/* This is already using formatDate */}
                 <td>
                   <span className={`status-badge ${getStatusClass(bill.status)}`}>
                     {bill.status}

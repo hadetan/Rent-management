@@ -67,15 +67,65 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
     }
   };
 
+  const MAX_RENT = 1000000;
+
+  // Add this helper function for Indian number formatting
+  const formatIndianNumber = (num: number): string => {
+    return num.toLocaleString('en-IN');
+  };
+
   const handleNumericInput = (e: React.ChangeEvent<HTMLInputElement>, field: 'area' | 'planned_rent') => {
     const value = e.target.value;
-    // Only allow numbers and empty string
-    if (value === '' || /^\d*$/.test(value)) {
-      setFormData({ 
-        ...formData, 
-        [field]: value === '' ? '' : parseInt(value)
-      });
-      clearError(field);
+    if (field === 'area') {
+      // Only allow up to 4 digits for area
+      if (value === '' || (/^\d*$/.test(value) && value.length <= 4)) {
+        setFormData({ 
+          ...formData, 
+          [field]: value === '' ? '' : parseInt(value)
+        });
+        clearError(field);
+      }
+    } else {
+      // For planned_rent, limit to MAX_RENT
+      if (value === '' || /^\d*$/.test(value)) {
+        const numValue = parseInt(value) || 0;
+        const limitedValue = Math.min(numValue, MAX_RENT);
+        setFormData({ 
+          ...formData, 
+          [field]: limitedValue || ''
+        });
+        clearError(field);
+      }
+    }
+  };
+
+  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const text = e.target.value;
+    if (text.length <= 30) {
+      setFormData({ ...formData, name: text });
+      clearError('name');
+    }
+  };
+
+  const handleFloorUnitChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const text = e.target.value;
+    if (text.length <= 30) {
+      setFormData({ ...formData, floor_unit: text });
+    }
+  };
+
+  const handleAddressChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const text = e.target.value;
+    if (text.length <= 100) {
+      setFormData({ ...formData, address: text });
+      clearError('address');
+    }
+  };
+
+  const handleNotesChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const text = e.target.value;
+    if (text.length <= 30) {
+      setFormData({ ...formData, notes: text });
     }
   };
 
@@ -119,12 +169,12 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
               <input
                 type="text"
                 value={formData.name}
-                onChange={(e) => {
-                  setFormData({ ...formData, name: e.target.value });
-                  clearError('name');
-                }}
+                onChange={handleNameChange}
                 required
               />
+              {/* <span className="form-hint">
+                {`${formData.name.length} of 30 characters`}
+              </span> */}
               {validationErrors.name && (
                 <span className="validation-message">{validationErrors.name}</span>
               )}
@@ -148,9 +198,12 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
               <input
                 type="text"
                 value={formData.floor_unit}
-                onChange={(e) => setFormData({ ...formData, floor_unit: e.target.value })}
+                onChange={handleFloorUnitChange}
                 placeholder="e.g., 4th Floor, Unit B"
               />
+              {/* <span className="form-hint">
+                {`${formData.floor_unit.length} of 30 characters`}
+              </span> */}
             </div>
 
             <div className="form-group">
@@ -160,6 +213,7 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
                 value={formData.area}
                 onChange={(e) => handleNumericInput(e, 'area')}
                 min="1"
+                maxLength={4}
               />
               {validationErrors.area && (
                 <span className="validation-message">{validationErrors.area}</span>
@@ -169,11 +223,17 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
             <div className="form-group">
               <label>Planned Rent (₹) *</label>
               <input
-                type="text" // Changed from number to text for better control
+                type="text"
                 value={formData.planned_rent}
                 onChange={(e) => handleNumericInput(e, 'planned_rent')}
                 min="1"
+                max={MAX_RENT}
               />
+              {Number(formData.planned_rent) >= MAX_RENT && (
+                <span className="form-hint">
+                  Maximum allowed rent is ₹{formatIndianNumber(MAX_RENT)}
+                </span>
+              )}
               {validationErrors.planned_rent && (
                 <span className="validation-message">{validationErrors.planned_rent}</span>
               )}
@@ -183,13 +243,14 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
               <label>Address *</label>
               <textarea
                 value={formData.address}
-                onChange={(e) => {
-                  setFormData({ ...formData, address: e.target.value });
-                  clearError('address');
-                }}
+                onChange={handleAddressChange}
                 required
                 rows={3}
+                maxLength={100}
               />
+              <span className="form-hint">
+                {`${formData.address.length} of 100 characters`}
+              </span>
               {validationErrors.address && (
                 <span className="validation-message">{validationErrors.address}</span>
               )}
@@ -215,9 +276,13 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
               <label>Notes</label>
               <textarea
                 value={formData.notes}
-                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                onChange={handleNotesChange}
                 rows={3}
+                maxLength={50}
               />
+              <span className="form-hint">
+                {`${formData.notes.length} of 50 characters`}
+              </span>
             </div>
           </div>
 

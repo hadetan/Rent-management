@@ -12,15 +12,14 @@ interface BillTenant {
 }
 
 interface BillFormProps {
-  onClose: () => void;
+  onClose: (shouldRefresh?: boolean) => void;
 }
-
 const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
   const [loading, setLoading] = useState(false);
   const [tenants, setTenants] = useState<BillTenant[]>([]);
   const [properties, setProperties] = useState<Property[]>([]);
   const [formData, setFormData] = useState<BillFormData>({
-    month: new Date().toLocaleString('default', { month: 'long', year: 'numeric' }),
+    month: new Date().toISOString().split('T')[0], // Changed from string to date format
     status: 'Due',
     tenant_id: '',
     property_id: '',
@@ -29,6 +28,8 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
   });
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
   const [wasSubmitAttempted, setWasSubmitAttempted] = useState(false);
+  const [maxAllowedAmount, setMaxAllowedAmount] = useState<number>(0);
+  const [formEnabled, setFormEnabled] = useState(false);
 
   useEffect(() => {
     fetchTenants();
@@ -60,6 +61,39 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
         property_id: tenant.property_id,
         amount: tenant.monthly_rent
       });
+      setMaxAllowedAmount(tenant.monthly_rent);
+      setFormEnabled(true); // Enable form when tenant is selected
+    } else {
+      setFormData({
+        ...formData,
+        tenant_id: '',
+        property_id: '',
+        amount: 0
+      });
+      setMaxAllowedAmount(0);
+      setFormEnabled(false); // Disable form when no tenant is selected
+    }
+  };
+
+  const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = Math.max(0, parseFloat(e.target.value) || 0);
+    // Limit the amount to maxAllowedAmount
+    const limitedValue = Math.min(value, maxAllowedAmount);
+    setFormData({
+      ...formData,
+      amount: limitedValue
+    });
+    clearError('amount');
+  };
+
+  const countWords = (text: string) => {
+    return text.trim().split(/\s+/).filter(word => word.length > 0).length;
+  };
+
+  const handleNotesChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const text = e.target.value;
+    if (text.length <= 50) {
+      setFormData({ ...formData, notes: text });
     }
   };
 
@@ -101,7 +135,7 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
         .insert([formData]);
 
       if (error) throw error;
-      onClose(); // This will trigger the refresh in parent component
+      onClose(true); // Pass true to trigger refresh only on successful creation
     } catch (error) {
       console.error('Error creating bill:', error);
       alert('Failed to create bill');
@@ -115,7 +149,12 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
       <div className="bill-form">
         <div className="modal-header">
           <h2>Create New Bill</h2>
-          <button className="close-button" onClick={onClose}>&times;</button>
+          <button 
+            className="close-button" 
+            onClick={() => onClose(false)} // Pass false to skip refresh on cancel
+          >
+            &times;
+          </button>
         </div>
         <form onSubmit={handleSubmit} noValidate>
           <div className="form-group">
@@ -162,13 +201,21 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
           <div className="form-group">
             <label>Month *</label>
             <input
-              type="text"
+              type="date"
               value={formData.month}
               onChange={(e) => {
+                // Validate year is not more than 4 digits
+                const date = new Date(e.target.value);
+                const year = date.getFullYear();
+                if (year > 9999) {
+                  return; // Don't update if year is more than 4 digits
+                }
                 setFormData({ ...formData, month: e.target.value });
                 clearError('month');
               }}
+              max="9999-12-31"
               required
+              disabled={!formEnabled}
             />
             {validationErrors.month && (
               <span className="validation-message">{validationErrors.month}</span>
@@ -180,14 +227,17 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
             <input
               type="number"
               value={formData.amount}
-              onChange={(e) => {
-                const value = Math.max(0, parseFloat(e.target.value) || 0);
-                setFormData({ ...formData, amount: value });
-                clearError('amount');
-              }}
+              onChange={handleAmountChange}
               min="0"
+              max={maxAllowedAmount}
               required
+              disabled={!formEnabled}
             />
+            {formEnabled && (
+              <span className="form-hint">
+                Maximum allowed: ₹{maxAllowedAmount.toLocaleString()}
+              </span>
+            )}
             {validationErrors.amount && (
               <span className="validation-message">{validationErrors.amount}</span>
             )}
@@ -210,6 +260,7 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
               }}
               max="9999-12-31" // Add max date attribute
               required
+              disabled={!formEnabled}
             />
             {validationErrors.due_date && (
               <span className="validation-message">{validationErrors.due_date}</span>
@@ -222,6 +273,7 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
               value={formData.status}
               onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
               required
+              disabled={!formEnabled}
             >
               <option value="Due">Due</option>
               <option value="Completed">Completed</option>
@@ -229,11 +281,28 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
             </select>
           </div>
 
+          <div className="form-group">
+            <label>Notes</label>
+            <textarea
+              value={formData.notes || ''}
+              onChange={handleNotesChange}
+              rows={3}
+              disabled={!formEnabled}
+            />
+            <span className="form-hint">
+              {`${(formData.notes || '').length} of 50 characters`}
+            </span>
+          </div>
+
           <div className="form-actions">
-            <button type="submit" className="btn-primary" disabled={loading}>
+            <button type="submit" className="btn-primary" disabled={loading || !formEnabled}>
               {loading ? 'Creating...' : 'Create Bill'}
             </button>
-            <button type="button" className="btn-secondary" onClick={onClose}>
+            <button 
+              type="button" 
+              className="btn-secondary" 
+              onClick={() => onClose(false)} // Pass false to skip refresh on cancel
+            >
               Cancel
             </button>
           </div>

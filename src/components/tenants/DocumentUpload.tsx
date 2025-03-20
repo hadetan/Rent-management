@@ -14,6 +14,8 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ tenantId }) => {
   const [uploadType, setUploadType] = useState<DocumentType>('Other');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB in bytes
+
   useEffect(() => {
     fetchDocuments();
   }, [tenantId]);
@@ -27,18 +29,25 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ tenantId }) => {
     }
   };
 
-  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (!event.target.files?.length) return;
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Check file size
+    if (file.size > MAX_FILE_SIZE) {
+      alert('File size exceeds 5MB limit');
+      e.target.value = ''; // Reset input
+      return;
+    }
 
     setLoading(true);
     try {
-      const file = event.target.files[0];
       await documentService.uploadDocument(file, tenantId, uploadType);
       await fetchDocuments();
-      event.target.value = ''; // Reset file input
+      e.target.value = ''; // Reset file input
     } catch (error) {
-      console.error('Error uploading document:', error);
-      alert('Failed to upload document');
+      console.error('Error uploading file:', error);
+      alert('Failed to upload file');
     } finally {
       setLoading(false);
     }
@@ -83,7 +92,7 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ tenantId }) => {
           <input
             ref={fileInputRef}
             type="file"
-            onChange={handleFileUpload}
+            onChange={handleFileChange}
             disabled={loading}
             accept=".pdf,.jpg,.jpeg,.png"
             className="file-input"
@@ -97,6 +106,7 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ tenantId }) => {
             {loading ? 'Uploading...' : 'Upload Document'}
           </label>
         </div>
+          <span className="form-hint">Maximum file size: 5MB</span>
       </div>
 
       <div className="documents-list">

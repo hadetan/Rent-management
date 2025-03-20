@@ -38,6 +38,8 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
   const [wasSubmitAttempted, setWasSubmitAttempted] = useState(false);
 
+  const AMOUNT_LIMIT = 1000000;
+
   useEffect(() => {
     fetchAvailableProperties();
   }, []);
@@ -127,12 +129,49 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
 
   const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newStartDate = e.target.value;
+    // When start date changes, ensure end date is not before it
+    const currentEndDate = formData.end_date;
+    let newEndDate = currentEndDate;
+    
+    if (new Date(currentEndDate) < new Date(newStartDate)) {
+      // If current end date is before new start date, set end date to start date
+      newEndDate = newStartDate;
+    }
+
     setFormData({
       ...formData,
       start_date: newStartDate,
       end_date: calculateEndDate(newStartDate)
     });
     clearError('start_date');
+  };
+
+  // Update monthly rent handling to also update max security deposit
+  const handleMonthlyRentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const rentValue = Math.max(0, parseFloat(e.target.value));
+    const limitedRentValue = Math.min(rentValue, AMOUNT_LIMIT);
+    
+    // Update monthly rent
+    setFormData({ 
+      ...formData, 
+      monthly_rent: limitedRentValue || 0,
+      // If security deposit is higher than new rent, reduce it
+      security_deposit: Math.min(formData.security_deposit, limitedRentValue)
+    });
+    clearError('monthly_rent');
+  };
+
+  // Update security deposit handling to respect monthly rent limit
+  const handleSecurityDepositChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const depositValue = Math.max(0, parseFloat(e.target.value));
+    const maxDeposit = formData.monthly_rent || 0;
+    const limitedDepositValue = Math.min(depositValue, maxDeposit);
+
+    setFormData({ 
+      ...formData, 
+      security_deposit: limitedDepositValue || 0
+    });
+    clearError('security_deposit');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -284,40 +323,45 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
             </div>
 
             <div className="form-group">
-              <label>Monthly Rent *</label>
+              <label>Monthly Rent</label>
               <input
                 type="number"
+                name="monthly_rent"
                 value={formData.monthly_rent}
-                onChange={(e) => {
-                  setFormData({ 
-                    ...formData, 
-                    monthly_rent: Math.max(0, parseFloat(e.target.value))
-                  });
-                  clearError('monthly_rent');
-                }}
+                onChange={handleMonthlyRentChange}
                 min="0"
+                max={AMOUNT_LIMIT}
+                step="any"
                 required
               />
+              {parseFloat(formData.monthly_rent) >= AMOUNT_LIMIT && (
+                <span className="validation-message">
+                  Amount cannot exceed ₹{AMOUNT_LIMIT.toLocaleString()}
+                </span>
+              )}
               {validationErrors.monthly_rent && (
                 <span className="validation-message">{validationErrors.monthly_rent}</span>
               )}
             </div>
 
             <div className="form-group">
-              <label>Security Deposit *</label>
+              <label>Security Deposit</label>
               <input
                 type="number"
+                name="security_deposit"
                 value={formData.security_deposit}
-                onChange={(e) => {
-                  setFormData({ 
-                    ...formData, 
-                    security_deposit: Math.max(0, parseFloat(e.target.value))
-                  });
-                  clearError('security_deposit');
-                }}
+                onChange={handleSecurityDepositChange}
                 min="0"
+                max={formData.monthly_rent}
+                step="any"
                 required
               />
+              {formData.security_deposit >= formData.monthly_rent && (
+                <span className="form-hint">
+                  Maximum deposit is ₹{formData.monthly_rent.toLocaleString()}
+                  (equal to monthly rent)
+                </span>
+              )}
               {validationErrors.security_deposit && (
                 <span className="validation-message">{validationErrors.security_deposit}</span>
               )}
@@ -329,10 +373,14 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
                 type="number"
                 min="1"
                 max="31"
+                maxLength={31}
                 value={formData.payment_due_date}
                 onChange={(e) => {
-                  setFormData({ ...formData, payment_due_date: parseInt(e.target.value) });
-                  clearError('payment_due_date');
+                  const value = parseInt(e.target.value);
+                  if (value <= 31) {
+                    setFormData({ ...formData, payment_due_date: value });
+                    clearError('payment_due_date');
+                  }
                 }}
                 required
               />
@@ -362,15 +410,20 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
                 type="date"
                 value={formData.end_date}
                 onChange={(e) => {
-                  setFormData({ ...formData, end_date: e.target.value });
-                  clearError('end_date');
+                  handleStartDateChange(e);
+                  const newEndDate = e.target.value;
+                  // Only update if the new end date is not before start date
+                  if (new Date(newEndDate) >= new Date(formData.start_date)) {
+                    setFormData({ ...formData, end_date: newEndDate });
+                    clearError('end_date');
+                  }
                 }}
-                min={formData.start_date}
+                min={formData.start_date} // This ensures date picker won't show past dates
                 max="9999-12-31"
                 required
                 onInvalid={(e) => {
                   const target = e.target as HTMLInputElement;
-                  target.setCustomValidity('Please choose the end date of tenancy');
+                  target.setCustomValidity('End date must be after the start date');
                 }}
                 onInput={(e) => {
                   const target = e.target as HTMLInputElement;
