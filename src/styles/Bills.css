@@ -311,6 +311,20 @@
   overscroll-behavior: contain; /* Prevent scroll chaining */
 }
 
+.modal .bill-form {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  width: 95%;
+  max-width: 500px;
+  max-height: 85vh;
+  overflow-y: auto;
+  margin: 0;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
 @media (max-width: 768px) {
   .bills-header {
     flex-direction: column;
@@ -351,6 +365,17 @@
 
   .close-button {
     font-size: 20px;
+  }
+
+  .modal {
+    padding: 8px;
+    align-items: center;
+  }
+
+  .modal .bill-form {
+    padding: 15px;
+    margin: 0;
+    max-height: 90vh;
   }
 }
 

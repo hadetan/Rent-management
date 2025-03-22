@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext.tsx';
 import '../../styles/Navbar.css';
 
@@ -10,6 +10,7 @@ interface NavbarProps {
 const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
 
   useEffect(() => {
@@ -30,15 +31,23 @@ const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
     }
   };
 
+  const handleTitleClick = () => {
+    if (location.pathname !== '/') {
+      navigate('/');
+    }
+  };
+
   return (
     <nav className="navbar">
       <div className="navbar-left">
-        {!isMobile && ( // Only show menu button on desktop
+        {!isMobile && (
           <button className="menu-button" onClick={onMenuClick}>
             Menu
           </button>
         )}
-        <h1>Rental Management</h1>
+        <h1 onClick={handleTitleClick} style={{ cursor: 'pointer' }}>
+          Rental Management
+        </h1>
       </div>
       
       <div className="navbar-right">

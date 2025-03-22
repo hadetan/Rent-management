@@ -96,13 +96,13 @@
 
 .property-form {
   background: white;
-  padding: 30px;
+  padding: 20px; /* Reduced padding for mobile */
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  width: 90%;
+  width: 95%;
   max-width: 800px;
-  margin: 0 auto;
-  max-height: calc(100vh - 40px); /* Account for modal padding */
+  margin: 0;
+  max-height: 85vh; /* Adjusted to leave some space */
   overflow-y: auto;
   -webkit-overflow-scrolling: touch; /* Smooth scroll on iOS */
   overscroll-behavior: contain; /* Prevent scroll chaining */
@@ -230,6 +230,17 @@ textarea {
 
   .close-button {
     font-size: 20px;
+  }
+
+  .modal {
+    padding: 8px;
+    align-items: center;
+  }
+
+  .property-form {
+    margin: 0;
+    padding: 15px;
+    max-height: 90vh;
   }
 }
 
