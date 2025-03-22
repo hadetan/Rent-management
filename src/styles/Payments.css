@@ -4,23 +4,65 @@
 	border-radius: 5px;
 }
 
-.payments-header {
+/* .payments-header {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 	margin-bottom: 20px;
-}
+} */
 
 .header-actions {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	margin-top: 15px;
+	/* margin-top: 15px; */
 	gap: 20px;
+}
+
+.header-actions {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+}
+
+.header-actions button {
+	min-width: 150px;
+}
+
+.payments-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 20px;
+	padding: 20px;
+	background: white;
+	border-radius: 8px;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 768px) {
+	.payment-list {
+		font-size: 0.9em;
+	}
+	.payments-header {
+		/* font-size: 0.9rem; */
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.header-actions {
+		flex-direction: column;
+		width: 100%;
+	}
+
+	.header-actions button {
+		width: 100%;
+	}
 }
 
 .payment-list {
 	margin-top: 20px;
+	/* margin: 0 20px 20px 20px; */
 	background: white;
 	border-radius: 8px;
 	padding: 20px;
@@ -43,6 +85,21 @@
 .payment-list th {
 	background: #f8f9fa;
 	font-weight: 500;
+	white-space: nowrap;
+}
+
+.payment-list td {
+	max-width: 200px; /* Reasonable max width for cells */
+}
+
+.payment-list td.date-cell {
+	white-space: nowrap;
+}
+
+.payment-list td.name-cell {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .payment-list tr:hover {
@@ -60,9 +117,9 @@
 	align-items: flex-start;
 	justify-content: center;
 	z-index: 1000;
-	overflow-y: scroll;
 	padding: 20px;
 	box-sizing: border-box;
+	overflow: hidden; /* Change from scroll to hidden */
 }
 
 .modal-header {
@@ -97,12 +154,11 @@
 	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 	width: 90%;
 	max-width: 500px;
-	height: 90%;
-	margin: 20px auto;
-	position: relative;
-	transform: none;
-	overflow: scroll;
-	box-sizing: border-box;
+	margin: 0 auto;
+	max-height: calc(100vh - 40px); /* Account for modal padding */
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch; /* Smooth scroll on iOS */
+	overscroll-behavior: contain; /* Prevent scroll chaining */
 }
 
 .payment-form form {
@@ -128,9 +184,9 @@
 .payment-form input:disabled,
 .payment-form select:disabled,
 .payment-form textarea:disabled {
-  cursor: not-allowed;
-  background-color: #f8f9fa;
-  opacity: 0.7;
+	cursor: not-allowed;
+	background-color: #f8f9fa;
+	opacity: 0.7;
 }
 
 /* Add responsive adjustments */
@@ -202,7 +258,7 @@ html {
 .tabs-container {
 	display: flex;
 	gap: 10px;
-	margin: 0 20px;
+	/* margin: 0 20px; */
 }
 
 .tab-button {
@@ -212,11 +268,22 @@ html {
 	background: #f8f9fa;
 	cursor: pointer;
 	transition: all 0.2s;
+	border: 2px solid transparent; /* Add default transparent border */
 }
 
 .tab-button.active {
 	background: #007bff;
 	color: white;
+}
+
+.tab-button:not(.active) {
+	border: 2px solid #007bff; /* Blue border for inactive state */
+	color: #007bff; /* Blue text color to match */
+	background: white;
+}
+
+.tab-button:hover:not(.active) {
+	background: #f0f7ff; /* Light blue hover effect */
 }
 
 .tab-content {
@@ -225,17 +292,20 @@ html {
 
 .btn-primary {
 	display: flex;
-	justify-content: flex-end;
+	justify-content: center;
 	margin-left: auto;
+	padding: 10px 20px !important;
+	font-size: 0.9rem !important;
 }
 
 @media (max-width: 768px) {
-	.payments-header {
+	/* .payments-header {
 		flex-direction: column;
 		align-items: stretch;
-    text-align: center;
+    	text-align: center;
 		gap: 15px;
-	}
+		font-size: 0.9em;
+	} */
 
 	.header-actions {
 		flex-direction: column;
@@ -256,15 +326,15 @@ html {
 
 	.btn-primary {
 		width: 100%;
-		display:block;
+		display: block;
 		justify-content: flex-end;
 		margin-left: auto;
 	}
 }
 
 .form-hint {
-  color: #666;
-  font-size: 0.8em;
-  margin-top: 4px;
-  display: block;
+	color: #666;
+	font-size: 0.8em;
+	margin-top: 4px;
+	display: block;
 }

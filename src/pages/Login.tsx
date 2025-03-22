@@ -55,7 +55,7 @@ const Login = () => {
               required
             />
           </div>
-          <button type="submit" className="btn-primary" disabled={loading}>
+          <button type="submit" className="btn-signin" disabled={loading}>
             {loading ? 'Signing in...' : 'Sign In'}
           </button>
         </form>

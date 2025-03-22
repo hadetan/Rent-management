@@ -76,14 +76,17 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
   };
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = Math.max(0, parseFloat(e.target.value) || 0);
-    // Limit the amount to maxAllowedAmount
-    const limitedValue = Math.min(value, maxAllowedAmount);
-    setFormData({
-      ...formData,
-      amount: limitedValue
-    });
-    clearError('amount');
+    const value = e.target.value;
+    // Only allow numbers and empty string
+    if (value === '' || /^\d*$/.test(value)) {
+      const numValue = parseInt(value) || 0;
+      const limitedValue = Math.min(numValue, maxAllowedAmount);
+      setFormData({
+        ...formData,
+        amount: limitedValue
+      });
+      clearError('amount');
+    }
   };
 
   const countWords = (text: string) => {
@@ -144,9 +147,29 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
     }
   };
 
+  // Add handler to prevent scroll propagation
+  const handleModalWheel = (e: React.WheelEvent) => {
+    e.stopPropagation();
+  };
+
+  // Add ESC key handler
+  useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose(false); // Pass false to skip refresh on ESC
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [onClose]);
+
   return (
-    <div className="modal">
-      <div className="bill-form">
+    <div className="modal" onClick={() => onClose(false)}>
+      <div 
+        className="bill-form" 
+        onClick={(e) => e.stopPropagation()}
+        onWheel={handleModalWheel}
+      >
         <div className="modal-header">
           <h2>Create New Bill</h2>
           <button 
@@ -225,15 +248,15 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
           <div className="form-group">
             <label>Amount *</label>
             <input
-              type="number"
+              type="text"
               value={formData.amount}
               onChange={handleAmountChange}
-              min="0"
-              max={maxAllowedAmount}
+              placeholder="Enter amount"
+              maxLength={7} // To prevent typing more than 7 digits
               required
               disabled={!formEnabled}
             />
-            {formEnabled && (
+            {formEnabled && maxAllowedAmount > 0 && (
               <span className="form-hint">
                 Maximum allowed: ₹{maxAllowedAmount.toLocaleString()}
               </span>

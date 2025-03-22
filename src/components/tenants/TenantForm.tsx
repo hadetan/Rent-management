@@ -33,7 +33,8 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
     security_deposit: tenant?.security_deposit || 0,
     payment_due_date: tenant?.payment_due_date || 5,
     property_id: tenant?.property_id || '',
-    notes: tenant?.notes || ''
+    notes: tenant?.notes || '',
+    status: tenant?.status || 'Active'
   });
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
   const [wasSubmitAttempted, setWasSubmitAttempted] = useState(false);
@@ -148,17 +149,19 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
 
   // Update monthly rent handling to also update max security deposit
   const handleMonthlyRentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const rentValue = Math.max(0, parseFloat(e.target.value));
-    const limitedRentValue = Math.min(rentValue, AMOUNT_LIMIT);
-    
-    // Update monthly rent
-    setFormData({ 
-      ...formData, 
-      monthly_rent: limitedRentValue || 0,
-      // If security deposit is higher than new rent, reduce it
-      security_deposit: Math.min(formData.security_deposit, limitedRentValue)
-    });
-    clearError('monthly_rent');
+    const value = e.target.value;
+    // Only allow numbers and empty string
+    if (value === '' || /^\d*$/.test(value)) {
+      const numValue = parseInt(value) || 0;
+      const limitedValue = Math.min(numValue, AMOUNT_LIMIT);
+      setFormData({ 
+        ...formData, 
+        monthly_rent: limitedValue || 0,
+        // If security deposit is higher than new rent, reduce it
+        security_deposit: Math.min(formData.security_deposit, limitedValue)
+      });
+      clearError('monthly_rent');
+    }
   };
 
   // Update security deposit handling to respect monthly rent limit
@@ -172,6 +175,25 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
       security_deposit: limitedDepositValue || 0
     });
     clearError('security_deposit');
+  };
+
+  const handleNotesChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+      const text = e.target.value;
+      if (text.length <= 50) {
+        setFormData({ ...formData, notes: text });
+      }
+    };
+
+  const handlePaymentDueDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    // Only allow numbers and empty string
+    if (value === '' || (/^\d*$/.test(value))) {
+      const numValue = parseInt(value) || 0;
+      if (numValue <= 31) {
+        setFormData({ ...formData, payment_due_date: numValue });
+        clearError('payment_due_date');
+      }
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -202,9 +224,29 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
     }
   };
 
+  // Add handler to prevent scroll propagation
+  const handleModalWheel = (e: React.WheelEvent) => {
+    e.stopPropagation();
+  };
+
+  // Add ESC key handler
+  useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [onClose]);
+
   return (
-    <div className="modal">
-      <div className="tenant-form">
+    <div className="modal" onClick={onClose}>
+      <div 
+        className="tenant-form" 
+        onClick={(e) => e.stopPropagation()}
+        onWheel={handleModalWheel}
+      >
         <div className="modal-header">
           <h2>{tenant ? 'Edit' : 'Add New'} Tenant</h2>
           <button className="close-button" onClick={onClose}>&times;</button>
@@ -323,18 +365,17 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
             </div>
 
             <div className="form-group">
-              <label>Monthly Rent</label>
+              <label>Monthly Rent *</label>
               <input
-                type="number"
+                type="text"
                 name="monthly_rent"
                 value={formData.monthly_rent}
                 onChange={handleMonthlyRentChange}
-                min="0"
-                max={AMOUNT_LIMIT}
-                step="any"
+                placeholder="Enter amount"
+                maxLength={7} // To prevent typing more than 7 digits (more than 1000000)
                 required
               />
-              {parseFloat(formData.monthly_rent) >= AMOUNT_LIMIT && (
+              {formData.monthly_rent >= AMOUNT_LIMIT && (
                 <span className="validation-message">
                   Amount cannot exceed ₹{AMOUNT_LIMIT.toLocaleString()}
                 </span>
@@ -345,7 +386,7 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
             </div>
 
             <div className="form-group">
-              <label>Security Deposit</label>
+              <label>Security Deposit *</label>
               <input
                 type="number"
                 name="security_deposit"
@@ -370,18 +411,11 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
             <div className="form-group">
               <label>Payment Due Date *</label>
               <input
-                type="number"
-                min="1"
-                max="31"
-                maxLength={31}
+                type="text"
                 value={formData.payment_due_date}
-                onChange={(e) => {
-                  const value = parseInt(e.target.value);
-                  if (value <= 31) {
-                    setFormData({ ...formData, payment_due_date: value });
-                    clearError('payment_due_date');
-                  }
-                }}
+                onChange={handlePaymentDueDateChange}
+                placeholder="Enter day (1-31)"
+                maxLength={2}
                 required
               />
               {validationErrors.payment_due_date && (
@@ -436,12 +470,16 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
             </div>
           
           <div className="form-group">
-            <label>Notes</label>
-            <textarea
-              value={formData.notes}
-              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              rows={3}
-            />
+          <label>Notes</label>
+              <textarea
+                value={formData.notes}
+                onChange={handleNotesChange}
+                rows={3}
+                maxLength={50}
+              />
+              <span className="form-hint">
+                {`${formData.notes.length} of 50 characters`}
+              </span>
             </div>
           </div>
           {tenant && (

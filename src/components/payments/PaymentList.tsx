@@ -18,6 +18,10 @@ const sortPayments = (payments: PaymentWithDetails[]) => {
   });
 };
 
+const truncateText = (text: string, maxLength: number = 25) => {
+  return text.length > maxLength ? text.substring(0, maxLength) + '...' : text;
+};
+
 const PaymentList: React.FC<PaymentListProps> = ({ payments, onDelete }) => {
   const [selectedPayment, setSelectedPayment] = useState<PaymentWithDetails | null>(null);
 
@@ -38,16 +42,28 @@ const PaymentList: React.FC<PaymentListProps> = ({ payments, onDelete }) => {
               <th>Property</th>
               <th>Amount</th>
               <th>Mode</th>
-              <th>Collected By</th>
+              <th>Collected&nbsp;By</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             {sortPayments(payments).map((payment) => (
               <tr key={payment.id}>
-                <td>{formatDate(payment.payment_date)}</td>
-                <td>{payment.tenant.full_name}</td>
-                <td>{payment.property.name}</td>
+                <td className="date-cell">{formatDate(payment.payment_date)}</td>
+                <td 
+                  className="name-cell" 
+                  title={payment.tenant.full_name}
+                  aria-label={payment.tenant.full_name}
+                >
+                  {truncateText(payment.tenant.full_name)}
+                </td>
+                <td 
+                  className="name-cell"
+                  title={payment.property.name}
+                  aria-label={payment.property.name}
+                >
+                  {truncateText(payment.property.name)}
+                </td>
                 <td>₹{payment.total_amount}</td>
                 <td>{payment.payment_mode}</td>
                 <td>{payment.payment_to}</td>

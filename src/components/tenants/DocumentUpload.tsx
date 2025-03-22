@@ -15,6 +15,12 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ tenantId }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB in bytes
+  const ALLOWED_FILE_TYPES = [
+    'application/pdf',
+    'image/jpeg',
+    'image/jpg',
+    'image/png'
+  ];
 
   useEffect(() => {
     fetchDocuments();
@@ -32,6 +38,13 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ tenantId }) => {
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    // Check file type
+    if (!ALLOWED_FILE_TYPES.includes(file.type)) {
+      alert('Invalid file type. Only PDF and image files (PNG, JPG) are allowed');
+      e.target.value = ''; // Reset input
+      return;
+    }
 
     // Check file size
     if (file.size > MAX_FILE_SIZE) {
@@ -103,7 +116,7 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ tenantId }) => {
             className={`file-input-label ${loading ? 'loading' : ''}`}
           >
             <i className="fas fa-cloud-upload-alt"></i>
-            {loading ? 'Uploading...' : 'Upload Document'}
+            {loading ? 'Uploading...' : 'Upload Document (PDF, JPG, PNG)'}
           </label>
         </div>
           <span className="form-hint">Maximum file size: 5MB</span>

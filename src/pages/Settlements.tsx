@@ -101,11 +101,12 @@ const Settlements = () => {
   return (
     <div className="settlements-page">
       <div className="settlements-header">
+        <h2>Settlements</h2>
         <button 
           className="btn-primary" 
           onClick={() => setShowRecordModal(true)}
         >
-          Record Settlement
+          + Record Settlement
         </button>
       </div>
 

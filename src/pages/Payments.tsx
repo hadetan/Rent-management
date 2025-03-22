@@ -34,8 +34,8 @@ const Payments: React.FC = () => {
 
   return (
     <div className="payments-page">
-      <div className="payments-header">
-        <h1>{activeTab === 'payments' ? 'Payments' : 'Settlements'}</h1>
+      {/* <div className="payments-header"> */}
+        {/* <h1>{activeTab === 'payments' ? 'Payments' : 'Settlements'}</h1> */}
         <div className="header-actions">
           <div className="tabs-container">
             <button 
@@ -51,7 +51,7 @@ const Payments: React.FC = () => {
               Settlements
             </button>
           </div>
-        </div>
+        {/* </div> */}
       </div>
 
       {loading ? (
@@ -63,9 +63,12 @@ const Payments: React.FC = () => {
           {activeTab === 'payments' ? (
             <>
             {activeTab === 'payments' && (
+              <div className="payments-header">
+              <h2>Payments</h2>
               <button className="btn-primary" onClick={() => setIsFormOpen(true)}>
-                Record Payment
+                + Record Payment
               </button>
+            </div>
             )}
               <PaymentList payments={payments} onDelete={deletePayment} />
               {isFormOpen && (

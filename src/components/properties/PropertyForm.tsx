@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Property, PropertyType, PropertyStatus } from '../../types/property.ts';
 
 interface PropertyFormProps {
@@ -124,7 +124,7 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
 
   const handleNotesChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const text = e.target.value;
-    if (text.length <= 30) {
+    if (text.length <= 50) {
       setFormData({ ...formData, notes: text });
     }
   };
@@ -154,9 +154,29 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
     }
   };
 
+  // Add handler to prevent scroll propagation
+  const handleModalWheel = (e: React.WheelEvent) => {
+    e.stopPropagation();
+  };
+
+  // Add ESC key handler
+  useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [onClose]);
+
   return (
-    <div className="modal">
-      <div className="property-form">
+    <div className="modal" onClick={onClose}>
+      <div 
+        className="property-form" 
+        onClick={(e) => e.stopPropagation()}
+        onWheel={handleModalWheel}
+      >
         <div className="modal-header">
           <h2>{property ? 'Edit' : 'Add New'} Property</h2>
           <button className="close-button" onClick={onClose}>&times;</button>

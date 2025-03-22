@@ -248,10 +248,10 @@
   bottom: 0;
   background: rgba(0,0,0,0.5);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  z-index: 1000;
   padding: 20px;
+  overflow: hidden; /* Change this to prevent background scroll */
 }
 
 .modal-header {
@@ -298,6 +298,17 @@
   max-width: 500px;
   max-height: 90vh;
   overflow-y: auto;
+  background-color: white;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  width: 90%;
+  max-width: 500px;
+  margin: 0 auto;
+  max-height: calc(100vh - 40px); /* Account for modal padding */
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch; /* Smooth scroll on iOS */
+  overscroll-behavior: contain; /* Prevent scroll chaining */
 }
 
 @media (max-width: 768px) {

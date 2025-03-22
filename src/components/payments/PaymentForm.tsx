@@ -98,6 +98,17 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
     }
   }, [selectedBill, pendingBills]);
 
+  // Add ESC key handler
+  useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [onClose]);
+
   const fetchTenants = async () => {
     const { data } = await supabase
       .from('tenants')
@@ -156,14 +167,17 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
   };
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = Math.max(0, parseFloat(e.target.value) || 0);
-    // Limit the amount to maxAllowedAmount
-    const limitedValue = Math.min(value, maxAllowedAmount);
-    validateField('amount', limitedValue);
-    setFormData({
-      ...formData,
-      total_amount: limitedValue
-    });
+    const value = e.target.value;
+    // Only allow numbers and empty string
+    if (value === '' || /^\d*$/.test(value)) {
+      const numValue = parseInt(value) || 0;
+      const limitedValue = Math.min(numValue, maxAllowedAmount);
+      validateField('amount', limitedValue);
+      setFormData({
+        ...formData,
+        total_amount: limitedValue
+      });
+    }
   };
 
   const handleNotesChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -205,9 +219,18 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
     }
   };
 
+  // Add handler to prevent scroll propagation
+  const handleModalWheel = (e: React.WheelEvent) => {
+    e.stopPropagation();
+  };
+
   return (
-    <div className="modal">
-      <div className="payment-form">
+    <div className="modal" onClick={onClose}>
+      <div 
+        className="payment-form"
+        onClick={(e) => e.stopPropagation()}
+        onWheel={handleModalWheel}
+      >
         <div className="modal-header">
           <h2>Record Payment</h2>
           <button className="close-button" onClick={onClose}>&times;</button>
@@ -302,11 +325,11 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
           <div className="form-group">
             <label>Amount *</label>
             <input
-              type="number"
+              type="text"
               value={formData.total_amount}
               onChange={handleAmountChange}
-              min="0"
-              max={maxAllowedAmount}
+              placeholder="Enter amount"
+              maxLength={7} // To prevent typing more than 7 digits
               disabled={!formEnabled}
             />
             {formEnabled && maxAllowedAmount > 0 && (
