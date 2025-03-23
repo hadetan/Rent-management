@@ -89,10 +89,6 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
     }
   };
 
-  const countWords = (text: string) => {
-    return text.trim().split(/\s+/).filter(word => word.length > 0).length;
-  };
-
   const handleNotesChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const text = e.target.value;
     if (text.length <= 50) {

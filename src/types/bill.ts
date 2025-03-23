@@ -22,8 +22,14 @@ export interface Bill {
   };
 }
 
-export interface BillFormData extends Omit<Bill, 'id' | 'created_at' | 'updated_at' | 'tenant' | 'property'> {
-  id?: string;
+export interface BillFormData {
+  month: string;  
+  status: Bill['status'];
+  tenant_id: string;
+  property_id: string;
+  amount: number;
+  due_date: string;
+  notes?: string;  // Add this property
 }
 
 export interface GenerateBillsOptions {

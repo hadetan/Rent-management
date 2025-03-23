@@ -78,10 +78,6 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ tenantId }) => {
     }
   };
 
-  const handleUploadClick = () => {
-    fileInputRef.current?.click();
-  };
-
   const downloadDocument = async (doc: TenantDocument) => {
     try {
       const url = await documentService.getOrRefreshUrl(doc.file_path);

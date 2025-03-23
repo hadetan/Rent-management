@@ -77,7 +77,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
         if (initialData.amount) {
           setFormData(prev => ({
             ...prev,
-            total_amount: initialData.amount
+            total_amount: initialData.amount ?? 0
           }));
         }
       }

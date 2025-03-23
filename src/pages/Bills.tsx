@@ -32,7 +32,6 @@ const Bills: React.FC = () => {
       <BillList
         bills={bills}
         onUpdate={updateBill}
-        onDelete={deleteBill}
       />
 
       {isFormOpen && (
