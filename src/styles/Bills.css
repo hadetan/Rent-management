@@ -73,7 +73,7 @@
 } */
 
 .bill-actions button {
-  margin: 0 5px 0 0;
+  margin: 0;
 }
 
 .status-badge {
@@ -147,10 +147,6 @@
 
 .btn-warning:disabled:hover {
   background: #e9ecef;
-}
-
-.btn-delete:hover {
-  background: #c62828;
 }
 
 .btn-generate {

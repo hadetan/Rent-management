@@ -5,10 +5,9 @@ import { formatCurrency, formatDate } from '../../utils/formatters.ts';
 interface BillListProps {
   bills: Bill[];
   onUpdate: (id: string, status: Bill['status']) => Promise<void>;
-  onDelete: (id: string) => Promise<void>;
 }
 
-const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onDelete }) => {
+const BillList: React.FC<BillListProps> = ({ bills, onUpdate }) => {
   const [filterMonth, setFilterMonth] = useState<string>('');
   const [filterStatus, setFilterStatus] = useState<string>('');
 
@@ -118,16 +117,6 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onDelete }) => {
                       disabled={bill.status !== 'Due'} // Disable if not Due
                     >
                       Cancel
-                    </button>
-                    <button
-                      className="btn-delete"
-                      onClick={() => {
-                        if (window.confirm('Are you sure you want to delete this bill?')) {
-                          onDelete(bill.id);
-                        }
-                      }}
-                    >
-                      Delete
                     </button>
                   </div>
                 </td>

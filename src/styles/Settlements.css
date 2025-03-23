@@ -127,35 +127,6 @@
   border-radius: 10px;
 }
 
-.settlements-header .btn-delete {
-  background: #dc3545;
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.settlements-header .btn-delete:hover {
-  background: #c82333;
-}
-
-.tenant-summary .btn-delete {
-  background: #dc3545;
-  color: white;
-  border: none;
-  padding: 4px 12px;
-  border-radius: 4px;
-  font-size: 0.9em;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.tenant-summary .btn-delete:hover {
-  background: #c82333;
-}
-
 /* Record Settlement Modal Styles */
 .modal {
   position: fixed;

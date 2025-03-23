@@ -6,7 +6,6 @@ import { formatDate } from '../../utils/formatters.ts';
 
 interface PaymentListProps {
   payments: PaymentWithDetails[];
-  onDelete: (id: string, billId: string) => Promise<void>;
 }
 
 const sortPayments = (payments: PaymentWithDetails[]) => {
@@ -22,7 +21,7 @@ const truncateText = (text: string, maxLength: number = 25) => {
   return text.length > maxLength ? text.substring(0, maxLength) + '...' : text;
 };
 
-const PaymentList: React.FC<PaymentListProps> = ({ payments, onDelete }) => {
+const PaymentList: React.FC<PaymentListProps> = ({ payments }) => {
   const [selectedPayment, setSelectedPayment] = useState<PaymentWithDetails | null>(null);
 
   const handlePrintReceipt = () => {
@@ -74,16 +73,6 @@ const PaymentList: React.FC<PaymentListProps> = ({ payments, onDelete }) => {
                       className="btn-view"
                     >
                       View Receipt
-                    </button>
-                    <button
-                      className="btn-delete"
-                      onClick={() => {
-                        if (window.confirm('Are you sure you want to delete this payment?')) {
-                          onDelete(payment.id, payment.bill_id);
-                        }
-                      }}
-                    >
-                      Delete
                     </button>
                   </div>
                 </td>

@@ -4,13 +4,12 @@ import { TenantDocument, DocumentType } from '../types/document.ts';
 export const documentService = {
   async uploadDocument(file: File, tenantId: string, documentType: DocumentType) {
     const fileExt = file.name.split('.').pop();
-    const fileName = `${tenantId}/${documentType}_${Date.now()}.${fileExt}`;
-    const filePath = `tenant-documents/${fileName}`;
-
+    const fileName = `tenant-documents/${tenantId}/${documentType}_${Date.now()}.${fileExt}`;
+    
     // Upload file to Supabase storage
     const { data: uploadData, error: uploadError } = await supabase.storage
-      .from('documents')
-      .upload(filePath, file);
+      .from('documents')  // Using 'documents' as the bucket name
+      .upload(fileName, file);
 
     if (uploadError) {
       throw new Error(`Error uploading document: ${uploadError.message}`);
@@ -23,7 +22,7 @@ export const documentService = {
         tenant_id: tenantId,
         document_type: documentType,
         file_name: file.name,
-        file_path: filePath
+        file_path: fileName  // Store the complete path
       }])
       .select()
       .single();
@@ -81,11 +80,39 @@ export const documentService = {
     }
   },
 
-  getDocumentUrl(filePath: string) {
-    const { data } = supabase.storage
-      .from('tenant-documents')
-      .getPublicUrl(filePath);
+  async getDocumentUrl(filePath: string) {
+    // Generate a long-lived signed URL (max allowed is 7 days)
+    const { data, error } = await supabase.storage
+      .from('documents')
+      .createSignedUrl(filePath, 60 * 60 * 24 * 7); // 7 days
     
-    return data.publicUrl;
+    if (error) {
+      throw new Error(`Error getting signed URL: ${error.message}`);
+    }
+
+    // Store the expiry timestamp in localStorage
+    const expiryTime = Date.now() + (60 * 60 * 24 * 6 * 1000); // 6 days in ms
+    localStorage.setItem(`doc_expiry_${filePath}`, expiryTime.toString());
+    
+    return data?.signedUrl;
+  },
+
+  async getOrRefreshUrl(filePath: string) {
+    const expiryTime = localStorage.getItem(`doc_expiry_${filePath}`);
+    const now = Date.now();
+
+    // If URL is close to expiry or doesn't exist, generate new one
+    if (!expiryTime || parseInt(expiryTime) - now < 24 * 60 * 60 * 1000) { // 1 day buffer
+      return this.getDocumentUrl(filePath);
+    }
+
+    // Return existing URL from cache if available
+    const cachedUrl = localStorage.getItem(`doc_url_${filePath}`);
+    if (cachedUrl) {
+      return cachedUrl;
+    }
+
+    // Generate new URL if no cached version exists
+    return this.getDocumentUrl(filePath);
   }
 };

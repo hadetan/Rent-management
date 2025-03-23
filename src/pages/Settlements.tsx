@@ -77,18 +77,6 @@ const Settlements = () => {
     );
   };
 
-  const handleDeleteTenantSettlements = async (tenantId: string, tenantName: string) => {
-    if (window.confirm(`Are you sure you want to delete all settlements for ${tenantName}?`)) {
-      try {
-        await tenantService.deleteTenantSettlements(tenantId);
-        setSettlements(settlements.filter(s => s.tenant.id !== tenantId));
-      } catch (err) {
-        setError('Failed to delete settlements');
-        console.error('Error:', err);
-      }
-    }
-  };
-
   useEffect(() => {
     refreshSettlements();
   }, []);
@@ -129,15 +117,6 @@ const Settlements = () => {
                 <span className="settlement-count">
                   {data.settlements.length} settlement{data.settlements.length !== 1 ? 's' : ''}
                 </span>
-                <button 
-                  className="btn-delete"
-                  onClick={(e) => {
-                    e.stopPropagation(); // Prevent expanding/collapsing when clicking delete
-                    handleDeleteTenantSettlements(tenantId, data.tenant.full_name);
-                  }}
-                >
-                  Delete
-                </button>
                 <i className={`fas fa-chevron-${expandedTenants.has(tenantId) ? 'up' : 'down'}`} />
               </div>
             </div>

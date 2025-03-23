@@ -82,9 +82,18 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ tenantId }) => {
     fileInputRef.current?.click();
   };
 
-  const downloadDocument = (doc: any) => {
-    const url = documentService.getDocumentUrl(doc.file_path);
-    window.open(url, '_blank');
+  const downloadDocument = async (doc: TenantDocument) => {
+    try {
+      const url = await documentService.getOrRefreshUrl(doc.file_path);
+      if (url) {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      } else {
+        throw new Error('No URL returned');
+      }
+    } catch (error) {
+      console.error('Error getting document URL:', error);
+      alert('Failed to load document');
+    }
   };
 
   return (

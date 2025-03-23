@@ -23,7 +23,7 @@ const Payments: React.FC = () => {
       dueDate: location.state?.prefilledData?.dueDate
     } : null;
   });
-  const { payments, loading, error, addPayment, deletePayment } = usePayments();
+  const { payments, loading, error, addPayment } = usePayments();
 
   // Clear location state after reading it
   useEffect(() => {
@@ -70,7 +70,7 @@ const Payments: React.FC = () => {
               </button>
             </div>
             )}
-              <PaymentList payments={payments} onDelete={deletePayment} />
+              <PaymentList payments={payments} />
               {isFormOpen && (
                 <PaymentForm 
                   initialData={initialFormData}
