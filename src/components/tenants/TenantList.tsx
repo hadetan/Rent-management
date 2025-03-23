@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { Tenant } from '../../types/tenant';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import SettlementModal from './SettlementModal.tsx';
 import { tenantService } from '../../services/tenantService.ts';
 import { supabase } from '../../services/supabase.ts';
 import { formatDate } from '../../utils/formatters.ts';
+import { Tenant } from '../../types/tenant.ts';
 
 interface TenantListProps {
   tenants: Tenant[];
@@ -17,11 +17,7 @@ const TenantList: React.FC<TenantListProps> = ({ tenants, onEdit }) => {
   const [tenantBalances, setTenantBalances] = useState<Record<string, number>>({});
   const navigate = useNavigate();
 
-  useEffect(() => {
-    fetchTenantBalances();
-  }, [tenants]);
-
-  const fetchTenantBalances = async () => {
+  const fetchTenantBalances = useCallback(async () => {
     for (const tenant of tenants) {
       // Get bills
       const { data: bills } = await supabase
@@ -57,7 +53,11 @@ const TenantList: React.FC<TenantListProps> = ({ tenants, onEdit }) => {
         [tenant.id]: balance
       }));
     }
-  };
+  }, [tenants]);
+
+  useEffect(() => {
+    fetchTenantBalances();
+  }, [fetchTenantBalances]);
 
   const groupedTenants = {
     active: tenants.filter(t => t.status === 'Active'),

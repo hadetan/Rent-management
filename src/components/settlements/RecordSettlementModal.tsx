@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../../services/supabase.ts';
 import { formatCurrency } from '../../utils/formatters.ts';
 
@@ -27,12 +27,71 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({
 		fetchEligibleTenants();
 	}, []);
 
+	const fetchAmounts = useCallback(async () => {
+		try {
+			// Get bills
+			const { data: bills } = await supabase
+				.from('bills')
+				.select('amount')
+				.eq('tenant_id', selectedTenantId);
+
+			// Get payments
+			const { data: payments } = await supabase
+				.from('payments')
+				.select('total_amount')
+				.eq('tenant_id', selectedTenantId)
+				.neq('payment_to', 'Settlement');
+
+			// Get previous settlements
+			const { data: settlements } = await supabase
+				.from('tenant_settlements')
+				.select('*')
+				.eq('tenant_id', selectedTenantId)
+				.order('created_at', { ascending: false });
+
+			const totalBills = (bills || []).reduce(
+				(sum, bill) => sum + bill.amount,
+				0
+			);
+			const totalPayments = (payments || []).reduce(
+				(sum, payment) => sum + payment.total_amount,
+				0
+			);
+
+			const lastSettlement = settlements?.[0];
+			if (lastSettlement) {
+				setPreviousSettlements(settlements);
+				setTotalRentDue(lastSettlement.outstanding_amount);
+				setTotalPaid(0);
+				setIsSecurityDepositApplied(true);
+			} else {
+				setTotalRentDue(totalBills);
+				setTotalPaid(totalPayments);
+				setIsSecurityDepositApplied(false);
+			}
+		} catch (error) {
+			console.error('Error fetching amounts:', error);
+		}
+	}, [selectedTenantId]);
+
+	const fetchTenantDetails = useCallback(async () => {
+		const { data } = await supabase
+			.from('tenants')
+			.select('*, property:properties(*)')
+			.eq('id', selectedTenantId)
+			.single();
+
+		if (data) {
+			setSelectedTenant(data);
+		}
+	}, [selectedTenantId]);
+
 	useEffect(() => {
 		if (selectedTenantId) {
 			fetchTenantDetails();
 			fetchAmounts();
 		}
-	}, [selectedTenantId]);
+	}, [selectedTenantId, fetchTenantDetails, fetchAmounts]);
 
 	// Add ESC key handler
 	useEffect(() => {
@@ -111,65 +170,6 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({
 		}
 	};
 
-	const fetchTenantDetails = async () => {
-		const { data } = await supabase
-			.from('tenants')
-			.select('*, property:properties(*)')
-			.eq('id', selectedTenantId)
-			.single();
-
-		if (data) {
-			setSelectedTenant(data);
-		}
-	};
-
-	const fetchAmounts = async () => {
-		try {
-			// Get bills
-			const { data: bills } = await supabase
-				.from('bills')
-				.select('amount')
-				.eq('tenant_id', selectedTenantId);
-
-			// Get payments
-			const { data: payments } = await supabase
-				.from('payments')
-				.select('total_amount')
-				.eq('tenant_id', selectedTenantId)
-				.neq('payment_to', 'Settlement');
-
-			// Get previous settlements
-			const { data: settlements } = await supabase
-				.from('tenant_settlements')
-				.select('*')
-				.eq('tenant_id', selectedTenantId)
-				.order('created_at', { ascending: false });
-
-			const totalBills = (bills || []).reduce(
-				(sum, bill) => sum + bill.amount,
-				0
-			);
-			const totalPayments = (payments || []).reduce(
-				(sum, payment) => sum + payment.total_amount,
-				0
-			);
-
-			const lastSettlement = settlements?.[0];
-			if (lastSettlement) {
-				setPreviousSettlements(settlements);
-				setTotalRentDue(lastSettlement.outstanding_amount);
-				setTotalPaid(0);
-				setIsSecurityDepositApplied(true);
-			} else {
-				setTotalRentDue(totalBills);
-				setTotalPaid(totalPayments);
-				setIsSecurityDepositApplied(false);
-			}
-		} catch (error) {
-			console.error('Error fetching amounts:', error);
-		}
-	};
-
 	// Calculate derived values
 	const currentBalance = totalRentDue - totalPaid;
 	const securityDeposit = isSecurityDepositApplied
@@ -193,13 +193,6 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({
 			const validatedValue = Math.min(numValue, maxAllowedPayment);
 			setAdditionalPayment(validatedValue);
 		}
-	};
-
-	const countWords = (text: string) => {
-		return text
-			.trim()
-			.split(/\s+/)
-			.filter((word) => word.length > 0).length;
 	};
 
 	const handleNotesChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -321,6 +314,7 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({
 											
 											
 											
+											
 											💡 Previous settlement:{' '}
 											{formatCurrency(
 												previousSettlements[0]
@@ -398,6 +392,7 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({
 								{finalOutstanding > 0 && (
 									<div className='detail-row warning'>
 										<p className='warning-text'>
+											
 											
 											
 											

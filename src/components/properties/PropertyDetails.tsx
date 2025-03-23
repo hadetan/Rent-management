@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Property } from '../../types/property.ts';
 import { formatCurrency, formatDate } from '../../utils/formatters.ts';
 import MaintenanceRecords from './MaintenanceRecords.tsx';
@@ -16,11 +16,7 @@ const PropertyDetails: React.FC<PropertyDetailsProps> = ({ property, onClose }) 
     yearly: 0
   });
 
-  useEffect(() => {
-    fetchMaintenanceCosts();
-  }, [property.id]);
-
-  const fetchMaintenanceCosts = async () => {
+  const fetchMaintenanceCosts = useCallback(async () => {
     try {
       const [monthly, yearly] = await Promise.all([
         maintenanceService.getMaintenanceCosts(property.id, 'month'),
@@ -30,7 +26,11 @@ const PropertyDetails: React.FC<PropertyDetailsProps> = ({ property, onClose }) 
     } catch (error) {
       console.error('Error fetching maintenance costs:', error);
     }
-  };
+  }, [property.id]);
+
+  useEffect(() => {
+    fetchMaintenanceCosts();
+  }, [fetchMaintenanceCosts]);
 
   return (
     <div className="modal">

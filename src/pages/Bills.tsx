@@ -8,7 +8,7 @@ import '../styles/Bills.css';
 
 const Bills: React.FC = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const { bills, loading, error, updateBill, deleteBill, refresh } = useBills();
+  const { bills, loading, error, updateBill, refresh } = useBills();
 
   const handleFormClose = async (shouldRefresh: boolean = false) => {
     setIsFormOpen(false);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { MaintenanceRecord } from '../../types/maintenance.ts';
 import { formatCurrency, formatDate } from '../../utils/formatters.ts';
 import MaintenanceForm from './MaintenanceForm.tsx';

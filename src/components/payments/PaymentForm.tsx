@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../../services/supabase.ts';
 import { propertyService } from '../../services/propertyService.ts';
 import { Payment } from '../../types/payment.tsx';
@@ -50,11 +50,36 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
     fetchProperties();
   }, []);
 
+  const fetchPendingBills = useCallback(async () => {
+    const { data } = await supabase
+      .from('bills')
+      .select('*')
+      .eq('tenant_id', selectedTenant)
+      .eq('property_id', selectedProperty)
+      .eq('status', 'Due');
+    if (data) {
+      setPendingBills(data);
+      if (data.length > 0) {
+        setSelectedBill(data[0].id);
+        setFormData(prev => ({
+          ...prev,
+          total_amount: data[0].amount
+        }));
+      } else {
+        setSelectedBill('');
+        setFormData(prev => ({
+          ...prev,
+          total_amount: 0
+        }));
+      }
+    }
+  }, [selectedTenant, selectedProperty]);
+
   useEffect(() => {
     if (selectedTenant && selectedProperty) {
       fetchPendingBills();
     }
-  }, [selectedTenant, selectedProperty]);
+  }, [selectedTenant, selectedProperty, fetchPendingBills]);
 
   useEffect(() => {
     if (pendingBills.length > 0) {
@@ -123,31 +148,6 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
       setProperties(data);
     } catch (error) {
       console.error('Error fetching properties:', error);
-    }
-  };
-
-  const fetchPendingBills = async () => {
-    const { data } = await supabase
-      .from('bills')
-      .select('*')
-      .eq('tenant_id', selectedTenant)
-      .eq('property_id', selectedProperty)
-      .eq('status', 'Due');
-    if (data) {
-      setPendingBills(data);
-      if (data.length > 0) {
-        setSelectedBill(data[0].id);
-        setFormData(prev => ({
-          ...prev,
-          total_amount: data[0].amount
-        }));
-      } else {
-        setSelectedBill('');
-        setFormData(prev => ({
-          ...prev,
-          total_amount: 0
-        }));
-      }
     }
   };
 

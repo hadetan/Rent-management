@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Tenant } from '../../types/tenant.ts';
 import { formatCurrency, formatDate } from '../../utils/formatters.ts';
 import { supabase } from '../../services/supabase.ts';
@@ -18,11 +18,7 @@ const SettlementModal: React.FC<SettlementModalProps> = ({ tenant, onClose, onDe
   const [previousSettlements, setPreviousSettlements] = useState<any[]>([]);
   const [isSecurityDepositApplied, setIsSecurityDepositApplied] = useState(false);
 
-  useEffect(() => {
-    fetchAmounts();
-  }, [tenant.id]);
-
-  const fetchAmounts = async () => {
+  const fetchAmounts = useCallback(async () => {
     try {
       // Get all bills for this tenant
       const { data: bills } = await supabase
@@ -64,7 +60,11 @@ const SettlementModal: React.FC<SettlementModalProps> = ({ tenant, onClose, onDe
       console.error('Error fetching amounts:', error);
       alert('Error loading payment details');
     }
-  };
+  }, [tenant.id]);
+
+  useEffect(() => {
+    fetchAmounts();
+  }, [fetchAmounts]);
 
   // Calculate derived values
   const currentBalance = totalRentDue - totalPaid;

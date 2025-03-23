@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { documentService } from '../../services/documentService.ts';
 import { TenantDocument, DocumentType } from '../../types/document.ts';
 import '../../styles/DocumentUpload.css';
@@ -22,18 +22,18 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ tenantId }) => {
     'image/png'
   ];
 
-  useEffect(() => {
-    fetchDocuments();
-  }, [tenantId]);
-
-  const fetchDocuments = async () => {
+  const fetchDocuments = useCallback(async () => {
     try {
       const data = await documentService.getDocuments(tenantId);
       setDocuments(data);
     } catch (error) {
       console.error('Error fetching documents:', error);
     }
-  };
+  }, [tenantId]);
+
+  useEffect(() => {
+    fetchDocuments();
+  }, [fetchDocuments]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

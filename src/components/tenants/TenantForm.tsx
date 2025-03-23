@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../../services/supabase.ts';
 import { Tenant } from '../../types/tenant.ts';
 import { Property } from '../../types/property.ts';
@@ -41,11 +41,7 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
 
   const AMOUNT_LIMIT = 1000000;
 
-  useEffect(() => {
-    fetchAvailableProperties();
-  }, []);
-
-  const fetchAvailableProperties = async () => {
+  const fetchAvailableProperties = useCallback(async () => {
     try {
       // Get all properties with their tenant information
       const { data: allProperties } = await supabase
@@ -61,23 +57,17 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
       if (!allProperties) return;
 
       // Filter properties:
-      // 1. Include vacant properties
-      // 2. For active tenants, include their current property
+      // Include vacant properties and current tenant's property
       const availableProperties = allProperties.filter(property => {
-        // If editing an active tenant, only show their current property
         if (tenant?.status === 'Active') {
           return property.id === tenant.property_id;
         }
 
-        // For new tenants or inactive tenants:
-        // Show only vacant properties or the property they were last in (if it's still vacant)
         if (property.status === 'Vacant') {
           return true;
         }
 
-        // Include their previous property if they're being edited
         if (tenant && property.id === tenant.property_id) {
-          // Only if the property is not occupied by another active tenant
           const hasOtherActiveTenant = property.tenants?.some(t => 
             t.status === 'Active' && t.id !== tenant.id
           );
@@ -92,7 +82,11 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
       console.error('Error fetching properties:', error);
       alert('Error loading properties');
     }
-  };
+  }, [tenant]);
+
+  useEffect(() => {
+    fetchAvailableProperties();
+  }, [fetchAvailableProperties]);
 
   const validatePhone = (phone: string) => {
     return phone.replace(/\D/g, '').slice(0, 10);
@@ -132,11 +126,15 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
     const newStartDate = e.target.value;
     // When start date changes, ensure end date is not before it
     const currentEndDate = formData.end_date;
-    let newEndDate = currentEndDate;
     
     if (new Date(currentEndDate) < new Date(newStartDate)) {
       // If current end date is before new start date, set end date to start date
-      newEndDate = newStartDate;
+      setFormData({
+        ...formData,
+        start_date: newStartDate,
+        end_date: newStartDate
+      });
+      return;
     }
 
     setFormData({

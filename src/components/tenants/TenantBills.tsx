@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../../services/supabase.ts';
 import { formatCurrency, formatDate } from '../../utils/formatters.ts';
 
@@ -10,11 +10,7 @@ const TenantBills: React.FC<TenantBillsProps> = ({ tenantId }) => {
   const [bills, setBills] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchBills();
-  }, [tenantId]);
-
-  const fetchBills = async () => {
+  const fetchBills = useCallback(async () => {
     try {
       const { data, error } = await supabase
         .from('bills')
@@ -28,7 +24,11 @@ const TenantBills: React.FC<TenantBillsProps> = ({ tenantId }) => {
       console.error('Error fetching bills:', error);
     }
     setLoading(false);
-  };
+  }, [tenantId]);
+
+  useEffect(() => {
+    fetchBills();
+  }, [fetchBills]);
 
   if (loading) return <div>Loading bills...</div>;
 

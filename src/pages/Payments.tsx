@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import PaymentList from '../components/payments/PaymentList.tsx';
 import PaymentForm from '../components/payments/PaymentForm.tsx';
@@ -16,21 +16,18 @@ const Payments: React.FC = () => {
     // Initialize form state based on navigation state
     return location.state?.openPaymentForm || false;
   });
-  const [initialFormData, setInitialFormData] = useState(() => {
-    return location.state?.selectedTenantId ? {
-      tenantId: location.state.selectedTenantId,
-      amount: location.state?.prefilledData?.amount,
-      dueDate: location.state?.prefilledData?.dueDate
-    } : null;
-  });
   const { payments, loading, error, addPayment } = usePayments();
 
-  // Clear location state after reading it
-  useEffect(() => {
-    if (location.state) {
-      navigate(location.pathname, { replace: true });
+  const handleInitialRouting = useCallback(() => {
+    if (location.pathname === '/payments' && location.state?.initialData) {
+      setIsFormOpen(true);
+      navigate(location.pathname, { replace: true, state: null });
     }
-  }, []);
+  }, [location.pathname, location.state, navigate]);
+
+  useEffect(() => {
+    handleInitialRouting();
+  }, [handleInitialRouting]);
 
   return (
     <div className="payments-page">
@@ -73,7 +70,6 @@ const Payments: React.FC = () => {
               <PaymentList payments={payments} />
               {isFormOpen && (
                 <PaymentForm 
-                  initialData={initialFormData}
                   onClose={() => setIsFormOpen(false)} 
                   onSubmit={addPayment} 
                 />

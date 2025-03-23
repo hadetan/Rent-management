@@ -7,7 +7,7 @@ export const documentService = {
     const fileName = `tenant-documents/${tenantId}/${documentType}_${Date.now()}.${fileExt}`;
     
     // Upload file to Supabase storage
-    const { data: uploadData, error: uploadError } = await supabase.storage
+    const { error: uploadError } = await supabase.storage
       .from('documents')  // Using 'documents' as the bucket name
       .upload(fileName, file);
 

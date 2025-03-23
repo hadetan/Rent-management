@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { maintenanceService } from '../services/maintenanceService.ts';
 import { MaintenanceRecord, MaintenanceFormData } from '../types/maintenance.ts';
 
@@ -7,11 +7,7 @@ export const useMaintenanceRecords = (propertyId: string) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
-  useEffect(() => {
-    fetchRecords();
-  }, [propertyId]);
-
-  const fetchRecords = async () => {
+  const fetchRecords = useCallback(async () => {
     try {
       setLoading(true);
       const data = await maintenanceService.fetchRecords(propertyId);
@@ -22,7 +18,11 @@ export const useMaintenanceRecords = (propertyId: string) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [propertyId]);
+
+  useEffect(() => {
+    fetchRecords();
+  }, [fetchRecords]);
 
   const addRecord = async (recordData: MaintenanceFormData) => {
     try {

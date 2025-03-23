@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { supabase } from '../services/supabase.ts';
 import { formatCurrency, formatDate } from '../utils/formatters.ts';
@@ -13,11 +13,7 @@ const TenantSettlementsPage = () => {
   const [tenant, setTenant] = useState<any>(null);
   const [settlements, setSettlements] = useState<any[]>([]);
 
-  useEffect(() => {
-    fetchTenantSettlements();
-  }, [id]);
-
-  const fetchTenantSettlements = async () => {
+  const fetchTenantSettlements = useCallback(async () => {
     try {
       // Fetch tenant details
       const { data: tenantData, error: tenantError } = await supabase
@@ -45,7 +41,11 @@ const TenantSettlementsPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
+
+  useEffect(() => {
+    fetchTenantSettlements();
+  }, [fetchTenantSettlements]);
 
   if (loading) return <LoadingSpinner />;
   if (error) return <ErrorMessage message={error} />;

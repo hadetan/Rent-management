@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Bar } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -29,28 +29,25 @@ interface RentCollectionProps {
 }
 
 const RentCollection: React.FC<RentCollectionProps> = ({ data }) => {
-  const [showCollected, setShowCollected] = useState(true);
-  const [showPending, setShowPending] = useState(true);
-
   const months = [...new Set([...Object.keys(data.collected), ...Object.keys(data.pending)])];
   
   const chartData = {
     labels: months,
     datasets: [
-      ...(showCollected ? [{
+      {
         label: 'Collected',
         data: months.map(month => data.collected[month] || 0),
         backgroundColor: 'rgba(75, 192, 192, 0.5)',
         borderColor: 'rgb(75, 192, 192)',
         borderWidth: 1,
-      }] : []),
-      ...(showPending ? [{
+      },
+      {
         label: 'Pending',
         data: months.map(month => data.pending[month] || 0),
         backgroundColor: 'rgba(255, 99, 132, 0.5)',
         borderColor: 'rgb(255, 99, 132)',
         borderWidth: 1,
-      }] : [])
+      }
     ],
   };
 
