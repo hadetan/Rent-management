@@ -1,0 +1,317 @@
+.bills-list {
+	max-height: calc(100vh - 250px);
+	overflow-y: auto;
+	border: 1px solid #e2e8f0;
+	border-radius: 8px;
+	background: white;
+}
+
+.bill-item {
+	padding: 12px 15px;
+	border-bottom: 1px solid #e2e8f0;
+}
+
+.bill-item:last-child {
+	border-bottom: none;
+}
+
+.bill-item:hover {
+	background-color: #f8fafc;
+}
+
+.bill-date {
+	font-size: 0.9rem;
+	color: #64748b;
+	margin-bottom: 4px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.bill-amount {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	gap: 2px;
+	color: #475569;
+}
+
+.bill-amount .total {
+	font-size: 0.9rem;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.bill-amount .paid {
+	font-size: 0.8rem;
+	color: #059669;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.bill-pending {
+	color: #dc2626;
+	text-align: right;
+}
+
+.pending-amount {
+	font-size: 0.9rem;
+	color: #dc2626;
+	text-align: right;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-weight: 500;
+}
+
+.bills-section {
+	background: #f8fafc;
+	border-radius: 8px;
+	border: 1px solid #e2e8f0;
+	overflow: hidden;
+	margin: 16px 0;
+}
+
+.bills-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 12px 16px;
+	background: #f1f5f9;
+	cursor: pointer;
+	transition: background-color 0.2s;
+}
+
+.bills-header:hover {
+	background: #e2e8f0;
+}
+
+.expand-button {
+	background: none;
+	border: none;
+	font-size: 20px;
+	color: #666;
+	cursor: pointer;
+	width: 24px;
+	height: 24px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: transform 0.2s;
+}
+
+.expand-button.expanded {
+	transform: rotate(180deg);
+}
+
+.bills-expandable-content {
+	background: white;
+	padding: 15px;
+}
+
+.bill-main-info {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.bill-status {
+	font-size: 0.8rem;
+	padding: 4px 8px;
+	border-radius: 12px;
+	font-weight: 500;
+}
+
+.bill-status.partial {
+	background: #fff7ed;
+	color: #c2410c;
+}
+
+.bill-status.unpaid {
+	background: #fef2f2;
+	color: #b91c1c;
+}
+
+.bill-amounts {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 4px;
+}
+
+.bill-total {
+	color: #666;
+}
+
+.bill-paid {
+	color: #1e8e3e;
+	font-size: 0.9em;
+}
+
+.bill-pending {
+	color: #d93025;
+	font-weight: 500;
+}
+
+.pagination {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 15px;
+	margin-top: 15px;
+	padding-top: 15px;
+	border-top: 1px solid #eee;
+}
+
+.pagination button {
+	background: none;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	padding: 5px 10px;
+	cursor: pointer;
+	transition: all 0.2s;
+}
+
+.pagination button:hover:not(:disabled) {
+	background: #f8f9fa;
+	border-color: #adb5bd;
+}
+
+.pagination button:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.pagination span {
+	color: #666;
+}
+
+.settlement-modal {
+	background: white;
+	border-radius: 12px;
+	width: 95%;
+	max-width: 700px;
+	height: 90vh;
+	display: flex;
+	flex-direction: column;
+	margin: 20px auto;
+	box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.settlement-header {
+	padding: 20px;
+	border-bottom: 1px solid #e2e8f0;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.settlement-content {
+	flex: 1;
+	display: flex;
+	min-height: 0;
+}
+
+.settlement-main {
+	flex: 1;
+	padding: 20px;
+}
+
+.settlement-sidebar {
+	width: 280px;
+	border-left: 1px solid #e2e8f0;
+	padding: 20px;
+	background: #f8fafc;
+	overflow-y: auto;
+}
+
+.bill-summary {
+	background: #f1f5f9;
+	border-radius: 8px;
+	padding: 15px;
+	margin-bottom: 20px;
+}
+
+.bill-summary-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 10px;
+	color: #475569;
+}
+
+.bill-count {
+	font-size: 0.9rem;
+	color: #64748b;
+}
+
+.bill-details {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+	font-size: 0.85rem;
+}
+
+.detail-row {
+	margin-bottom: 20px;
+}
+
+.detail-row label {
+	display: block;
+	font-size: 0.9rem;
+	color: #64748b;
+	margin-bottom: 6px;
+}
+
+.detail-row .value {
+	font-size: 1.1rem;
+	color: #1e293b;
+	font-weight: 500;
+}
+
+.amount-due {
+	color: #dc2626;
+}
+
+.form-actions {
+	padding: 20px;
+	border-top: 1px solid #e2e8f0;
+	display: flex;
+	justify-content: flex-end;
+	gap: 12px;
+	background: white;
+}
+
+/* Ensure modal is centered and scrollable on small screens */
+.modal {
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	padding: 20px;
+	overflow-y: auto;
+	min-height: 100vh;
+}
+
+.tenant-selection {
+  padding: 20px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.tenant-selection select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 1rem;
+  color: #1e293b;
+  background: white;
+}
+
+.tenant-selection select:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}

@@ -1,5 +1,5 @@
 export type PropertyType = 'Apartment' | 'House' | 'Commercial';
-export type PropertyStatus = 'Rented' | 'Vacant';
+export type PropertyStatus = 'Vacant' | 'Rented' | 'Maintenance' | 'Reserved';
 
 export interface Property {
   id: string;

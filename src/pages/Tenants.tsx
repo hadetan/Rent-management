@@ -10,7 +10,17 @@ import ErrorMessage from '../components/shared/ErrorMessage.tsx';
 const Tenants = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
-  const { tenants, loading, error, addTenant, updateTenant, deleteTenant } = useTenants();
+  const { 
+    tenants, 
+    loading, 
+    error, 
+    tenantsWithDeboarding, 
+    addTenant, 
+    updateTenant, 
+    deleteTenant, 
+    deboardTenant,
+    fetchTenants 
+  } = useTenants();
 
   const handleAddNew = () => {
     setSelectedTenant(null);
@@ -43,6 +53,9 @@ const Tenants = () => {
         tenants={tenants}
         onEdit={handleEdit}
         onDelete={deleteTenant}
+        tenantsWithDeboarding={tenantsWithDeboarding}
+        onDeboard={deboardTenant}
+        onRefresh={fetchTenants}
       />
 
       {isFormOpen && (

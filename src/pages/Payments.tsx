@@ -16,7 +16,7 @@ const Payments: React.FC = () => {
     // Initialize form state based on navigation state
     return location.state?.openPaymentForm || false;
   });
-  const { payments, loading, error, addPayment } = usePayments();
+  const { payments, loading, error, addPayment, refetchPayments, isRefetching } = usePayments();
 
   const handleInitialRouting = useCallback(() => {
     if (location.pathname === '/payments' && location.state?.initialData) {
@@ -31,24 +31,24 @@ const Payments: React.FC = () => {
 
   return (
     <div className="payments-page">
-      {/* <div className="payments-header"> */}
-        {/* <h1>{activeTab === 'payments' ? 'Payments' : 'Settlements'}</h1> */}
-        <div className="header-actions">
-          <div className="tabs-container">
-            <button 
-              className={`tab-button ${activeTab === 'payments' ? 'active' : ''}`}
-              onClick={() => setActiveTab('payments')}
-            >
-              Payments
-            </button>
-            <button 
-              className={`tab-button ${activeTab === 'settlements' ? 'active' : ''}`}
-              onClick={() => setActiveTab('settlements')}
-            >
-              Settlements
-            </button>
-          </div>
-        {/* </div> */}
+      {isRefetching && (
+        <div className="refetch-indicator">Updating...</div>
+      )}
+      <div className="header-actions">
+        <div className="tabs-container">
+          <button 
+            className={`tab-button ${activeTab === 'payments' ? 'active' : ''}`}
+            onClick={() => setActiveTab('payments')}
+          >
+            Payments
+          </button>
+          <button 
+            className={`tab-button ${activeTab === 'settlements' ? 'active' : ''}`}
+            onClick={() => setActiveTab('settlements')}
+          >
+            Settlements
+          </button>
+        </div>
       </div>
 
       {loading ? (
@@ -71,7 +71,8 @@ const Payments: React.FC = () => {
               {isFormOpen && (
                 <PaymentForm 
                   onClose={() => setIsFormOpen(false)} 
-                  onSubmit={addPayment} 
+                  onSubmit={addPayment}
+                  onRefetch={refetchPayments}
                 />
               )}
             </>

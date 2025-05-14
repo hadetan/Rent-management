@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useDashboardStats } from '../hooks/useDashboardStats.ts';
 import { metricsService } from '../services/metricsService.ts';
+import { supabase } from '../services/supabase.ts';
 import StatCard from '../components/dashboard/StatCard.tsx';
 import RentCollection from '../components/dashboard/RentCollection.tsx';
 import PropertyStatus from '../components/dashboard/PropertyStatus.tsx';
@@ -15,23 +16,35 @@ import '../styles/PaymentAlerts.css';
 import OutstandingSettlements from '../components/dashboard/OutstandingSettlements.tsx';
 
 const Dashboard = () => {
-  const { stats, loading, error } = useDashboardStats();
+  const { stats, loading: statsLoading, error: statsError } = useDashboardStats();
   const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
   const [metrics, setMetrics] = useState<any>(null);
 
-  useEffect(() => {
-    fetchAlerts();
-    loadMetrics();
-  }, []);
-
-  const fetchAlerts = async () => {
+  const fetchAlerts = useCallback(async () => {
+    setLoading(true);
     try {
-      const alertData = await alertService.getPaymentAlerts();
-      setAlerts(alertData);
-    } catch (error) {
+      const { data, error } = await supabase
+        .from('bills')
+        .select(`
+          *,
+          tenants!inner(id, full_name, payment_due_date),
+          properties!inner(id, name)
+        `)
+        .in('status', ['Unpaid', 'Partial']) // Update to use new statuses
+        .order('due_date', { ascending: true });
+
+      if (error) throw error;
+      setAlerts(data || []);
+      setError(null);
+    } catch (error: any) {
       console.error('Error fetching alerts:', error);
+      setError(error.message);
+    } finally {
+      setLoading(false);
     }
-  };
+  }, []);
 
   const loadMetrics = async () => {
     try {
@@ -42,8 +55,13 @@ const Dashboard = () => {
     }
   };
 
-  if (loading) return <LoadingSpinner />;
-  if (error) return <ErrorMessage message={error.message} />;
+  useEffect(() => {
+    fetchAlerts();
+    loadMetrics();
+  }, [fetchAlerts]);
+
+  if (statsLoading || loading) return <LoadingSpinner />;
+  if (statsError || error) return <ErrorMessage message={statsError?.message || error} />;
   if (!stats) return <ErrorMessage message="No data available" />;
 
   return (

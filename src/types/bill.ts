@@ -1,4 +1,4 @@
-export type BillStatus = 'Due' | 'Completed' | 'Cancelled';
+export type BillStatus = 'Unpaid' | 'Paid' | 'Partial' | 'Cancelled';
 
 export interface Bill {
   id: string;
@@ -9,6 +9,7 @@ export interface Bill {
   amount: number;
   due_date: string;
   payment_date?: string;
+  paid_amount: number;
   created_at: string;
   updated_at: string;
   // Joined relations

@@ -6,6 +6,7 @@ export const usePayments = () => {
   const [payments, setPayments] = useState<PaymentWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+  const [isRefetching, setIsRefetching] = useState(false);
 
   useEffect(() => {
     fetchPayments();
@@ -29,6 +30,15 @@ export const usePayments = () => {
       setError(err as Error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const refetchPayments = async () => {
+    setIsRefetching(true);
+    try {
+      await fetchPayments();
+    } finally {
+      setIsRefetching(false);
     }
   };
 
@@ -83,5 +93,7 @@ export const usePayments = () => {
     addPayment,
     deletePayment,
     refresh: fetchPayments,
+    refetchPayments,
+    isRefetching,
   };
 };

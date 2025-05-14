@@ -121,6 +121,75 @@
   background: #5f6368;
 }
 
+.status-paid {
+  background: #e6f4ea;
+  color: #1e8e3e;
+}
+
+.status-unpaid {
+  background: #fce8e6;
+  color: #d93025;
+}
+
+.status-partial {
+  background: #fff3e0;
+  color: #f57c00;
+}
+
+.status-partial::before {
+  background: #f57c00;
+}
+
+.status {
+  position: relative;
+  padding-left: 20px;  /* Consistent padding for all statuses */
+}
+
+.status::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.status-unpaid::before {
+  background: #dc2626;  /* Red */
+}
+
+.status-paid::before {
+  background: #16a34a;  /* Green */
+}
+
+.status-partial::before {
+  background: #f59e0b;  /* Amber/Orange */
+}
+
+.status-cancelled::before {
+  background: #6b7280;  /* Gray */
+}
+
+.paid-amount {
+  font-size: 0.85em;
+  color: #666;
+  margin-top: 4px;
+}
+
+.bill-payment-details {
+  background: #f8f9fa;
+  padding: 10px;
+  border-radius: 4px;
+  margin-top: 5px;
+}
+
+.bill-payment-details p {
+  margin: 5px 0;
+  font-size: 0.9em;
+}
+
 .btn-success {
   display: none;
 }
@@ -319,6 +388,25 @@
   margin: 0;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+}
+
+.refetch-indicator {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #3b82f6;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 0 0 6px 6px;
+  font-size: 0.875rem;
+  z-index: 1000;
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from { transform: translate(-50%, -100%); }
+  to { transform: translate(-50%, 0); }
 }
 
 @media (max-width: 768px) {

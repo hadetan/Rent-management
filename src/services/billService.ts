@@ -42,9 +42,15 @@ export const billService = {
   },
 
   async createBill(billData: BillFormData) {
+    // If bill is marked as Paid, set paid_amount to full amount
+    const billToCreate = {
+      ...billData,
+      paid_amount: billData.status === 'Paid' ? billData.amount : 0
+    };
+
     const { data, error } = await supabase
       .from('bills')
-      .insert([billData])
+      .insert([billToCreate])
       .select()
       .single();
 

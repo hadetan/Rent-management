@@ -1,90 +1,130 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Tenant } from '../../types/tenant.ts';
+import { Tenant } from '../../types/tenant';
+import { Bill } from '../../types/settlement';
 import { formatCurrency, formatDate } from '../../utils/formatters.ts';
 import { supabase } from '../../services/supabase.ts';
+import { BillStatus } from '../../types/payment';
+import '../../styles/Settlement.css';
 
 interface SettlementModalProps {
   tenant: Tenant;
   onClose: () => void;
-  onDeboard: (settlementData: any) => Promise<void>;
+  onDeboard?: (settlementData: any) => Promise<void>;
+  onSuccess?: () => void;
 }
 
-const SettlementModal: React.FC<SettlementModalProps> = ({ tenant, onClose, onDeboard }) => {
+const SettlementModal: React.FC<SettlementModalProps> = ({ 
+  tenant, 
+  onClose, 
+  onDeboard,
+  onSuccess 
+}) => {
   const [loading, setLoading] = useState(false);
   const [totalRentDue, setTotalRentDue] = useState(0);
-  const [totalPaid, setTotalPaid] = useState(0);
   const [additionalPayment, setAdditionalPayment] = useState(0);
   const [notes, setNotes] = useState('');
   const [previousSettlements, setPreviousSettlements] = useState<any[]>([]);
-  const [isSecurityDepositApplied, setIsSecurityDepositApplied] = useState(false);
+  const [pendingBills, setPendingBills] = useState<Bill[]>([]);
+  const [settlementLoss, setSettlementLoss] = useState(0);
+
+  useEffect(() => {
+    fetchAmounts();
+  }, []);
 
   const fetchAmounts = useCallback(async () => {
     try {
-      // Get all bills for this tenant
-      const { data: bills } = await supabase
+      const { data: bills, error: billsError } = await supabase
         .from('bills')
-        .select('amount')
-        .eq('tenant_id', tenant.id);
+        .select('*, payments(total_amount)')
+        .eq('tenant_id', tenant.id)
+        .in('status', ['Unpaid', 'Partial'])
+        .order('created_at', { ascending: true });
 
-      // Get all payments made by this tenant
-      const { data: payments } = await supabase
-        .from('payments')
-        .select('total_amount')
-        .eq('tenant_id', tenant.id);
+      if (billsError) throw billsError;
 
-      // Get previous settlements
+      const processedBills = (bills || []).map(bill => ({
+        ...bill,
+        pending_amount: bill.status === 'Partial' 
+          ? bill.amount - (bill.paid_amount || 0)
+          : bill.amount
+      }));
+
+      setPendingBills(processedBills);
+
+      const totalPendingAmount = processedBills.reduce((sum, bill) => 
+        sum + bill.pending_amount, 0
+      );
+
+      setTotalRentDue(totalPendingAmount);
+
       const { data: settlements } = await supabase
         .from('tenant_settlements')
         .select('*')
         .eq('tenant_id', tenant.id)
         .order('created_at', { ascending: false });
 
-      const totalBills = (bills || []).reduce((sum, bill) => sum + bill.amount, 0);
-      const totalPayments = (payments || []).reduce((sum, payment) => sum + payment.total_amount, 0);
-
-      // Include previous settlements in the calculation
-      const lastSettlement = settlements?.[0];
-      if (lastSettlement) {
+      if (settlements?.length > 0) {
         setPreviousSettlements(settlements);
-        setTotalRentDue(lastSettlement.outstanding_amount);
-        setTotalPaid(0); // Reset paid amount since we're working with the outstanding balance
-        // If there's a previous settlement, security deposit has already been applied
-        setIsSecurityDepositApplied(true);
-      } else {
-        setTotalRentDue(totalBills);
-        setTotalPaid(totalPayments);
-        setIsSecurityDepositApplied(false);
       }
 
     } catch (error) {
-      console.error('Error fetching amounts:', error);
       alert('Error loading payment details');
     }
   }, [tenant.id]);
 
-  useEffect(() => {
-    fetchAmounts();
-  }, [fetchAmounts]);
-
-  // Calculate derived values
-  const currentBalance = totalRentDue - totalPaid;
-  const securityDeposit = isSecurityDepositApplied ? 0 : tenant.security_deposit;
-  const remainingAfterDeposit = Math.max(0, currentBalance - securityDeposit);
-  const finalOutstanding = Math.max(0, remainingAfterDeposit - additionalPayment);
+  const currentBalance = totalRentDue;
+  const finalOutstanding = Math.max(0, currentBalance - additionalPayment);
 
   const handleAdditionalPaymentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputValue = Math.max(0, parseFloat(e.target.value) || 0);
-    // Limit the input to not exceed the remaining amount after deposit
-    const maxAllowedPayment = remainingAfterDeposit;
-    const validatedValue = Math.min(inputValue, maxAllowedPayment);
-    setAdditionalPayment(validatedValue);
+    setAdditionalPayment(inputValue);
+  };
+
+  const processSettlement = async (totalSettlementAmount: number) => {
+    let remainingAmount = totalSettlementAmount + tenant.security_deposit; // Include security deposit
+    let totalLoss = 0;
+
+    for (const bill of pendingBills) {
+      const pendingAmount = bill.status === 'Partial' 
+        ? bill.amount - (bill.paid_amount || 0)
+        : bill.amount;
+
+      if (remainingAmount >= pendingAmount) {
+        remainingAmount -= pendingAmount;
+      } else {
+        totalLoss += pendingAmount - remainingAmount;
+        remainingAmount = 0;
+      }
+    }
+
+    // If there's remaining amount from security deposit, subtract it from loss
+    if (remainingAmount > 0 && remainingAmount <= tenant.security_deposit) {
+      totalLoss = Math.max(0, totalLoss - remainingAmount);
+    }
+
+    setSettlementLoss(totalLoss);
+
+    const { error: billsError } = await supabase
+      .from('bills')
+      .update({
+        status: 'Paid' as BillStatus,
+        paid_amount: (b: any) => b.amount,
+        payment_date: new Date().toISOString().split('T')[0],
+      })
+      .in('id', pendingBills.map(b => b.id));
+
+    if (billsError) throw billsError;
+
+    return totalLoss;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      // Create a payment record if additional payment is made
+      const settlementAmount = additionalPayment;
+      const lossAmount = await processSettlement(settlementAmount);
+
       if (additionalPayment > 0) {
         const { error: paymentError } = await supabase
           .from('payments')
@@ -94,32 +134,58 @@ const SettlementModal: React.FC<SettlementModalProps> = ({ tenant, onClose, onDe
             total_amount: additionalPayment,
             payment_date: new Date().toISOString().split('T')[0],
             payment_mode: 'Cash',
-            payment_to: 'Settlement',
-            notes: `Settlement payment - ${notes}`,
-            bill_id: null // Since this is a settlement payment
+            payment_to: 'Other',
+            notes: `Settlement payment - ${notes}\nLoss Amount: ${formatCurrency(lossAmount)}`,
+            bill_id: null,
+            settlement_payment: true
           }]);
 
         if (paymentError) throw paymentError;
       }
 
-      // Create settlement record
       const settlementData = {
         tenant_id: tenant.id,
         property_id: tenant.property_id,
         total_amount: totalRentDue,
-        paid_amount: totalPaid + additionalPayment + securityDeposit,
-        outstanding_amount: finalOutstanding,
-        security_deposit: securityDeposit,
+        paid_amount: additionalPayment,
+        outstanding_amount: 0,
+        security_deposit: tenant.security_deposit,
         additional_payment: additionalPayment,
         settlement_date: new Date().toISOString().split('T')[0],
-        settlement_notes: notes,
-        status: finalOutstanding > 0 ? 'Pending' : 'Cleared'
+        settlement_notes: `${notes}\nTotal Loss: ${formatCurrency(lossAmount)}`,
+        status: 'Cleared'
       };
 
-      await onDeboard(settlementData);
+      if (!onDeboard) {
+        const { error: settlementError } = await supabase
+          .from('tenant_settlements')
+          .insert([settlementData]);
+
+        if (settlementError) throw settlementError;
+
+        const { error: tenantError } = await supabase
+          .from('tenants')
+          .update({ 
+            status: 'Inactive',
+            deboarding_date: new Date().toISOString().split('T')[0]
+          })
+          .eq('id', tenant.id);
+
+        if (tenantError) throw tenantError;
+
+        const { error: propertyError } = await supabase
+          .from('properties')
+          .update({ status: 'Vacant' })
+          .eq('id', tenant.property_id);
+
+        if (propertyError) throw propertyError;
+      } else {
+        await onDeboard(settlementData);
+      }
+
+      onSuccess?.();
       onClose();
     } catch (error: any) {
-      console.error('Error in settlement:', error);
       alert(error.message || 'Failed to process settlement');
     } finally {
       setLoading(false);
@@ -129,83 +195,101 @@ const SettlementModal: React.FC<SettlementModalProps> = ({ tenant, onClose, onDe
   return (
     <div className="modal">
       <div className="settlement-modal">
-        <div className="modal-header">
+        <div className="settlement-header">
           <h2>Payment Settlement</h2>
           <button className="close-button" onClick={onClose}>&times;</button>
         </div>
 
         <form onSubmit={handleSubmit}>
-          <div className="settlement-details">
-            {previousSettlements.length > 0 && (
-              <div className="detail-row info">
-                <p className="info-text">
-                  💡 Previous settlement: {formatCurrency(previousSettlements[0].outstanding_amount)} outstanding
-                  from {formatDate(previousSettlements[0].settlement_date)}
-                </p>
+          <div className="settlement-content">
+            <div className="settlement-main">
+              {previousSettlements.length > 0 && (
+                <div className="detail-row info">
+                  <p className="info-text">
+                    💡 Previous settlement: {formatCurrency(previousSettlements[0].outstanding_amount)} outstanding
+                    from {formatDate(previousSettlements[0].settlement_date)}
+                  </p>
+                </div>
+              )}
+
+              <div className="bill-summary">
+                <div className="bill-summary-header">
+                  <span>Total Amount Due</span>
+                  <span className="amount-due">{formatCurrency(totalRentDue)}</span>
+                </div>
               </div>
-            )}
-            <div className="detail-row">
-              <label>Total Rent Due:</label>
-              <span>{formatCurrency(totalRentDue)}</span>
-            </div>
-            <div className="detail-row">
-              <label>Total Amount Paid:</label>
-              <span className="amount-paid">{formatCurrency(totalPaid)}</span>
-            </div>
-            <div className="detail-row">
-              <label>Current Balance:</label>
-              <span className="amount-due">{formatCurrency(currentBalance)}</span>
-            </div>
-            <div className="detail-row">
-              <label>Security Deposit {isSecurityDepositApplied && '(Already Applied)'}</label>
-              <span>{formatCurrency(securityDeposit)}</span>
-            </div>
-            <div className="detail-row">
-              <label>Remaining After Deposit:</label>
-              <span className="amount-due">{formatCurrency(remainingAfterDeposit)}</span>
-            </div>
-            <div className="detail-row highlight">
-              <label>Additional Payment:</label>
-              <input
-                type="number"
-                value={additionalPayment}
-                onChange={handleAdditionalPaymentChange}
-                min="0"
-                max={remainingAfterDeposit} // Add max attribute
-                step="any" // Allow decimal values
-              />
-              {/* <span className="form-hint">
-                Maximum allowed: {formatCurrency(remainingAfterDeposit)}
-              </span> */}
-            </div>
-            <div className="detail-row final-settlement">
-              <label>Final Outstanding Amount:</label>
-              <span className="amount-outstanding">{formatCurrency(finalOutstanding)}</span>
-            </div>
-            <div className="detail-row">
-              <label>Notes:</label>
-              <textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                rows={3}
-                placeholder="Add settlement notes..."
-              />
-            </div>
-            {finalOutstanding > 0 && (
-              <div className="detail-row warning">
-                <p className="warning-text">
-                  ⚠️ Outstanding amount of {formatCurrency(finalOutstanding)} will remain after applying security deposit and additional payment.
-                </p>
+
+              <div className="detail-row">
+                <label>Security Deposit</label>
+                <span className="value">{formatCurrency(tenant.security_deposit)}</span>
               </div>
-            )}
+
+              <div className="detail-row">
+                <label>Additional Payment</label>
+                <input
+                  type="number"
+                  className="amount-input"
+                  value={additionalPayment}
+                  onChange={handleAdditionalPaymentChange}
+                  min="0"
+                  step="any"
+                />
+              </div>
+
+              <div className="detail-row">
+                <label>Final Outstanding</label>
+                <span className="value amount-outstanding">
+                  {formatCurrency(finalOutstanding)}
+                </span>
+              </div>
+
+              <div className="detail-row">
+                <label>Notes</label>
+                <textarea
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  rows={3}
+                  placeholder="Add settlement notes..."
+                />
+              </div>
+
+              {finalOutstanding > 0 && (
+                <div className="detail-row warning">
+                  <p className="warning-text">
+                    ⚠️ Outstanding: {formatCurrency(finalOutstanding)}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="settlement-sidebar">
+              <div className="bill-summary-header">
+                <h3>Pending Bills</h3>
+                <span className="bill-count">{pendingBills.length} bills</span>
+              </div>
+              
+              <div className="bills-list">
+                {pendingBills.map(bill => (
+                  <div key={bill.id} className="bill-item">
+                    <div className="bill-date">{formatDate(bill.month)}</div>
+                    <div className="bill-details">
+                      <span className="bill-amount">{formatCurrency(bill.amount)}</span>
+                      <span className="bill-pending">
+                        {formatCurrency(bill.pending_amount)}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
-          
+
           <div className="form-actions">
-            <button type="submit" className="btn-primary" disabled={loading}>
-              {loading ? 'Processing...' : 'Confirm Settlement'}
-            </button>
             <button type="button" className="btn-secondary" onClick={onClose}>
               Cancel
+            </button>
+            <button type="submit" className="btn-primary" disabled={loading}>
+              {loading ? 'Processing...' : 'Confirm Settlement'}
             </button>
           </div>
         </form>

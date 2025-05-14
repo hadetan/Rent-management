@@ -19,11 +19,12 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
   const [tenants, setTenants] = useState<BillTenant[]>([]);
   const [properties, setProperties] = useState<Property[]>([]);
   const [formData, setFormData] = useState<BillFormData>({
-    month: new Date().toISOString().split('T')[0], // Changed from string to date format
-    status: 'Due',
+    month: new Date().toISOString().split('T')[0],
+    status: 'Unpaid', // Default to Unpaid
     tenant_id: '',
     property_id: '',
     amount: 0,
+    paid_amount: 0,
     due_date: new Date().toISOString().split('T')[0],
   });
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
@@ -294,8 +295,8 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
               required
               disabled={!formEnabled}
             >
-              <option value="Due">Due</option>
-              <option value="Completed">Completed</option>
+              <option value="Unpaid">Unpaid</option>
+              <option value="Paid">Paid</option>
               <option value="Cancelled">Cancelled</option>
             </select>
           </div>

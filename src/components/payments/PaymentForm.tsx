@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../../services/supabase.ts';
 import { propertyService } from '../../services/propertyService.ts';
-import { Payment } from '../../types/payment.tsx';
-import { Property } from '../../types/property.tsx';
-import { Tenant } from '../../types/tenant.tsx';
+import { Payment, BillStatus } from '../../types/payment.ts';
+import { Property } from '../../types/property.ts';
+import { Tenant } from '../../types/tenant.ts';
+import { formatCurrency, formatDate } from '../../utils/formatters.ts';
 
 interface PaymentFormProps {
   initialData?: {
@@ -11,11 +12,11 @@ interface PaymentFormProps {
     amount?: number;
     dueDate?: string;
   } | null;
-  onSubmit: (data: Omit<Payment, 'id' | 'created_at' | 'updated_at'>) => Promise<void>;
   onClose: () => void;
+  onRefetch: () => Promise<void>;
 }
 
-const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClose }) => {
+const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onClose, onRefetch }) => {
   const [loading, setLoading] = useState(false);
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [properties, setProperties] = useState<Property[]>([]);
@@ -51,27 +52,30 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
   }, []);
 
   const fetchPendingBills = useCallback(async () => {
-    const { data } = await supabase
-      .from('bills')
-      .select('*')
-      .eq('tenant_id', selectedTenant)
-      .eq('property_id', selectedProperty)
-      .eq('status', 'Due');
-    if (data) {
-      setPendingBills(data);
-      if (data.length > 0) {
-        setSelectedBill(data[0].id);
-        setFormData(prev => ({
-          ...prev,
-          total_amount: data[0].amount
-        }));
-      } else {
-        setSelectedBill('');
-        setFormData(prev => ({
-          ...prev,
-          total_amount: 0
-        }));
+    try {
+      const { data } = await supabase
+        .from('bills')
+        .select('*')
+        .eq('tenant_id', selectedTenant)
+        .eq('property_id', selectedProperty)
+        .in('status', ['Unpaid', 'Partial']) // Include both Unpaid and Partial bills
+        .order('due_date', { ascending: true });
+
+      if (data) {
+        setPendingBills(data);
+        // If there are bills, select the first one by default
+        if (data.length > 0) {
+          setSelectedBill(data[0].id);
+          const remainingAmount = data[0].amount - (data[0].paid_amount || 0);
+          setFormData(prev => ({
+            ...prev,
+            total_amount: remainingAmount
+          }));
+          setMaxAllowedAmount(remainingAmount);
+        }
       }
+    } catch (error) {
+      console.error('Error fetching pending bills:', error);
     }
   }, [selectedTenant, selectedProperty]);
 
@@ -84,10 +88,12 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
   useEffect(() => {
     if (pendingBills.length > 0) {
       setSelectedBill(pendingBills[0].id);
+      const remainingAmount = pendingBills[0].amount - (pendingBills[0].paid_amount || 0);
       setFormData(prev => ({
         ...prev,
-        total_amount: pendingBills[0].amount
+        total_amount: remainingAmount
       }));
+      setMaxAllowedAmount(remainingAmount);
     }
   }, [pendingBills]);
 
@@ -118,7 +124,8 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
     if (selectedBill) {
       const selectedBillData = pendingBills.find(b => b.id === selectedBill);
       if (selectedBillData) {
-        setMaxAllowedAmount(selectedBillData.amount);
+        const remainingAmount = selectedBillData.amount - (selectedBillData.paid_amount || 0);
+        setMaxAllowedAmount(remainingAmount);
       }
     }
   }, [selectedBill, pendingBills]);
@@ -166,6 +173,20 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
     return true;
   };
 
+  const validateForm = () => {
+    const isValid = {
+      tenant: validateField('tenant', selectedTenant),
+      property: validateField('property', selectedProperty),
+      bill: validateField('bill', selectedBill),
+      amount: validateField('amount', formData.total_amount),
+      paymentMode: validateField('paymentMode', formData.payment_mode),
+      paymentTo: validateField('paymentTo', formData.payment_to),
+      paymentDate: validateField('paymentDate', formData.payment_date)
+    };
+
+    return Object.values(isValid).every(valid => valid);
+  };
+
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     // Only allow numbers and empty string
@@ -187,36 +208,90 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
     }
   };
 
+  const handleBillChange = (billId: string) => {
+    const selectedBillData = pendingBills.find(b => b.id === billId);
+    if (selectedBillData) {
+      const remainingAmount = selectedBillData.amount - (selectedBillData.paid_amount || 0);
+      setSelectedBill(billId);
+      setFormData(prev => ({
+        ...prev,
+        total_amount: remainingAmount
+      }));
+      setMaxAllowedAmount(remainingAmount);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Remove form.checkValidity() check and use only our custom validation
-    const isValid = [
-      validateField('tenant', selectedTenant),
-      validateField('property', selectedProperty),
-      validateField('bill', selectedBill),
-      validateField('amount', formData.total_amount),
-      validateField('paymentMode', formData.payment_mode),
-      validateField('paymentTo', formData.payment_to),
-      validateField('paymentDate', formData.payment_date)
-    ].every(Boolean);
-
-    if (!isValid) return;
+    if (!validateForm()) return;
 
     setLoading(true);
     try {
-      await onSubmit({
-        ...formData,
-        tenant_id: selectedTenant,
-        property_id: selectedProperty,
-        bill_id: selectedBill
-      });
+      // Get current bill details
+      const { data: bill } = await supabase
+        .from('bills')
+        .select('amount, paid_amount, status')
+        .eq('id', selectedBill)
+        .single();
+
+      if (!bill) throw new Error('Bill not found');
+
+      const currentPaidAmount = bill.paid_amount || 0;
+      const newPaidAmount = currentPaidAmount + formData.total_amount;
+      let billStatus: BillStatus;
+
+      if (newPaidAmount >= bill.amount) {
+        billStatus = 'Paid';
+      } else if (newPaidAmount > 0) {
+        billStatus = 'Partial';
+      } else {
+        billStatus = 'Unpaid';
+      }
+
+      // First create payment record
+      const { data: payment, error: paymentError } = await supabase
+        .from('payments')
+        .insert([{
+          ...formData,
+          bill_id: selectedBill,
+          tenant_id: selectedTenant,
+          property_id: selectedProperty
+        }])
+        .select()
+        .single();
+
+      if (paymentError) throw paymentError;
+
+      // Then update bill status and paid amount
+      const { error: billError } = await supabase
+        .from('bills')
+        .update({
+          status: billStatus,
+          paid_amount: newPaidAmount,
+          payment_date: billStatus === 'Paid' ? new Date().toISOString().split('T')[0] : null
+        })
+        .eq('id', selectedBill);
+
+      if (billError) throw billError;
+
+      await onRefetch(); // Refetch data silently
       onClose();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error submitting payment:', error);
-      alert('Failed to submit payment');
+      alert(error.message || 'Failed to submit payment');
     } finally {
       setLoading(false);
     }
+  };
+
+  const renderBillOption = (bill: any) => {
+    const paidAmount = bill.paid_amount || 0;
+    const remainingAmount = bill.amount - paidAmount;
+    const paidStatus = paidAmount > 0 
+      ? ` (Paid: ${formatCurrency(paidAmount)} | Remaining: ${formatCurrency(remainingAmount)})` 
+      : ` (${formatCurrency(bill.amount)})`;
+    
+    return `${formatDate(bill.month)} ${paidStatus}`;
   };
 
   // Add handler to prevent scroll propagation
@@ -299,27 +374,30 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onSubmit, onClos
             <label>Bill *</label>
             <select
               value={selectedBill}
-              onChange={(e) => {
-                validateField('bill', e.target.value);
-                const bill = pendingBills.find(b => b.id === e.target.value);
-                setSelectedBill(e.target.value);
-                setFormData(prev => ({
-                  ...prev,
-                  total_amount: bill?.amount || 0
-                }));
-              }}
+              onChange={(e) => handleBillChange(e.target.value)}
               disabled={!formEnabled}
             >
               <option value="">Select Bill</option>
               {pendingBills.map((bill) => (
                 <option key={bill.id} value={bill.id}>
-                  {bill.month} - ₹{bill.amount}
+                  {renderBillOption(bill)}
                 </option>
               ))}
             </select>
+            {selectedBill && (
+              <div className="bill-payment-details">
+                <p>Total Bill Amount: {formatCurrency(pendingBills.find(b => b.id === selectedBill)?.amount || 0)}</p>
+                <p>Already Paid: {formatCurrency(pendingBills.find(b => b.id === selectedBill)?.paid_amount || 0)}</p>
+                <p>Remaining: {formatCurrency(maxAllowedAmount)}</p>
+              </div>
+            )}
             {validationMessages.bill && (
               <span className="validation-message">{validationMessages.bill}</span>
             )}
+          </div>
+
+          <div className="form-group">
+            <label>Bill Details</label>
           </div>
 
           <div className="form-group">
