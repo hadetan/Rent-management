@@ -43,6 +43,10 @@ const TenantDetails: React.FC = () => {
     }
   };
 
+  const getStatusClass = (status: string) => {
+    return `status-badge ${status.toLowerCase()}`;
+  };
+
   if (loading) return <LoadingSpinner />;
   if (error) return <ErrorMessage message={error} />;
   if (!tenant) return <ErrorMessage message="Tenant not found" />;
@@ -77,7 +81,13 @@ const TenantDetails: React.FC = () => {
               tenant.pan_no : 
               <span className="not-provided">PAN number not provided</span>
             }</p>
-            <p><strong>Status:</strong> <span className={`status ${tenant.status.toLowerCase()}`}>{tenant.status}</span></p>
+            <div className="detail-item">
+              <label>Status</label>
+              <span className={getStatusClass(tenant.status)}>
+                <span className="status-dot"></span>
+                {tenant.status}
+              </span>
+            </div>
           </div>
         </div>
 

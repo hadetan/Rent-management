@@ -8,8 +8,12 @@ interface PropertyListProps {
   onDelete: (id: string) => Promise<void>;
 }
 
-const PropertyList: React.FC<PropertyListProps> = ({ properties, onEdit }) => {
+const PropertyList: React.FC<PropertyListProps> = ({ properties, onEdit, onDelete }) => {
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
+
+  const getStatusClass = (status: string) => {
+    return `status-badge status-${status.toLowerCase()}`;
+  };
 
   return (
     <div className="property-list">
@@ -20,13 +24,19 @@ const PropertyList: React.FC<PropertyListProps> = ({ properties, onEdit }) => {
             onClick={() => setSelectedProperty(property)}
           >
             <h3 className="property-title">{property.name}</h3>
-            <span className={`status ${property.status.toLowerCase()}`}>
+            <span className={getStatusClass(property.status)}>
+              <span className="status-dot"></span>
               {property.status}
             </span>
           </div>
           
           <div className="property-details">
-            <p>📍 {property.floor_unit}</p>
+            <p className="floor-unit">
+              {property.floor_unit ? 
+                `📍 ${property.floor_unit}` : 
+                <span className="text-muted">No floor/unit specified</span>
+              }
+            </p>
             <p>📏 {property.area} sq.ft</p>
             <p>💰 ₹{property.planned_rent}</p>
           </div>

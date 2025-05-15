@@ -65,6 +65,10 @@ const TenantList: React.FC<TenantListProps> = ({
     }
   };
 
+  const getStatusClass = (status: string) => {
+    return `status-badge ${status.toLowerCase()}`;
+  };
+
   return (
     <>
       <div className="tenant-groups">
@@ -83,7 +87,8 @@ const TenantList: React.FC<TenantListProps> = ({
                   <h3 className="truncate-text" title={tenant.full_name}>
                     {truncateText(tenant.full_name)}
                   </h3>
-                  <span className={`status ${tenant.status.toLowerCase()}`}>
+                  <span className={getStatusClass(tenant.status)}>
+                    <span className="status-dot"></span>
                     {tenant.status}
                   </span>
                 </div>
@@ -143,7 +148,8 @@ const TenantList: React.FC<TenantListProps> = ({
                   <h3 className="truncate-text" title={tenant.full_name}>
                     {truncateText(tenant.full_name)}
                   </h3>
-                  <span className={`status ${tenant.status.toLowerCase()}`}>
+                  <span className={getStatusClass(tenant.status)}>
+                    <span className="status-dot"></span>
                     {tenant.status}
                   </span>
                 </div>

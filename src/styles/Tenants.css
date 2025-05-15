@@ -59,6 +59,40 @@
   color: #d93025;
 }
 
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.status-badge.active {
+  background: #e6f4ea;
+  color: #1e8e3e;
+}
+
+.status-badge.active .status-dot {
+  background: #1e8e3e;
+}
+
+.status-badge.inactive {
+  background: #fce8e6;
+  color: #d93025;
+}
+
+.status-badge.inactive .status-dot {
+  background: #d93025;
+}
+
 .tenant-form {
   display: grid;
   gap: 15px;

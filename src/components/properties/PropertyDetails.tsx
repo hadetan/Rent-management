@@ -32,6 +32,10 @@ const PropertyDetails: React.FC<PropertyDetailsProps> = ({ property, onClose }) 
     fetchMaintenanceCosts();
   }, [fetchMaintenanceCosts]);
 
+  const getStatusClass = (status: string) => {
+    return `status-badge status-${status.toLowerCase()}`;
+  };
+
   return (
     <div className="modal">
       <div className="property-details-modal">
@@ -46,7 +50,8 @@ const PropertyDetails: React.FC<PropertyDetailsProps> = ({ property, onClose }) 
             <div className="detail-grid">
               <div className="detail-item">
                 <label>Status</label>
-                <span className={`status ${property.status.toLowerCase()}`}>
+                <span className={getStatusClass(property.status)}>
+                  <span className="status-dot"></span>
                   {property.status}
                 </span>
               </div>
