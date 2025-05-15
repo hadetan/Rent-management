@@ -18,15 +18,13 @@ interface AlertsProps {
 const Alerts: React.FC<AlertsProps> = ({ paymentAlerts, leaseAlerts }) => {
   const navigate = useNavigate();
 
-  const handleRecordPayment = (tenantId: string, alert: Alert) => {
+  const handleRecordPayment = (alert: Alert) => {
     navigate('/payments', { 
       state: { 
         openPaymentForm: true,
-        selectedTenantId: tenantId,
-        prefilledData: {
-          amount: alert.amount || 0,
-          dueDate: alert.due_date
-        }
+        selectedTenantId: alert.tenant_id,
+        selectedBillId: alert.bill_id,
+        amount: alert.amount - (alert.paid_amount || 0)
       }
     });
   };
@@ -93,7 +91,7 @@ const Alerts: React.FC<AlertsProps> = ({ paymentAlerts, leaseAlerts }) => {
             <div className="alert-footer">
               <button 
                 className="btn-primary"
-                onClick={() => handleRecordPayment(alert.tenant_id, alert)}
+                onClick={() => handleRecordPayment(alert)}
               >
                 Record Payment
               </button>
