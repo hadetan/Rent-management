@@ -83,20 +83,6 @@
 }
 
 @media print {
-  .modal {
-    position: relative;
-    background: none;
-    padding: 0;
-  }
-
-  .receipt-container {
-    box-shadow: none;
-    padding: 20px;
-    max-height: none;
-    overflow: visible;
-  }
-
-  .receipt-actions {
-    display: none !important;
-  }
+  /* Remove all existing print styles */
+  /* receiptService handles printing in a new window */
 }

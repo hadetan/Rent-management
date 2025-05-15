@@ -1,0 +1,189 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { supabase } from '../services/supabase.ts';
+import { formatCurrency, formatDate } from '../utils/formatters.ts';
+import LoadingSpinner from '../components/shared/LoadingSpinner.tsx';
+import ErrorMessage from '../components/shared/ErrorMessage.tsx';
+import '../styles/BillDetails.css';
+
+const BillDetailsPage = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [billDetails, setBillDetails] = useState<any>(null);
+  const [tenantBills, setTenantBills] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetchBillDetails();
+  }, [id]);
+
+  const fetchBillDetails = async () => {
+    try {
+      const { data: bill, error: billError } = await supabase
+        .from('bills')
+        .select(`
+          *,
+          tenant:tenants (
+            id,
+            full_name,
+            phone,
+            email,
+            monthly_rent,
+            security_deposit,
+            start_date,
+            end_date,
+            payment_due_date
+          ),
+          property:properties (
+            id,
+            name,
+            address,
+            property_type,
+            planned_rent
+          ),
+          payments (*)
+        `)
+        .eq('id', id)
+        .single();
+
+      if (billError) throw billError;
+
+      // Fetch all bills for this tenant
+      if (bill?.tenant_id) {
+        const { data: otherBills } = await supabase
+          .from('bills')
+          .select('*')
+          .eq('tenant_id', bill.tenant_id)
+          .order('due_date', { ascending: false });
+        
+        setTenantBills(otherBills || []);
+      }
+
+      setBillDetails(bill);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getStatusClass = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'paid':
+        return 'status-paid';
+      case 'unpaid':
+        return 'status-unpaid';
+      case 'partial':
+        return 'status-partial';
+      case 'cancelled':
+        return 'status-cancelled';
+      default:
+        return '';
+    }
+  };
+
+  if (loading) return <LoadingSpinner />;
+  if (error) return <ErrorMessage message={error} />;
+  if (!billDetails) return <ErrorMessage message="Bill not found" />;
+
+  return (
+    <div className="bill-details-page">
+      <div className="page-header">
+        <button 
+          className="btn-back" 
+          onClick={() => navigate('/bills')}
+        >
+          <span className="back-icon">←</span>
+          <span>Back to Bills</span>
+        </button>
+        <h1>Bill Details</h1>
+      </div>
+
+      <div className="details-grid">
+        <div className="detail-card">
+          <h2>Bill Information</h2>
+          <div className="detail-content">
+            <p><strong>Month:</strong> {formatDate(billDetails.month)}</p>
+            <p><strong>Amount:</strong> {formatCurrency(billDetails.amount)}</p>
+            <p>
+              <strong>Status:</strong> 
+              <span className={`status-badge ${getStatusClass(billDetails.status)}`}>
+                <span className="status-dot"></span>
+                {billDetails.status}
+              </span>
+            </p>
+            <p><strong>Due Date:</strong> {formatDate(billDetails.due_date)}</p>
+            {billDetails.payment_date && (
+              <p><strong>Payment Date:</strong> {formatDate(billDetails.payment_date)}</p>
+            )}
+            {billDetails.paid_amount > 0 && (
+              <p><strong>Paid Amount:</strong> {formatCurrency(billDetails.paid_amount)}</p>
+            )}
+          </div>
+        </div>
+
+        <div className="detail-card">
+          <h2>Tenant Information</h2>
+          <div className="detail-content">
+            <p><strong>Name:</strong> {billDetails.tenant.full_name}</p>
+            <p><strong>Phone:</strong> {billDetails.tenant.phone}</p>
+            <p><strong>Email:</strong> {billDetails.tenant.email}</p>
+            <p><strong>Monthly Rent:</strong> {formatCurrency(billDetails.tenant.monthly_rent)}</p>
+            <p><strong>Security Deposit:</strong> {formatCurrency(billDetails.tenant.security_deposit)}</p>
+            <p><strong>Payment Due Date:</strong> {billDetails.tenant.payment_due_date}</p>
+          </div>
+        </div>
+
+        <div className="detail-card">
+          <h2>Property Information</h2>
+          <div className="detail-content">
+            <p><strong>Name:</strong> {billDetails.property.name}</p>
+            <p><strong>Address:</strong> {billDetails.property.address}</p>
+            <p><strong>Type:</strong> {billDetails.property.property_type}</p>
+            <p><strong>Planned Rent:</strong> {formatCurrency(billDetails.property.planned_rent)}</p>
+          </div>
+        </div>
+
+        <div className="detail-card full-width">
+          <h2>Tenant's Bill History</h2>
+          <div className="bills-history-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th>Amount</th>
+                  <th>Due Date</th>
+                  <th>Status</th>
+                  <th>Paid Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tenantBills.map(bill => (
+                  <tr 
+                    key={bill.id} 
+                    className={bill.id === id ? 'current-bill' : ''}
+                    onClick={() => navigate(`/bills/${bill.id}`)}
+                  >
+                    <td>{formatDate(bill.month)}</td>
+                    <td>{formatCurrency(bill.amount)}</td>
+                    <td>{formatDate(bill.due_date)}</td>
+                    <td>
+                      <span className={`status-badge ${getStatusClass(bill.status)}`}>
+                        <span className="status-dot"></span>
+                        {bill.status}
+                      </span>
+                    </td>
+                    <td>{formatCurrency(bill.paid_amount || 0)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default BillDetailsPage;

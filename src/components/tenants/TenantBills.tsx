@@ -30,6 +30,21 @@ const TenantBills: React.FC<TenantBillsProps> = ({ tenantId }) => {
     fetchBills();
   }, [fetchBills]);
 
+  const getStatusClass = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'paid':
+        return 'status-paid';
+      case 'unpaid':
+        return 'status-unpaid';
+      case 'partial':
+        return 'status-partial';
+      case 'cancelled':
+        return 'status-cancelled';
+      default:
+        return '';
+    }
+  };
+
   if (loading) return <div>Loading bills...</div>;
 
   return (
@@ -46,11 +61,12 @@ const TenantBills: React.FC<TenantBillsProps> = ({ tenantId }) => {
         <tbody>
           {bills.map(bill => (
             <tr key={bill.id}>
-              <td>{bill.month}</td>
+              <td>{formatDate(bill.month)}</td>
               <td>{formatCurrency(bill.amount)}</td>
               <td>{formatDate(bill.due_date)}</td>
               <td>
-                <span className={`status-badge ${bill.status.toLowerCase()}`}>
+                <span className={`status-badge ${getStatusClass(bill.status)}`}>
+                  <span className="status-dot"></span>
                   {bill.status}
                 </span>
               </td>

@@ -8,9 +8,9 @@ import { formatCurrency, formatDate } from '../../utils/formatters.ts';
 
 interface PaymentFormProps {
   initialData?: {
-    tenantId: string;
+    tenantId?: string;
+    billId?: string;
     amount?: number;
-    dueDate?: string;
   } | null;
   onClose: () => void;
   onRefetch: () => Promise<void>;
@@ -103,12 +103,15 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onClose, onRefet
       const tenant = tenants.find(t => t.id === initialData.tenantId);
       if (tenant) {
         setSelectedProperty(tenant.property_id);
-
-        // If amount is provided, use it
+        
+        if (initialData.billId) {
+          setSelectedBill(initialData.billId);
+        }
+        
         if (initialData.amount) {
           setFormData(prev => ({
             ...prev,
-            total_amount: initialData.amount ?? 0
+            total_amount: initialData.amount
           }));
         }
       }

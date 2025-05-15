@@ -81,9 +81,13 @@ const PropertyDetails: React.FC<PropertyDetailsProps> = ({ property, onClose }) 
           <div className="detail-section">
             <h3>Amenities</h3>
             <div className="amenities-list">
-              {property.amenities.map((amenity, index) => (
-                <span key={index} className="amenity-tag">{amenity}</span>
-              ))}
+              {property.amenities && property.amenities.length > 0 ? (
+                property.amenities.map((amenity, index) => (
+                  <span key={index} className="amenity-tag">{amenity}</span>
+                ))
+              ) : (
+                <p className="no-amenities">No amenities listed for this property</p>
+              )}
             </div>
           </div>
 

@@ -16,6 +16,13 @@ const Payments: React.FC = () => {
     // Initialize form state based on navigation state
     return location.state?.openPaymentForm || false;
   });
+  const [initialFormData, setInitialFormData] = useState(() => {
+    return location.state?.openPaymentForm ? {
+      tenantId: location.state.selectedTenantId,
+      billId: location.state.selectedBillId,
+      amount: location.state.amount
+    } : null;
+  });
   const { payments, loading, error, addPayment, refetchPayments, isRefetching } = usePayments();
 
   const handleInitialRouting = useCallback(() => {
@@ -28,6 +35,14 @@ const Payments: React.FC = () => {
   useEffect(() => {
     handleInitialRouting();
   }, [handleInitialRouting]);
+
+  useEffect(() => {
+    if (location.state?.openPaymentForm) {
+      setIsFormOpen(true);
+      // Clear the navigation state
+      navigate(location.pathname, { replace: true });
+    }
+  }, [location.state, navigate]);
 
   return (
     <div className="payments-page">
@@ -73,6 +88,7 @@ const Payments: React.FC = () => {
                   onClose={() => setIsFormOpen(false)} 
                   onSubmit={addPayment}
                   onRefetch={refetchPayments}
+                  initialData={initialFormData}
                 />
               )}
             </>
