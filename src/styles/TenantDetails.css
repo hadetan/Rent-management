@@ -331,3 +331,14 @@
   font-style: italic;
   text-align: end;
 }
+
+.tenant-bills .partial-payment {
+  color: #f59e0b;
+  font-style: italic;
+  font-size: 0.9em;
+}
+
+.tenant-bills td {
+  vertical-align: middle;
+  padding: 12px;
+}

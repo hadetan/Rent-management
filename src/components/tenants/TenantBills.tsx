@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../../services/supabase.ts';
-import { formatCurrency, formatDate } from '../../utils/formatters.ts';
+import { formatCurrency, formatDate, formatMonthYear } from '../../utils/formatters.ts';
 
 interface TenantBillsProps {
   tenantId: string;
@@ -16,7 +16,7 @@ const TenantBills: React.FC<TenantBillsProps> = ({ tenantId }) => {
         .from('bills')
         .select('*')
         .eq('tenant_id', tenantId)
-        .order('created_at', { ascending: false });
+        .order('month', { ascending: false });
 
       if (error) throw error;
       setBills(data || []);
@@ -56,12 +56,13 @@ const TenantBills: React.FC<TenantBillsProps> = ({ tenantId }) => {
             <th>Amount</th>
             <th>Due Date</th>
             <th>Status</th>
+            <th>Paid On</th>
           </tr>
         </thead>
         <tbody>
           {bills.map(bill => (
             <tr key={bill.id}>
-              <td>{formatDate(bill.month)}</td>
+              <td>{formatMonthYear(bill.month)}</td>
               <td>{formatCurrency(bill.amount)}</td>
               <td>{formatDate(bill.due_date)}</td>
               <td>
@@ -69,6 +70,15 @@ const TenantBills: React.FC<TenantBillsProps> = ({ tenantId }) => {
                   <span className="status-dot"></span>
                   {bill.status}
                 </span>
+              </td>
+              <td>
+                {bill.status === 'Paid' ? (
+                  formatDate(bill.payment_date)
+                ) : bill.status === 'Partial' ? (
+                  <span className="partial-payment">Partially paid</span>
+                ) : (
+                  '-'
+                )}
               </td>
             </tr>
           ))}

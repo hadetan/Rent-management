@@ -101,7 +101,6 @@ export const tenantService = {
 
 	async deboardTenant(id: string, settlementData: any) {
 		try {
-			// Get tenant's property information first
 			const { data: tenant, error: tenantFetchError } = await supabase
 				.from('tenants')
 				.select('property_id')
@@ -124,34 +123,54 @@ export const tenantService = {
 
 			if (billsError) throw billsError;
 
-			// Create settlement record
-			if (settlementData) {
-				const { error: settlementError } = await supabase
-					.from('tenant_settlements')
+			// Create payment record if additional payment exists
+			if (settlementData.additional_payment > 0) {
+				const { error: paymentError } = await supabase
+					.from('payments')
 					.insert([{
-						...settlementData,
 						tenant_id: id,
-						property_id: tenant.property_id
+						property_id: tenant.property_id,
+						total_amount: settlementData.additional_payment,
+						payment_date: settlementData.settlement_date,
+						payment_mode: settlementData.payment_mode,
+						payment_to: settlementData.payment_to,
+						notes: settlementData.payment_notes,
+						settlement_payment: true,
+						bill_id: null
 					}]);
 
-				if (settlementError) throw settlementError;
+				if (paymentError) throw paymentError;
 			}
 
-			// First update the property status
-			const { error: propertyError } = await supabase
-				.from('properties')
-				.update({ status: 'Vacant' })
-				.eq('id', tenant.property_id);
+			// Create settlement record
+			const { error: settlementError } = await supabase
+				.from('tenant_settlements')
+				.insert([{
+					tenant_id: id,
+					property_id: tenant.property_id,
+					total_amount: settlementData.total_amount,
+					paid_amount: settlementData.paid_amount,
+					outstanding_amount: settlementData.outstanding_amount,
+					security_deposit: settlementData.security_deposit,
+					additional_payment: settlementData.additional_payment,
+					settlement_date: settlementData.settlement_date,
+					settlement_notes: settlementData.settlement_notes,
+					status: settlementData.status
+				}]);
 
-			if (propertyError) throw propertyError;
+			if (settlementError) throw settlementError;
 
-			// Then update tenant status
-			const { error: tenantUpdateError } = await supabase
-				.from('tenants')
-				.update({ status: 'Inactive' })
-				.eq('id', id);
-
-			if (tenantUpdateError) throw tenantUpdateError;
+			// Update tenant status and property status
+			await Promise.all([
+				supabase
+					.from('tenants')
+					.update({ status: 'Inactive', deboarding_date: settlementData.settlement_date })
+					.eq('id', id),
+				supabase
+					.from('properties')
+					.update({ status: 'Vacant' })
+					.eq('id', tenant.property_id)
+			]);
 
 			return { success: true };
 		} catch (error) {

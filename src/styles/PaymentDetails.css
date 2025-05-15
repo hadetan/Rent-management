@@ -1,6 +1,5 @@
 .payment-details-page {
   padding: 20px;
-  background-color: #f3f4f6;
   min-height: 100vh;
 }
 
@@ -96,6 +95,10 @@
 
 .payment-history tr.current-payment {
   background: #ebf8ff;
+}
+
+.payment-history tr.current-payment:hover {
+  background: #e6f6ff;
 }
 
 @media (max-width: 768px) {

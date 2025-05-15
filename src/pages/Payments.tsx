@@ -7,6 +7,7 @@ import { usePayments } from '../hooks/usePayments.ts';
 import '../styles/Payments.css';
 import LoadingSpinner from '../components/shared/LoadingSpinner.tsx';
 import ErrorMessage from '../components/shared/ErrorMessage.tsx';
+import { formatCurrency, formatDate, formatMonthYear } from '../utils/formatters.ts';
 
 const Payments: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'payments' | 'settlements'>('payments');
