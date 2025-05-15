@@ -222,6 +222,30 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
     return () => window.removeEventListener('keydown', handleEsc);
   }, [onClose]);
 
+  // Add new effect to update monthly rent when property is selected
+  useEffect(() => {
+    if (formData.property_id) {
+      const selectedProperty = properties.find(p => p.id === formData.property_id);
+      if (selectedProperty) {
+        setFormData(prev => ({
+          ...prev,
+          monthly_rent: selectedProperty.planned_rent
+        }));
+      }
+    }
+  }, [formData.property_id, properties]);
+
+  const handlePropertyChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const propertyId = e.target.value;
+    const selectedProperty = properties.find(p => p.id === propertyId);
+    
+    setFormData(prev => ({
+      ...prev,
+      property_id: propertyId,
+      monthly_rent: selectedProperty ? selectedProperty.planned_rent : prev.monthly_rent
+    }));
+  };
+
   return (
     <div className="modal" onClick={onClose}>
       <div 
@@ -327,16 +351,7 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
               <label>Property *</label>
               <select
                 value={formData.property_id}
-                onChange={(e) => {
-                  const propertyId = e.target.value;
-                  const property = properties.find(p => p.id === propertyId);
-                  setFormData(prev => ({
-                    ...prev,
-                    property_id: propertyId,
-                    monthly_rent: property?.monthly_rent || 0
-                  }));
-                  clearError('property_id');
-                }}
+                onChange={handlePropertyChange}
                 required
                 disabled={tenant?.status === 'Active'}
               >
@@ -355,14 +370,18 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
             <div className="form-group">
               <label>Monthly Rent *</label>
               <input
-                type="text"
-                name="monthly_rent"
+                type="number"
                 value={formData.monthly_rent}
-                onChange={handleMonthlyRentChange}
-                placeholder="Enter amount"
-                maxLength={7}
+                onChange={(e) => setFormData({ ...formData, monthly_rent: parseFloat(e.target.value) })}
                 required
+                min="0"
+                step="any"
               />
+              {formData.property_id && (
+                <span className="form-hint">
+                  Suggested rent based on property: ₹{properties.find(p => p.id === formData.property_id)?.planned_rent}
+                </span>
+              )}
               {formData.monthly_rent >= AMOUNT_LIMIT && (
                 <span className="validation-message">
                   Amount cannot exceed ₹{AMOUNT_LIMIT.toLocaleString()}

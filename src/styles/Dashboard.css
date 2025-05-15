@@ -68,12 +68,12 @@
 
 .payment-table th {
   padding: 0 10px;
-  border: 1px solid #dadada;
+  /* border: 1px solid #dadada; */
 }
 
 .payment-table td {
   text-align: center;
-  border: 1px solid #dadada;
+  /* border: 1px solid #dadada; */
   padding: 0 10px;
 }
 
@@ -163,6 +163,26 @@
 
 .tenant-name {
   font-weight: 500;
+  font-size: 1.1em;
+  margin-bottom: 4px;
+  color: #1a1a1a;
+}
+
+.alert-property {
+  color: #666;
+  font-size: 0.9em;
+  margin-bottom: 8px;
+}
+
+.alert-message {
+  color: #4a4a4a;
+  margin: 8px 0;
+  line-height: 1.4;
+}
+
+.alert-amount {
+  font-weight: 500;
+  color: #d93025;
 }
 
 .property-name {
@@ -219,6 +239,64 @@
 .settlements-table .amount-pending {
   color: #dc3545;
   font-weight: 500;
+}
+
+.payment-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: right;
+  min-width: 150px; /* Ensure consistent width */
+}
+
+.payment-breakdown .total-amount {
+  font-size: 0.9em;
+  color: #666;
+}
+
+.payment-breakdown .paid-amount {
+  font-size: 0.9em;
+  color: #16a34a;
+}
+
+.payment-breakdown .pending-amount {
+  font-weight: 500;
+  color: #dc2626;
+}
+
+.alert-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 16px;
+  min-height: 200px; /* Ensure minimum height for consistency */
+}
+
+.alert-content {
+  flex: 1;
+}
+
+.alert-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.alert-body {
+  margin-bottom: 16px;
+}
+
+.alert-footer {
+  margin-top: auto;
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 12px;
+  border-top: 1px solid #eee;
 }
 
 @media (max-width: 768px) {

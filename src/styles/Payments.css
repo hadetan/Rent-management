@@ -104,6 +104,7 @@
 
 .payment-list tr:hover {
 	background: #f8f9fa;
+	cursor: pointer;
 }
 
 .modal {
@@ -223,7 +224,21 @@
 
 .payment-actions {
 	display: flex;
-	gap: 10px;
+	gap: 8px;
+}
+
+.btn-view {
+	background: #3b82f6;
+	color: white;
+	border: none;
+	padding: 4px 12px;
+	border-radius: 4px;
+	cursor: pointer;
+	font-size: 0.9rem;
+}
+
+.btn-view:hover {
+	background: #2563eb;
 }
 
 /* Add smooth scrolling to the whole page */
@@ -369,4 +384,32 @@ html {
 @keyframes slideDown {
   from { transform: translate(-50%, -100%); }
   to { transform: translate(-50%, 0); }
+}
+
+.payment-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.payment-table th,
+.payment-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  font-size: 0.95rem;
+}
+
+.payment-table th {
+  background: #f8f9fa;
+  font-weight: 500;
+  color: #4a5568;
+}
+
+.payment-row {
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.payment-row:hover {
+  background-color: #f5f5f5;
 }

@@ -77,6 +77,14 @@ const Settlements = () => {
     );
   };
 
+  const getStatusClass = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'cleared': return 'status-paid';
+      case 'pending': return 'status-unpaid';
+      default: return '';
+    }
+  };
+
   useEffect(() => {
     refreshSettlements();
   }, []);
@@ -144,7 +152,8 @@ const Settlements = () => {
                         <td className="amount-paid">{formatCurrency(settlement.paid_amount)}</td>
                         {renderOutstandingCell(settlement.outstanding_amount)}
                         <td>
-                          <span className={`status-badge ${settlement.status.toLowerCase()}`}>
+                          <span className={`status-badge ${getStatusClass(settlement.status)}`}>
+                            <span className="status-dot"></span>
                             {settlement.status}
                           </span>
                         </td>

@@ -1,4 +1,5 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
+import '../../styles/ErrorBoundary.css';
 
 interface Props {
   children: ReactNode;
@@ -26,10 +27,14 @@ class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <div className="error-boundary">
-          <h1>Something went wrong</h1>
-          <p>{this.state.error?.message}</p>
+          <div className="error-icon">⚠️</div>
+          <h1>Oops! Something went wrong</h1>
+          <p>
+            {this.state.error?.message || 
+             "We're sorry, but something unexpected happened. Please try again."}
+          </p>
           <button onClick={() => window.location.reload()}>
-            Reload Page
+            ↻ Reload Page
           </button>
         </div>
       );

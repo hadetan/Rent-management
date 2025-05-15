@@ -3,9 +3,11 @@ import { PaymentWithDetails } from '../../types/payment.ts';
 import Receipt from './Receipt.tsx';
 import { receiptService } from '../../services/receiptService.ts';
 import { formatDate } from '../../utils/formatters.ts';
+import { useNavigate } from 'react-router-dom';
 
 interface PaymentListProps {
   payments: PaymentWithDetails[];
+  onDelete: (id: string) => void;
 }
 
 const sortPayments = (payments: PaymentWithDetails[]) => {
@@ -21,7 +23,8 @@ const truncateText = (text: string, maxLength: number = 25) => {
   return text.length > maxLength ? text.substring(0, maxLength) + '...' : text;
 };
 
-const PaymentList: React.FC<PaymentListProps> = ({ payments }) => {
+const PaymentList: React.FC<PaymentListProps> = ({ payments, onDelete }) => {
+  const navigate = useNavigate();
   const [selectedPayment, setSelectedPayment] = useState<PaymentWithDetails | null>(null);
 
   const handlePrintReceipt = () => {
@@ -30,10 +33,20 @@ const PaymentList: React.FC<PaymentListProps> = ({ payments }) => {
     }
   };
 
+  const handleRowClick = (e: React.MouseEvent, paymentId: string) => {
+    // Prevent navigation if clicking on buttons/actions
+    if ((e.target as HTMLElement).closest('.payment-actions')) {
+      return;
+    }
+    navigate(`/payments/${paymentId}`);
+  };
+
+  const sortedPayments = sortPayments(payments);
+
   return (
     <>
-      <div className="payment-list">
-        <table>
+      <div className="payment-list table-responsive">
+        <table className="payment-table">
           <thead>
             <tr>
               <th>Date</th>
@@ -46,8 +59,12 @@ const PaymentList: React.FC<PaymentListProps> = ({ payments }) => {
             </tr>
           </thead>
           <tbody>
-            {sortPayments(payments).map((payment) => (
-              <tr key={payment.id}>
+            {sortedPayments.map((payment) => (
+              <tr 
+                key={payment.id}
+                onClick={(e) => handleRowClick(e, payment.id)}
+                className="payment-row"
+              >
                 <td className="date-cell">{formatDate(payment.payment_date)}</td>
                 <td 
                   className="name-cell" 
@@ -66,15 +83,14 @@ const PaymentList: React.FC<PaymentListProps> = ({ payments }) => {
                 <td>₹{payment.total_amount}</td>
                 <td>{payment.payment_mode}</td>
                 <td>{payment.payment_to}</td>
-                <td>
-                  <div className="payment-actions">
-                    <button
-                      onClick={() => setSelectedPayment(payment)}
-                      className="btn-view"
-                    >
-                      View Receipt
-                    </button>
-                  </div>
+                <td className="payment-actions">
+                  <button
+                    onClick={() => setSelectedPayment(payment)}
+                    className="btn-view"
+                  >
+                    View Receipt
+                  </button>
+                  
                 </td>
               </tr>
             ))}

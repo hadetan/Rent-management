@@ -78,12 +78,13 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0,0,0,0.5);
+  background: rgba(0, 0, 0, 0.5);
   display: flex;
-  align-items: flex-start;
+  align-items: center;  /* Changed from flex-start to center */
   justify-content: center;
+  z-index: 1000;
   padding: 20px;
-  overflow: hidden; /* Change this from auto/scroll to hidden */
+  overflow-y: auto;
 }
 
 .modal-content {
@@ -96,16 +97,15 @@
 
 .property-form {
   background: white;
-  padding: 20px; /* Reduced padding for mobile */
+  padding: 30px;
   border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  width: 95%;
-  max-width: 800px;
-  margin: 0;
-  max-height: 85vh; /* Adjusted to leave some space */
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch; /* Smooth scroll on iOS */
-  overscroll-behavior: contain; /* Prevent scroll chaining */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  width: 90%;
+  max-width: 600px;
+  position: relative;  /* Added this */
+  max-height: 90vh;   /* Added this */
+  overflow-y: auto;   /* Added this */
+  margin: auto;       /* Added this */
 }
 
 .property-form .form-group input[type="text"] {
@@ -238,9 +238,9 @@ textarea {
   }
 
   .property-form {
-    margin: 0;
-    padding: 15px;
-    max-height: 90vh;
+    width: 95%;
+    padding: 20px;
+    margin: 10px auto;
   }
 }
 
@@ -259,4 +259,12 @@ textarea {
   text-overflow: ellipsis;
   max-width: 100%;
   display: block;
+}
+
+.no-amenities {
+  color: #666;
+  font-style: italic;
+  padding: 10px 0;
+  margin: 0;
+  font-size: 0.9em;
 }

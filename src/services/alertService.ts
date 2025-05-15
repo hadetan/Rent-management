@@ -21,7 +21,7 @@ export const alertService = {
           name
         )
       `)
-      .eq('status', 'Due')
+      .in('status', ['Unpaid', 'Partial'])  // Include partial payments
       .order('due_date');
 
     if (error) throw error;
@@ -42,6 +42,7 @@ export const alertService = {
           tenant_name: bill.tenants.full_name,
           property_name: bill.properties.name,
           amount: bill.amount,
+          paid_amount: bill.paid_amount || 0,
           days_remaining: daysUntilDue
         });
       }
