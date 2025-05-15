@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../services/supabase.ts';
-import { formatCurrency, formatDate } from '../utils/formatters.ts';
+import { formatCurrency, formatDate, formatMonthYear } from '../utils/formatters.ts';
 import LoadingSpinner from '../components/shared/LoadingSpinner.tsx';
 import ErrorMessage from '../components/shared/ErrorMessage.tsx';
+import { Payment } from '../types/payment.ts';
 import '../styles/BillDetails.css';
 
 const BillDetailsPage = () => {
@@ -13,6 +14,7 @@ const BillDetailsPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [billDetails, setBillDetails] = useState<any>(null);
   const [tenantBills, setTenantBills] = useState<any[]>([]);
+  const [payments, setPayments] = useState<Payment[]>([]);
 
   useEffect(() => {
     fetchBillDetails();
@@ -41,13 +43,23 @@ const BillDetailsPage = () => {
             address,
             property_type,
             planned_rent
-          ),
-          payments (*)
+          )
         `)
         .eq('id', id)
         .single();
 
       if (billError) throw billError;
+
+      // Fetch payments for this bill
+      const { data: paymentData, error: paymentError } = await supabase
+        .from('payments')
+        .select('*')
+        .eq('bill_id', id)
+        .order('payment_date', { ascending: false });
+
+      if (paymentError) throw paymentError;
+      setPayments(paymentData || []);
+      setBillDetails(bill);
 
       // Fetch all bills for this tenant
       if (bill?.tenant_id) {
@@ -59,8 +71,6 @@ const BillDetailsPage = () => {
         
         setTenantBills(otherBills || []);
       }
-
-      setBillDetails(bill);
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -104,7 +114,7 @@ const BillDetailsPage = () => {
         <div className="detail-card">
           <h2>Bill Information</h2>
           <div className="detail-content">
-            <p><strong>Month:</strong> {formatDate(billDetails.month)}</p>
+            <p><strong>Month:</strong> {formatMonthYear(billDetails.month)}</p>
             <p><strong>Amount:</strong> {formatCurrency(billDetails.amount)}</p>
             <p>
               <strong>Status:</strong> 
@@ -177,6 +187,46 @@ const BillDetailsPage = () => {
                     <td>{formatCurrency(bill.paid_amount || 0)}</td>
                   </tr>
                 ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="detail-card full-width">
+          <h2>Payment History</h2>
+          <div className="payments-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Payment Date</th>
+                  <th>Amount</th>
+                  <th>Mode</th>
+                  <th>Paid To</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                {payments.length > 0 ? (
+                  payments.map((payment) => (
+                    <tr 
+                      key={payment.id}
+                      onClick={() => navigate(`/payments/${payment.id}`)}
+                      className="payment-row"
+                    >
+                      <td>{formatDate(payment.payment_date)}</td>
+                      <td>{formatCurrency(payment.total_amount)}</td>
+                      <td>{payment.payment_mode}</td>
+                      <td>{payment.payment_to}</td>
+                      <td>{payment.notes || '-'}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={5} className="no-data">
+                      No payments recorded for this bill
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

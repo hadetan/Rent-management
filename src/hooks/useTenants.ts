@@ -19,6 +19,11 @@ export const useTenants = () => {
             id,
             name,
             address
+          ),
+          bills:bills(
+            id,
+            amount,
+            status
           )
         `)
         .order('created_at', { ascending: false });
@@ -26,11 +31,26 @@ export const useTenants = () => {
       if (error) throw error;
       setTenants(data || []);
 
-      // Fetch deboarding eligibility in the same call
+      // Fix deboarding eligibility check
       const tenantsWithDeboard = (data || []).reduce((acc: Record<string, boolean>, tenant) => {
-        acc[tenant.id] = tenant.status === 'Active';
+        // Check if tenant has unpaid bills
+        const hasUnpaidBills = tenant.bills?.some(
+          (bill: any) => bill.status === 'Unpaid' || bill.status === 'Partial'
+        );
+
+        // Check if lease is ending within 30 days
+        const endDate = tenant.end_date ? new Date(tenant.end_date) : null;
+        const today = new Date();
+        const daysUntilEnd = endDate
+          ? Math.ceil((endDate.getTime() - today.getTime()) / (1000 * 3600 * 24))
+          : null;
+        const isLeaseEnding = daysUntilEnd !== null && daysUntilEnd <= 30 && daysUntilEnd > 0;
+
+        // Only allow deboarding if tenant has unpaid bills OR lease is ending
+        acc[tenant.id] = tenant.status === 'Active' && (hasUnpaidBills || isLeaseEnding);
         return acc;
       }, {});
+
       setTenantsWithDeboarding(tenantsWithDeboard);
 
     } catch (error: any) {

@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../services/supabase.ts';
-import { formatCurrency, formatDate } from '../utils/formatters.ts';
+import { formatCurrency, formatDate, formatMonthYear } from '../utils/formatters.ts';
 import LoadingSpinner from '../components/shared/LoadingSpinner.tsx';
 import ErrorMessage from '../components/shared/ErrorMessage.tsx';
 import '../styles/PaymentDetails.css';
+import '../styles/BillDetails.css'; // Import for table styles
 
 const PaymentDetailsPage = () => {
   const { id } = useParams();
@@ -13,6 +14,8 @@ const PaymentDetailsPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [payment, setPayment] = useState<any>(null);
   const [relatedPayments, setRelatedPayments] = useState<any[]>([]);
+  const [tenantBills, setTenantBills] = useState<any[]>([]);
+  const [tenantPayments, setTenantPayments] = useState<any[]>([]);
 
   useEffect(() => {
     fetchPaymentDetails();
@@ -55,6 +58,26 @@ const PaymentDetailsPage = () => {
       if (paymentError) throw paymentError;
       setPayment(paymentData);
 
+      // Fetch all bills for this tenant
+      if (paymentData?.tenant_id) {
+        const { data: bills } = await supabase
+          .from('bills')
+          .select('*')
+          .eq('tenant_id', paymentData.tenant_id)
+          .order('month', { ascending: false });
+        
+        setTenantBills(bills || []);
+
+        // Fetch all payments for this tenant
+        const { data: payments } = await supabase
+          .from('payments')
+          .select('*')
+          .eq('tenant_id', paymentData.tenant_id)
+          .order('payment_date', { ascending: false });
+        
+        setTenantPayments(payments || []);
+      }
+
       // Fetch all payments for the same bill if it's a partial payment
       if (paymentData.bill?.status === 'Partial' && paymentData.bill_id) {
         const { data: relatedPaymentsData } = await supabase
@@ -75,6 +98,7 @@ const PaymentDetailsPage = () => {
   if (loading) return <LoadingSpinner />;
   if (error) return <ErrorMessage message={error} />;
   if (!payment) return <ErrorMessage message="Payment not found" />;
+
 
   const getStatusClass = (status: string) => {
     switch (status.toLowerCase()) {
@@ -185,6 +209,83 @@ const PaymentDetailsPage = () => {
             </div>
           </div>
         )}
+
+        <div className="detail-card full-width">
+          <h2>Tenant's Bill History</h2>
+          <div className="bills-history-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th>Amount</th>
+                  <th>Due Date</th>
+                  <th>Status</th>
+                  <th>Paid Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tenantBills.map(bill => (
+                  <tr 
+                    key={bill.id}
+                    className={bill.id === payment?.bill_id ? 'current-bill' : ''}
+                    onClick={() => navigate(`/bills/${bill.id}`)}
+                  >
+                    <td>{formatMonthYear(bill.month)}</td>
+                    <td>{formatCurrency(bill.amount)}</td>
+                    <td>{formatDate(bill.due_date)}</td>
+                    <td>
+                      <span className={`status-badge ${getStatusClass(bill.status)}`}>
+                        <span className="status-dot"></span>
+                        {bill.status}
+                      </span>
+                    </td>
+                    <td>{formatCurrency(bill.paid_amount || 0)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="detail-card full-width">
+          <h2>Payment History</h2>
+          <div className="payments-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Payment Date</th>
+                  <th>Amount</th>
+                  <th>Mode</th>
+                  <th>Paid To</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tenantPayments.length > 0 ? (
+                  tenantPayments.map((payment) => (
+                    <tr 
+                      key={payment.id}
+                      className={payment.id === id ? 'current-payment' : ''}
+                      onClick={() => navigate(`/payments/${payment.id}`)}
+                    >
+                      <td>{formatDate(payment.payment_date)}</td>
+                      <td>{formatCurrency(payment.total_amount)}</td>
+                      <td>{payment.payment_mode}</td>
+                      <td>{payment.payment_to}</td>
+                      <td>{payment.notes || '-'}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={5} className="no-data">
+                      No other payments found
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   );

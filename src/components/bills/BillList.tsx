@@ -1,15 +1,17 @@
 import React, { useState, useCallback } from 'react';
 import { Bill } from '../../types/bill.ts';
-import { formatCurrency, formatDate } from '../../utils/formatters.ts';
+import { formatCurrency, formatDate, formatMonthYear } from '../../utils/formatters.ts';
 import PaymentForm from '../payments/PaymentForm.tsx';
 import { useNavigate } from 'react-router-dom';
 
 interface BillListProps {
   bills: Bill[];
   onUpdate: (id: string, status: Bill['status']) => Promise<void>;
+  monthFilter: string;
+  statusFilter: string;
 }
 
-const BillList: React.FC<BillListProps> = ({ bills, onUpdate }) => {
+const BillList: React.FC<BillListProps> = ({ bills, onUpdate, monthFilter, statusFilter }) => {
   const navigate = useNavigate();
   const [filterMonth, setFilterMonth] = useState<string>('');
   const [filterStatus, setFilterStatus] = useState<string>('');
@@ -28,8 +30,12 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate }) => {
   });
 
   const filteredBills = sortedBills.filter(bill => {
-    const matchesMonth = !filterMonth || bill.month.includes(filterMonth);
-    const matchesStatus = !filterStatus || bill.status === filterStatus;
+    const billDate = new Date(bill.month);
+    const billMonth = (billDate.getMonth() + 1).toString();
+    
+    const matchesMonth = monthFilter === 'all' || billMonth === monthFilter;
+    const matchesStatus = statusFilter === 'all' || bill.status === statusFilter;
+    
     return matchesMonth && matchesStatus;
   });
 
@@ -82,12 +88,8 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate }) => {
           </thead>
           <tbody>
             {filteredBills.map((bill) => (
-              <tr 
-                key={bill.id} 
-                onClick={() => handleBillClick(bill.id)}
-                className="bill-row"
-              >
-                <td className="date-column">{formatDate(bill.month)}</td>
+              <tr key={bill.id} onClick={() => handleBillClick(bill.id)} className="bill-row">
+                <td className="date-column">{formatMonthYear(bill.month)}</td>
                 <td className="name-column">{bill.tenant?.full_name}</td>
                 <td className="name-column">{bill.property?.name}</td>
                 <td>{formatCurrency(bill.amount)}</td>

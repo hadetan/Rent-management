@@ -69,6 +69,25 @@ const TenantList: React.FC<TenantListProps> = ({
     return `status-badge ${status.toLowerCase()}`;
   };
 
+  const hasUnpaidBillsOrEndingLease = async (tenant: any) => {
+    // Check for unpaid bills
+    const { data: bills } = await supabase
+      .from('bills')
+      .select('status')
+      .eq('tenant_id', tenant.id)
+      .in('status', ['Unpaid', 'Partial']);
+    
+    const hasUnpaidBills = (bills || []).length > 0;
+
+    // Check if lease is ending within 30 days
+    const endDate = new Date(tenant.end_date);
+    const today = new Date();
+    const daysUntilEnd = Math.ceil((endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    const isLeaseEnding = daysUntilEnd <= 30 && daysUntilEnd > 0;
+
+    return hasUnpaidBills || isLeaseEnding;
+  };
+
   return (
     <>
       <div className="tenant-groups">

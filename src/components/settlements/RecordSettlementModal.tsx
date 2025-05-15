@@ -28,6 +28,7 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
 	const [previousSettlements, setPreviousSettlements] = useState<any[]>([]);
 	const [pendingBills, setPendingBills] = useState<IBill[]>([]);
 	const [settlementLoss, setSettlementLoss] = useState(0);
+	const [isSubmitting, setIsSubmitting] = useState(false);
 
 	useEffect(() => {
 		fetchEligibleTenants();
@@ -182,51 +183,15 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
-		if (!selectedTenant) return;
+		if (!selectedTenant || isSubmitting) return;
 
 		setLoading(true);
+		setIsSubmitting(true);
 		try {
 			const totalSettlementAmount = additionalPayment;
 			const lossAmount = await processSettlement(totalSettlementAmount);
 
-			if (additionalPayment > 0) {
-				const { error: paymentError } = await supabase
-					.from('payments')
-						.insert([{
-						tenant_id: selectedTenant.id,
-						property_id: selectedTenant.property_id,
-						total_amount: additionalPayment,
-						payment_date: new Date().toISOString().split('T')[0],
-						payment_mode: 'Cash',
-						payment_to: 'Other', // Changed from 'Settlement' to 'Other'
-						notes: `Settlement payment - ${notes}\nLoss Amount: ${formatCurrency(lossAmount)}`,
-						settlement_payment: true, // Added this flag
-						bill_id: null
-					}]);
-
-				if (paymentError) throw paymentError;
-			}
-
-			// Update tenant status
-			const { error: tenantError } = await supabase
-				.from('tenants')
-				.update({ 
-					status: 'Inactive',
-					deboarding_date: new Date().toISOString().split('T')[0]
-				})
-				.eq('id', selectedTenant.id);
-
-			if (tenantError) throw tenantError;
-
-			// Update property status
-			const { error: propertyError } = await supabase
-				.from('properties')
-				.update({ status: 'Vacant' })
-				.eq('id', selectedTenant.property_id);
-
-			if (propertyError) throw propertyError;
-
-			// Create settlement record
+			// Create settlement data object
 			const settlementData = {
 				tenant_id: selectedTenant.id,
 				property_id: selectedTenant.property_id,
@@ -237,14 +202,12 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
 				additional_payment: additionalPayment,
 				settlement_date: new Date().toISOString().split('T')[0],
 				settlement_notes: `${notes}\nTotal Loss: ${formatCurrency(lossAmount)}`,
-				status: 'Cleared'
+				status: 'Cleared',
+				settlement_payment: true,
+				payment_mode: 'Cash',
+				payment_to: 'Other',
+				payment_notes: `Settlement payment - ${notes}\nLoss Amount: ${formatCurrency(lossAmount)}`
 			};
-
-			const { error: settlementError } = await supabase
-				.from('tenant_settlements')
-				.insert([settlementData]);
-
-			if (settlementError) throw settlementError;
 
 			await onSubmit(settlementData);
 			onClose();
@@ -253,6 +216,7 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
 			alert(error.message || 'Failed to process settlement');
 		} finally {
 			setLoading(false);
+			setIsSubmitting(false);
 		}
 	};
 
@@ -303,7 +267,7 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
 				{selectedTenant && (
 					<div className="settlement-content">
 						<div className="settlement-main">
-							<form onSubmit={handleSubmit}>
+							<form>
 								{previousSettlements.length > 0 && (
 									<div className="detail-row info">
 										<p className="info-text">
@@ -426,7 +390,7 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
 					<button
 						type="submit"
 						className="btn-primary"
-						disabled={loading || !selectedTenant}
+						disabled={loading || !selectedTenant || isSubmitting}
 						onClick={handleSubmit}
 					>
 						{loading ? 'Processing...' : 'Confirm Settlement'}

@@ -30,3 +30,8 @@ export const formatDate = (date: string | Date): string => {
   const year = d.getFullYear();
   return `${day}-${month}-${year}`;
 };
+
+export const formatMonthYear = (date: string) => {
+  const d = new Date(date);
+  return d.toLocaleString('default', { month: 'long', year: 'numeric' });
+};

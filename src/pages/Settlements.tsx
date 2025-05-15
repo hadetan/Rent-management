@@ -179,7 +179,7 @@ const Settlements = () => {
           onClose={() => setShowRecordModal(false)}
           onSubmit={async (settlementData) => {
             try {
-              await tenantService.deboardTenant(settlementData.tenant_id, settlementData);
+              // Remove the deboardTenant call since it's handled in the modal
               refreshSettlements();
               setShowRecordModal(false);
             } catch (error: any) {
