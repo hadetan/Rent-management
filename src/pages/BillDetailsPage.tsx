@@ -5,6 +5,7 @@ import { formatCurrency, formatDate, formatMonthYear } from '../utils/formatters
 import LoadingSpinner from '../components/shared/LoadingSpinner.tsx';
 import ErrorMessage from '../components/shared/ErrorMessage.tsx';
 import { Payment } from '../types/payment.ts';
+import { useBills } from '../hooks/useBills.ts';
 import '../styles/BillDetails.css';
 
 const BillDetailsPage = () => {
@@ -15,6 +16,7 @@ const BillDetailsPage = () => {
   const [billDetails, setBillDetails] = useState<any>(null);
   const [tenantBills, setTenantBills] = useState<any[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
+  const { deleteBill } = useBills();
 
   useEffect(() => {
     fetchBillDetails();
@@ -93,6 +95,20 @@ const BillDetailsPage = () => {
     }
   };
 
+  const handleDelete = async () => {
+    if (!billDetails || billDetails.status !== 'Cancelled') return;
+    
+    if (window.confirm('Are you sure you want to delete this cancelled bill? This action cannot be undone.')) {
+      try {
+        await deleteBill(billDetails.id);
+        navigate('/bills');
+      } catch (error) {
+        console.error('Error deleting bill:', error);
+        alert('Failed to delete bill');
+      }
+    }
+  };
+
   if (loading) return <LoadingSpinner />;
   if (error) return <ErrorMessage message={error} />;
   if (!billDetails) return <ErrorMessage message="Bill not found" />;
@@ -108,6 +124,11 @@ const BillDetailsPage = () => {
           <span>Back to Bills</span>
         </button>
         <h1>Bill Details</h1>
+        {billDetails.status === 'Cancelled' && (
+          <button className="btn-delete" onClick={handleDelete}>
+            Delete Bill
+          </button>
+        )}
       </div>
 
       <div className="details-grid">

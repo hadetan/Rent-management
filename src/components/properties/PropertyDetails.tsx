@@ -37,8 +37,8 @@ const PropertyDetails: React.FC<PropertyDetailsProps> = ({ property, onClose }) 
   };
 
   return (
-    <div className="modal">
-      <div className="property-details-modal">
+    <div className="modal" onClick={onClose}>
+      <div className="property-details-modal" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h2>{property.name}</h2>
           <button className="close-button" onClick={onClose}>&times;</button>
@@ -46,7 +46,7 @@ const PropertyDetails: React.FC<PropertyDetailsProps> = ({ property, onClose }) 
 
         <div className="details-content">
           <div className="detail-section">
-            <h3>Basic Information</h3>
+            <h3>📋 Basic Information</h3>
             <div className="detail-grid">
               <div className="detail-item">
                 <label>Status</label>
@@ -79,12 +79,12 @@ const PropertyDetails: React.FC<PropertyDetailsProps> = ({ property, onClose }) 
           </div>
 
           <div className="detail-section">
-            <h3>Location</h3>
+            <h3>📍 Location</h3>
             <p className="address">{property.address}</p>
           </div>
 
           <div className="detail-section">
-            <h3>Amenities</h3>
+            <h3>✨ Amenities</h3>
             <div className="amenities-list">
               {property.amenities && property.amenities.length > 0 ? (
                 property.amenities.map((amenity, index) => (
@@ -98,40 +98,30 @@ const PropertyDetails: React.FC<PropertyDetailsProps> = ({ property, onClose }) 
 
           {property.tenant && (
             <div className="detail-section">
-              <h3>Current Tenant</h3>
-              <div className="detail-grid">
-                <div className="detail-item">
-                  <label>Name</label>
-                  <span>{property.tenant.full_name}</span>
-                </div>
-                <div className="detail-item">
-                  <label>Rent</label>
-                  <span>{formatCurrency(property.tenant.monthly_rent)}</span>
-                </div>
-                <div className="detail-item">
-                  <label>Since</label>
-                  <span>{formatDate(property.tenant.start_date)}</span>
-                </div>
-                <div className="detail-item">
-                  <label>Status</label>
-                  <span className={`status ${property.tenant.status.toLowerCase()}`}>
+              <h3>👤 Current Tenant</h3>
+              <div className="detail-content">
+                <p><strong>Name:</strong> {property.tenant.full_name}</p>
+                <p><strong>Contact:</strong> {property.tenant.phone}</p>
+                <p>
+                  <strong>Status:</strong> 
+                  <span className={`${getStatusClass(property.tenant.status)}`}>
+                    <span className="status-dot"></span>
                     {property.tenant.status}
                   </span>
-                </div>
+                </p>
               </div>
             </div>
           )}
 
           {property.notes && (
             <div className="detail-section">
-              <h3>Notes</h3>
+              <h3>📝 Notes</h3>
               <p className="notes">{property.notes}</p>
             </div>
           )}
 
-          {/* Add Maintenance Costs Summary */}
           <div className="detail-section">
-            <h3>Maintenance Overview</h3>
+            <h3>💰 Maintenance Overview</h3>
             <div className="detail-grid">
               <div className="detail-item">
                 <label>This Month's Costs</label>
@@ -148,7 +138,7 @@ const PropertyDetails: React.FC<PropertyDetailsProps> = ({ property, onClose }) 
             </div>
           </div>
 
-          {/* Add Maintenance Records Component */}
+          {/* Maintenance Records Section */}
           <MaintenanceRecords propertyId={property.id} />
         </div>
 

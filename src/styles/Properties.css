@@ -56,58 +56,6 @@
   font-size: 0.8em;
 }
 
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 0.85rem;
-}
-
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  display: inline-block;
-}
-
-/* Property status styles */
-.status-badge.status-rented {
-  background: #e6f4ea;
-  color: #1e8e3e;
-}
-
-.status-badge.status-rented .status-dot {
-  background: #1e8e3e;
-}
-
-.status-badge.status-vacant {
-  background: #fce8e6;
-  color: #d93025;
-}
-
-.status-badge.status-vacant .status-dot {
-  background: #d93025;
-}
-
-.status-badge.status-maintenance {
-  background: #fff3e0;
-  color: #f57c00;
-}
-
-.status-badge.status-maintenance .status-dot {
-  background: #f57c00;
-}
-
-.status-badge.status-reserved {
-  background: #e3f2fd;
-  color: #1976d2;
-}
-
-.status-badge.status-reserved .status-dot {
-  background: #1976d2;
-}
 
 .property-actions {
   display: flex;

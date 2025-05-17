@@ -1,0 +1,130 @@
+/* Common status badge structure */
+.status-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 8px;
+	border-radius: 4px;
+	font-size: 0.85rem;
+}
+
+.status-dot {
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	display: inline-block;
+}
+
+/* Property statuses */
+.status-badge.status-rented {
+	background: #e6f4ea;
+	color: #1e8e3e;
+}
+
+.status-badge.status-rented .status-dot {
+	background: #1e8e3e;
+}
+
+.status-badge.status-vacant {
+	background: #fce8e6;
+	color: #d93025;
+}
+
+.status-badge.status-vacant .status-dot {
+	background: #d93025;
+}
+
+/* Maintenance statuses */
+.status-badge.status-maintenance,
+.status-badge.status-in-progress {
+	background: #fff3e0;
+	color: #f57c00;
+}
+
+.status-badge.status-maintenance .status-dot,
+.status-badge.status-in-progress .status-dot {
+	background: #f57c00;
+}
+
+.status-badge.in-progress {
+	background: #fff7e6;
+	color: #d97a00;
+}
+
+.status-badge.in-progress .status-dot {
+	background: #d97a00;
+}
+
+.status-badge.status-completed {
+	background: #e6f4ea;
+	color: #1e8e3e;
+}
+
+.status-badge.status-completed .status-dot {
+	background: #1e8e3e;
+}
+
+.status-badge.status-pending {
+	background: #e8f0fe;
+	color: #1a73e8;
+}
+
+.status-badge.status-pending .status-dot {
+	background: #1a73e8;
+}
+
+/* Bills/Payments statuses */
+.status-badge.status-paid {
+	background: #e6f4ea;
+	color: #1e8e3e;
+}
+
+.status-badge.status-paid .status-dot {
+	background: #1e8e3e;
+}
+
+.status-badge.status-unpaid {
+	background: #fce8e6;
+	color: #d93025;
+}
+
+.status-badge.status-unpaid .status-dot {
+	background: #d93025;
+}
+
+.status-badge.status-partial {
+	background: #fff3e0;
+	color: #f57c00;
+}
+
+.status-badge.status-partial .status-dot {
+	background: #f57c00;
+}
+
+.status-badge.status-cancelled {
+	background: #f1f3f4;
+	color: #5f6368;
+}
+
+.status-badge.status-cancelled .status-dot {
+	background: #5f6368;
+}
+
+/* Tenant statuses */
+.status-badge.status-active {
+	background: #e6f4ea;
+	color: #1e8e3e;
+}
+
+.status-badge.status-active .status-dot {
+	background: #1e8e3e;
+}
+
+.status-badge.status-inactive {
+	background: #fce8e6;
+	color: #d93025;
+}
+
+.status-badge.status-inactive .status-dot {
+	background: #d93025;
+}

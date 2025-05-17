@@ -15,6 +15,7 @@ import TenantSettlementsPage from './pages/TenantSettlementsPage.tsx';
 import BillDetailsPage from './pages/BillDetailsPage.tsx';
 import PaymentDetailsPage from './pages/PaymentDetailsPage.tsx';
 import './App.css';
+import './styles/shared/StatusBadges.css';
 
 function App() {
   return (

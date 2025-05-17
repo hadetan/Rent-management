@@ -121,23 +121,22 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
 
   const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newStartDate = e.target.value;
-    const currentEndDate = formData.end_date;
-    
-    if (new Date(currentEndDate) < new Date(newStartDate)) {
-      setFormData({
-        ...formData,
-        start_date: newStartDate,
-        end_date: newStartDate
-      });
-      return;
-    }
-
-    setFormData({
-      ...formData,
+    setFormData(prev => ({
+      ...prev,
       start_date: newStartDate,
-      end_date: calculateEndDate(newStartDate)
-    });
+      // Only auto-set end date if it's empty or invalid
+      end_date: !prev.end_date ? calculateEndDate(newStartDate) : prev.end_date
+    }));
     clearError('start_date');
+  };
+
+  const handleEndDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newEndDate = e.target.value;
+    setFormData(prev => ({
+      ...prev,
+      end_date: newEndDate
+    }));
+    clearError('end_date');
   };
 
   const handleMonthlyRentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -445,25 +444,10 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
                 id="end_date"
                 type="date"
                 value={formData.end_date}
-                onChange={(e) => {
-                  handleStartDateChange(e);
-                  const newEndDate = e.target.value;
-                  if (new Date(newEndDate) >= new Date(formData.start_date)) {
-                    setFormData({ ...formData, end_date: newEndDate });
-                    clearError('end_date');
-                  }
-                }}
+                onChange={handleEndDateChange}
                 min={formData.start_date}
                 max="9999-12-31"
                 required
-                onInvalid={(e) => {
-                  const target = e.target as HTMLInputElement;
-                  target.setCustomValidity('End date must be after the start date');
-                }}
-                onInput={(e) => {
-                  const target = e.target as HTMLInputElement;
-                  target.setCustomValidity('');
-                }}
               />
               {validationErrors.end_date && (
                 <span className="validation-message">{validationErrors.end_date}</span>

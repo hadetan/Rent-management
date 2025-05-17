@@ -16,17 +16,40 @@ const MaintenanceForm: React.FC<MaintenanceFormProps> = ({ propertyId, record, o
     description: record?.description || '',
     cost: record?.cost || 0,
     start_date: record?.start_date || new Date().toISOString().split('T')[0],
-    end_date: record?.end_date || '',
+    end_date: record?.end_date || null, // Initialize as null
     status: record?.status || 'Pending',
     vendor_details: record?.vendor_details || '',
     notes: record?.notes || ''
   });
+  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+
+  const validateForm = () => {
+    const errors: Record<string, string> = {};
+    
+    if (formData.cost <= 0) {
+      errors.cost = 'Please enter a maintenance cost';
+    }
+
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!validateForm()) {
+      return;
+    }
+
     setLoading(true);
     try {
-      await onSubmit(formData);
+      // Only include end_date if it has a value
+      const dataToSubmit = {
+        ...formData,
+        end_date: formData.end_date || null // Convert empty string to null
+      };
+
+      await onSubmit(dataToSubmit);
       onClose();
     } catch (error) {
       console.error('Error submitting maintenance record:', error);
@@ -36,9 +59,22 @@ const MaintenanceForm: React.FC<MaintenanceFormProps> = ({ propertyId, record, o
     }
   };
 
+  const getStatusClass = (status: string) => {
+    switch (status.toLowerCase().replace(/\s+/g, '-')) {  // Replace spaces with hyphens
+      case 'completed':
+        return 'status-completed';
+      case 'pending':
+        return 'status-pending';
+      case 'in-progress':    // This now matches both "in progress" and "in-progress"
+        return 'in-progress';
+      default:
+        return '';
+    }
+  };
+
   return (
-    <div className="modal">
-      <div className="maintenance-form">
+    <div className="modal" onClick={onClose}>
+      <div className="maintenance-form" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h2>{record ? 'Edit' : 'Add'} Maintenance Record</h2>
           <button className="close-button" onClick={onClose}>&times;</button>
@@ -75,7 +111,7 @@ const MaintenanceForm: React.FC<MaintenanceFormProps> = ({ propertyId, record, o
                 required
               >
                 <option value="Pending">Pending</option>
-                <option value="In Progress">In Progress</option>
+                <option value="In-Progress">In Progress</option>  // Changed from "In Progress" to "In-Progress"
                 <option value="Completed">Completed</option>
                 <option value="Cancelled">Cancelled</option>
               </select>
@@ -88,11 +124,14 @@ const MaintenanceForm: React.FC<MaintenanceFormProps> = ({ propertyId, record, o
                 value={formData.cost}
                 onChange={(e) => setFormData({
                   ...formData,
-                  cost: parseFloat(e.target.value)
+                  cost: parseFloat(e.target.value) || 0
                 })}
                 required
                 min="0"
               />
+              {validationErrors.cost && (
+                <span className="validation-message">{validationErrors.cost}</span>
+              )}
             </div>
 
             <div className="form-group">
@@ -112,10 +151,10 @@ const MaintenanceForm: React.FC<MaintenanceFormProps> = ({ propertyId, record, o
               <label>End Date</label>
               <input
                 type="date"
-                value={formData.end_date}
+                value={formData.end_date || ''}
                 onChange={(e) => setFormData({
                   ...formData,
-                  end_date: e.target.value
+                  end_date: e.target.value ? e.target.value : null
                 })}
               />
             </div>

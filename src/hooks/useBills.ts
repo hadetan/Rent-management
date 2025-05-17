@@ -24,17 +24,6 @@ export const useBills = () => {
     }
   };
 
-  const generateMonthlyBills = async () => {
-    try {
-      const result = await billService.generateMonthlyBills();
-      await fetchBills();
-      return result;
-    } catch (err) {
-      setError(err as Error);
-      throw err;
-    }
-  };
-
   const updateBill = async (id: string, status: BillStatus) => {
     try {
       const updatedBill = await billService.updateBillStatus(id, status);
@@ -59,7 +48,6 @@ export const useBills = () => {
     bills,
     loading,
     error,
-    generateMonthlyBills,
     updateBill,
     deleteBill,
     refresh: fetchBills,

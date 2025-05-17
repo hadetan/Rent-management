@@ -1,7 +1,6 @@
 .maintenance-section {
-  margin-top: 30px;
+  /* margin-top: 10px; */
   padding-top: 20px;
-  border-top: 1px solid #eee;
 }
 
 .section-header {
@@ -31,32 +30,6 @@
   margin-bottom: 10px;
 }
 
-.maintenance-header .status {
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 0.85em;
-}
-
-.status.pending {
-  background: #fff3cd;
-  color: #856404;
-}
-
-.status.in-progress {
-  background: #cce5ff;
-  color: #004085;
-}
-
-.status.completed {
-  background: #d4edda;
-  color: #155724;
-}
-
-.status.cancelled {
-  background: #f8d7da;
-  color: #721c24;
-}
-
 .maintenance-header .type {
   font-weight: 500;
   color: #666;
@@ -67,7 +40,7 @@
 }
 
 .maintenance-details .cost {
-  color: #28a745;
+  color: #dc3545;  /* Changed to red */
   font-weight: 500;
   margin: 8px 0;
 }

@@ -139,102 +139,6 @@
   margin: 0;
 }
 
-.status-badge {
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 0.85em;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  transition: all 0.3s ease;
-}
-
-.status-badge::before {
-  content: '';
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.status-completed {
-  background: #e6f4ea;
-  color: #1e8e3e;
-}
-
-.status-completed::before {
-  background: #1e8e3e;
-}
-
-.status-due {
-  background: #fce8e6;
-  color: #d93025;
-}
-
-.status-due::before {
-  background: #d93025;
-}
-
-.status-cancelled {
-  background: #f1f3f4;
-  color: #5f6368;
-}
-
-.status-cancelled::before {
-  background: #5f6368;
-}
-
-.status-paid {
-  background: #e6f4ea;
-  color: #1e8e3e;
-}
-
-.status-unpaid {
-  background: #fce8e6;
-  color: #d93025;
-}
-
-.status-partial {
-  background: #fff3e0;
-  color: #f57c00;
-}
-
-.status-partial::before {
-  background: #f57c00;
-}
-
-.status {
-  position: relative;
-  padding-left: 20px;  /* Consistent padding for all statuses */
-}
-
-.status::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.status-unpaid::before {
-  background: #dc2626;  /* Red */
-}
-
-.status-paid::before {
-  background: #16a34a;  /* Green */
-}
-
-.status-partial::before {
-  background: #f59e0b;  /* Amber/Orange */
-}
-
-.status-cancelled::before {
-  background: #6b7280;  /* Gray */
-}
-
 .paid-amount {
   font-size: 0.85em;
   color: #666;
@@ -391,6 +295,17 @@
   margin-bottom: 24px;
 }
 
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex: 1;
+}
+
+.header-content h2 {
+  margin: 0;
+}
+
 .close-button {
   background: none;
   border: none;
@@ -526,6 +441,15 @@
     padding: 15px;
     margin: 0;
     max-height: 90vh;
+  }
+
+  .header-content {
+    gap: 10px;
+  }
+  
+  .btn-delete {
+    font-size: 0.85em;
+    padding: 4px 8px;
   }
 }
 

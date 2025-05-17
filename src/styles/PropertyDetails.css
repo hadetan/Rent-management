@@ -54,11 +54,6 @@
   font-size: 1.1em;
 }
 
-.detail-section h3::before {
-  content: '🔧';
-  font-size: 1.2em;
-}
-
 .detail-grid {
   display: flex;
   flex-direction: column;
@@ -117,7 +112,7 @@
 
 .maintenance-cost {
   font-weight: 500;
-  color: #2e7d32;
+  color: #dc3545;  /* Changed to red */
 }
 
 .maintenance-overview {
@@ -125,6 +120,39 @@
   padding: 15px;
   border-radius: 8px;
   margin-bottom: 20px;
+}
+
+.status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 0.9em;
+}
+
+.status-indicator .status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.status-indicator.active {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status-indicator.active .status-dot {
+  background: #28a745;
+}
+
+.status-indicator.inactive {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.status-indicator.inactive .status-dot {
+  background: #dc3545;
 }
 
 @media (max-width: 768px) {

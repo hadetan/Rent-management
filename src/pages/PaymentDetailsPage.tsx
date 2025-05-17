@@ -247,45 +247,7 @@ const PaymentDetailsPage = () => {
           </div>
         </div>
 
-        <div className="detail-card full-width">
-          <h2>Payment History</h2>
-          <div className="payments-table">
-            <table>
-              <thead>
-                <tr>
-                  <th>Payment Date</th>
-                  <th>Amount</th>
-                  <th>Mode</th>
-                  <th>Paid To</th>
-                  <th>Notes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {tenantPayments.length > 0 ? (
-                  tenantPayments.map((payment) => (
-                    <tr 
-                      key={payment.id}
-                      className={payment.id === id ? 'current-payment' : ''}
-                      onClick={() => navigate(`/payments/${payment.id}`)}
-                    >
-                      <td>{formatDate(payment.payment_date)}</td>
-                      <td>{formatCurrency(payment.total_amount)}</td>
-                      <td>{payment.payment_mode}</td>
-                      <td>{payment.payment_to}</td>
-                      <td>{payment.notes || '-'}</td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan={5} className="no-data">
-                      No other payments found
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        
       </div>
     </div>
   );

@@ -1,10 +1,15 @@
 .payment-details-page {
-  padding: 20px;
-  min-height: 100vh;
+  padding: 16px;
+  padding-top: 0; /* Remove top padding to avoid gap with sticky header */
 }
 
 .page-header {
-  background-color: white;
+  position: sticky;
+  top: 60px; /* This accounts for the navbar height */
+  z-index: 98;
+  background-color: rgba(255, 255, 255, 0.74) !important;  /* Semi-transparent background */
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px); /* Safari support */
   padding: 20px;
   border-radius: 8px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -12,6 +17,12 @@
   display: flex;
   align-items: center;
   gap: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.3); /* Subtle border */
+}
+
+.page-header.sticky {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  border-radius: 0 0 8px 8px;
 }
 
 .btn-back {

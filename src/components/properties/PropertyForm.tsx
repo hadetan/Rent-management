@@ -233,7 +233,7 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
                 value={formData.area}
                 onChange={(e) => handleNumericInput(e, 'area')}
                 min="1"
-                maxLength={4}
+                maxLength={6}
               />
               {validationErrors.area && (
                 <span className="validation-message">{validationErrors.area}</span>

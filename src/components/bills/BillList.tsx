@@ -3,21 +3,24 @@ import { Bill } from '../../types/bill.ts';
 import { formatCurrency, formatDate, formatMonthYear } from '../../utils/formatters.ts';
 import PaymentForm from '../payments/PaymentForm.tsx';
 import { useNavigate } from 'react-router-dom';
+import BillDetails from './BillDetails.tsx';
 
 interface BillListProps {
   bills: Bill[];
   onUpdate: (id: string, status: Bill['status']) => Promise<void>;
+  onRefresh: () => void;
   monthFilter: string;
   statusFilter: string;
 }
 
-const BillList: React.FC<BillListProps> = ({ bills, onUpdate, monthFilter, statusFilter }) => {
+const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, monthFilter, statusFilter }) => {
   const navigate = useNavigate();
   const [filterMonth, setFilterMonth] = useState<string>('');
   const [filterStatus, setFilterStatus] = useState<string>('');
   const [isRefetching, setIsRefetching] = useState(false);
   const [showPaymentForm, setShowPaymentForm] = useState(false);
   const [selectedBillData, setSelectedBillData] = useState<Bill | null>(null);
+  const [selectedBill, setSelectedBill] = useState<Bill | null>(null);
 
   // Sort bills before filtering
   const sortedBills = [...bills].sort((a, b) => {
@@ -39,15 +42,15 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, monthFilter, statu
     return matchesMonth && matchesStatus;
   });
 
-  const getStatusClass = (status: Bill['status']) => {
-    switch (status) {
-      case 'Paid':
+  const getStatusClass = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'paid':
         return 'status-paid';
-      case 'Unpaid':
+      case 'unpaid':
         return 'status-unpaid';
-      case 'Partial':
+      case 'partial':
         return 'status-partial';
-      case 'Cancelled':
+      case 'cancelled':
         return 'status-cancelled';
       default:
         return '';
@@ -67,6 +70,12 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, monthFilter, statu
 
   const handleBillClick = (billId: string) => {
     navigate(`/bills/${billId}`);
+  };
+
+  const handleRefetch = () => {
+    setIsRefetching(true);
+    onRefresh();
+    setIsRefetching(false);
   };
 
   const months = [...new Set(bills.map(bill => bill.month))];
@@ -96,6 +105,7 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, monthFilter, statu
                 <td className="date-column">{formatDate(bill.due_date)}</td>
                 <td>
                   <span className={`status-badge ${getStatusClass(bill.status)}`}>
+                    <span className="status-dot"></span>
                     {bill.status}
                   </span>
                 </td>
@@ -104,7 +114,7 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, monthFilter, statu
                     <button
                       className="btn-warning"
                       onClick={() => handleStatusChange(bill.id, 'Cancelled')}
-                      disabled={['Paid', 'Cancelled'].includes(bill.status)}
+                      disabled={['Paid', 'Cancelled', 'Partial'].includes(bill.status)}
                     >
                       Cancel
                     </button>
@@ -121,6 +131,14 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, monthFilter, statu
           initialData={selectedBillData}
           onClose={() => setShowPaymentForm(false)}
           onRefetch={handleRefetch}
+        />
+      )}
+
+      {selectedBill && (
+        <BillDetails 
+          bill={selectedBill} 
+          onClose={() => setSelectedBill(null)}
+          onRefresh={onRefresh}
         />
       )}
     </div>

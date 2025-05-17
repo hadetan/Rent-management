@@ -14,6 +14,7 @@ import { Alert } from '../types/alert.ts';
 import '../styles/Dashboard.css';
 import '../styles/PaymentAlerts.css';
 import OutstandingSettlements from '../components/dashboard/OutstandingSettlements.tsx';
+import { formatIndianCurrency } from '../utils/formatters.ts';
 
 const Dashboard = () => {
   const { stats, loading: statsLoading, error: statsError } = useDashboardStats();
@@ -79,7 +80,7 @@ const Dashboard = () => {
         />
         <StatCard
           title="Monthly Collection"
-          value={`₹${stats.monthlyCollection}`}
+          value={formatIndianCurrency(stats.monthlyCollection)}
           subtitle={`${metrics?.collectionRate.toFixed(1)}% Collection Rate`}
           icon="💰"
         />
