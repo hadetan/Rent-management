@@ -156,17 +156,23 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
 		let remainingAmount = totalSettlementAmount;
 		let totalLoss = 0;
 
+		// Calculate loss from pending bills
 		for (const bill of pendingBills) {
-			if (remainingAmount >= bill.amount) {
-				remainingAmount -= bill.amount;
+			const pendingAmount = bill.status === 'Partial' 
+				? bill.amount - (bill.paid_amount || 0)
+				: bill.amount;
+
+			if (remainingAmount >= pendingAmount) {
+				remainingAmount -= pendingAmount;
 			} else {
-				totalLoss += bill.amount - remainingAmount;
+				totalLoss += pendingAmount - remainingAmount;
 				remainingAmount = 0;
 			}
 		}
 
 		setSettlementLoss(totalLoss);
 
+		// Mark all pending bills as paid
 		const { error: billsError } = await supabase
 			.from('bills')
 			.update({
@@ -190,26 +196,73 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
 		try {
 			const totalSettlementAmount = additionalPayment;
 			const lossAmount = await processSettlement(totalSettlementAmount);
+			const settlementDate = new Date().toISOString().split('T')[0];
 
-			// Create settlement data object
-			const settlementData = {
+			// Record additional payment if any
+			if (additionalPayment > 0) {
+				const { error: paymentError } = await supabase
+					.from('payments')
+					.insert([{
+						tenant_id: selectedTenant.id,
+						property_id: selectedTenant.property_id,
+						total_amount: additionalPayment,
+						payment_date: settlementDate,
+						payment_mode: 'Cash',
+						payment_to: 'Other',
+						notes: `Settlement payment - ${notes}\nLoss Amount: ${formatCurrency(lossAmount)}`,
+						bill_id: null,
+						settlement_payment: true
+					}]);
+
+				if (paymentError) throw paymentError;
+			}
+
+			// Create settlement record
+			const { error: settlementError } = await supabase
+				.from('tenant_settlements')
+				.insert([{
+					tenant_id: selectedTenant.id,
+					property_id: selectedTenant.property_id,
+					total_amount: totalRentDue,
+					paid_amount: additionalPayment,
+					outstanding_amount: finalOutstanding,
+					security_deposit: selectedTenant.security_deposit,
+					additional_payment: additionalPayment,
+					settlement_date: settlementDate,
+					settlement_notes: `${notes}\nTotal Loss: ${formatCurrency(lossAmount)}`,
+					status: 'Cleared'  // Always set to Cleared
+				}]);
+
+			if (settlementError) throw settlementError;
+
+			// Update tenant and property status
+			const { error: tenantError } = await supabase
+				.from('tenants')
+				.update({ 
+					status: 'Inactive', 
+					deboarding_date: settlementDate 
+				})
+				.eq('id', selectedTenant.id);
+
+			if (tenantError) throw tenantError;
+
+			const { error: propertyError } = await supabase
+				.from('properties')
+				.update({ status: 'Vacant' })
+				.eq('id', selectedTenant.property_id);
+
+			if (propertyError) throw propertyError;
+
+			await onSubmit({
 				tenant_id: selectedTenant.id,
 				property_id: selectedTenant.property_id,
 				total_amount: totalRentDue,
-				paid_amount: totalPaid + additionalPayment,
-				outstanding_amount: 0,
-				security_deposit: selectedTenant.security_deposit,
-				additional_payment: additionalPayment,
-				settlement_date: new Date().toISOString().split('T')[0],
+				paid_amount: additionalPayment,
+				outstanding_amount: finalOutstanding,
+				settlement_date: settlementDate,
 				settlement_notes: `${notes}\nTotal Loss: ${formatCurrency(lossAmount)}`,
-				status: 'Cleared',
-				settlement_payment: true,
-				payment_mode: 'Cash',
-				payment_to: 'Other',
-				payment_notes: `Settlement payment - ${notes}\nLoss Amount: ${formatCurrency(lossAmount)}`
-			};
-
-			await onSubmit(settlementData);
+				status: 'Cleared'  // Always set to Cleared
+			});
 			onClose();
 		} catch (error: any) {
 			console.error('Error in settlement:', error);

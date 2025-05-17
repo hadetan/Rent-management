@@ -61,14 +61,6 @@ const Settlements = () => {
     return sortedSettlements[0]?.outstanding_amount || 0;
   };
 
-  const renderOutstandingAmount = (amount: number) => {
-    return (
-      <span className={`total-outstanding ${amount === 0 ? 'zero-amount' : ''}`}>
-        Total Outstanding: {formatCurrency(amount)}
-      </span>
-    );
-  };
-
   const renderOutstandingCell = (amount: number) => {
     return (
       <td className={`amount-pending ${amount === 0 ? 'zero-amount' : ''}`}>
@@ -121,7 +113,6 @@ const Settlements = () => {
                 </div>
               </div>
               <div className="tenant-summary">
-                {renderOutstandingAmount(getTotalOutstanding(data.settlements))}
                 <span className="settlement-count">
                   {data.settlements.length} settlement{data.settlements.length !== 1 ? 's' : ''}
                 </span>
