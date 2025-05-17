@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../services/supabase.ts';
 import { formatCurrency, formatDate, formatMonthYear } from '../../utils/formatters.ts';
 
@@ -7,6 +8,7 @@ interface TenantBillsProps {
 }
 
 const TenantBills: React.FC<TenantBillsProps> = ({ tenantId }) => {
+  const navigate = useNavigate();
   const [bills, setBills] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -45,6 +47,10 @@ const TenantBills: React.FC<TenantBillsProps> = ({ tenantId }) => {
     }
   };
 
+  const handleBillClick = (billId: string) => {
+    navigate(`/bills/${billId}`);
+  };
+
   if (loading) return <div>Loading bills...</div>;
 
   return (
@@ -61,7 +67,12 @@ const TenantBills: React.FC<TenantBillsProps> = ({ tenantId }) => {
         </thead>
         <tbody>
           {bills.map(bill => (
-            <tr key={bill.id}>
+            <tr 
+              key={bill.id}
+              onClick={() => handleBillClick(bill.id)}
+              style={{ cursor: 'pointer' }}
+              className="bill-row"
+            >
               <td>{formatMonthYear(bill.month)}</td>
               <td>{formatCurrency(bill.amount)}</td>
               <td>{formatDate(bill.due_date)}</td>

@@ -34,6 +34,7 @@ function App() {
               <Route path="/bills" element={<Bills />} />
               <Route path="/bills/:id" element={<BillDetailsPage />} />
               <Route path="/payments/:id" element={<PaymentDetailsPage />} />
+              <Route path="/settlements" element={<Payments />} />
             </Route>
           </Routes>
         </BrowserRouter>

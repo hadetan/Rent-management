@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../services/supabase.ts';
 import { formatCurrency, formatDate } from '../../utils/formatters.ts';
 
@@ -7,6 +8,7 @@ interface TenantPaymentsProps {
 }
 
 const TenantPayments: React.FC<TenantPaymentsProps> = ({ tenantId }) => {
+  const navigate = useNavigate();
   const [payments, setPayments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -30,6 +32,10 @@ const TenantPayments: React.FC<TenantPaymentsProps> = ({ tenantId }) => {
     fetchPayments();
   }, [fetchPayments]);
 
+  const handlePaymentClick = (paymentId: string) => {
+    navigate(`/payments/${paymentId}`);
+  };
+
   if (loading) return <div>Loading payments...</div>;
 
   return (
@@ -46,7 +52,12 @@ const TenantPayments: React.FC<TenantPaymentsProps> = ({ tenantId }) => {
         </thead>
         <tbody>
           {payments.map(payment => (
-            <tr key={payment.id}>
+            <tr 
+              key={payment.id}
+              onClick={() => handlePaymentClick(payment.id)}
+              style={{ cursor: 'pointer' }}
+              className="payment-row"
+            >
               <td>{formatDate(payment.payment_date)}</td>
               <td>{formatCurrency(payment.total_amount)}</td>
               <td>{payment.payment_mode}</td>

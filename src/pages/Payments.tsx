@@ -10,9 +10,11 @@ import ErrorMessage from '../components/shared/ErrorMessage.tsx';
 import { formatCurrency, formatDate, formatMonthYear } from '../utils/formatters.ts';
 
 const Payments: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'payments' | 'settlements'>('payments');
   const location = useLocation();
   const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState<'payments' | 'settlements'>(
+    location.pathname === '/settlements' ? 'settlements' : 'payments'
+  );
   const [isFormOpen, setIsFormOpen] = useState(() => {
     // Initialize form state based on navigation state
     return location.state?.openPaymentForm || false;
@@ -45,6 +47,22 @@ const Payments: React.FC = () => {
     }
   }, [location.state, navigate]);
 
+  // Handle tab changes and URL updates
+  const handleTabChange = (tab: 'payments' | 'settlements') => {
+    setActiveTab(tab);
+    navigate(tab === 'settlements' ? '/settlements' : '/payments');
+  };
+
+  // Sync URL with tab state
+  useEffect(() => {
+    const path = location.pathname;
+    if (path === '/settlements' && activeTab !== 'settlements') {
+      setActiveTab('settlements');
+    } else if (path === '/payments' && activeTab !== 'payments') {
+      setActiveTab('payments');
+    }
+  }, [location.pathname]);
+
   return (
     <div className="payments-page">
       {isRefetching && (
@@ -54,13 +72,13 @@ const Payments: React.FC = () => {
         <div className="tabs-container">
           <button 
             className={`tab-button ${activeTab === 'payments' ? 'active' : ''}`}
-            onClick={() => setActiveTab('payments')}
+            onClick={() => handleTabChange('payments')}
           >
             Payments
           </button>
           <button 
             className={`tab-button ${activeTab === 'settlements' ? 'active' : ''}`}
-            onClick={() => setActiveTab('settlements')}
+            onClick={() => handleTabChange('settlements')}
           >
             Settlements
           </button>

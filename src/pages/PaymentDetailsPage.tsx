@@ -58,7 +58,18 @@ const PaymentDetailsPage = () => {
       if (paymentError) throw paymentError;
       setPayment(paymentData);
 
-      // Fetch all bills for this tenant
+      // Fetch related payments regardless of bill status
+      if (paymentData?.bill_id) {
+        const { data: relatedPaymentsData } = await supabase
+          .from('payments')
+          .select('*')
+          .eq('bill_id', paymentData.bill_id)
+          .order('payment_date', { ascending: false });
+        
+        setRelatedPayments(relatedPaymentsData || []);
+      }
+
+      // Fetch tenant bills
       if (paymentData?.tenant_id) {
         const { data: bills } = await supabase
           .from('bills')
@@ -67,31 +78,17 @@ const PaymentDetailsPage = () => {
           .order('month', { ascending: false });
         
         setTenantBills(bills || []);
-
-        // Fetch all payments for this tenant
-        const { data: payments } = await supabase
-          .from('payments')
-          .select('*')
-          .eq('tenant_id', paymentData.tenant_id)
-          .order('payment_date', { ascending: false });
-        
-        setTenantPayments(payments || []);
-      }
-
-      // Fetch all payments for the same bill if it's a partial payment
-      if (paymentData.bill?.status === 'Partial' && paymentData.bill_id) {
-        const { data: relatedPaymentsData } = await supabase
-          .from('payments')
-          .select('*')
-          .eq('bill_id', paymentData.bill_id)
-          .order('payment_date', { ascending: true });
-        
-        setRelatedPayments(relatedPaymentsData || []);
       }
     } catch (err: any) {
       setError(err.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handlePaymentClick = (paymentId: string) => {
+    if (paymentId !== id) { // Don't navigate if clicking current payment
+      navigate(`/payments/${paymentId}`);
     }
   };
 
@@ -177,6 +174,7 @@ const PaymentDetailsPage = () => {
           </div>
         </div>
 
+        {/* Always show payment history if there are related payments */}
         {relatedPayments.length > 0 && (
           <div className="detail-card full-width">
             <h2>Payment History</h2>
@@ -196,6 +194,8 @@ const PaymentDetailsPage = () => {
                     <tr 
                       key={relatedPayment.id}
                       className={relatedPayment.id === payment.id ? 'current-payment' : ''}
+                      onClick={() => handlePaymentClick(relatedPayment.id)}
+                      style={{ cursor: 'pointer' }}
                     >
                       <td>{formatDate(relatedPayment.payment_date)}</td>
                       <td>{formatCurrency(relatedPayment.total_amount)}</td>
