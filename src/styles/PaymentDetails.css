@@ -55,6 +55,8 @@
   border-radius: 8px;
   padding: 20px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  max-height: 400px;
+  overflow-y: auto;
 }
 
 .detail-card.full-width {
@@ -67,14 +69,27 @@
   font-size: 1.25rem;
 }
 
-.detail-content p {
-  margin: 8px 0;
-  color: #4a5568;
+.detail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 8px; /* Add padding for scrollbar */
 }
 
-.detail-content strong {
-  color: #2d3748;
-  margin-right: 8px;
+.detail-content p {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+  background: #f8f9fa;
+  padding: 12px;
+  border-radius: 4px;
+}
+
+.detail-content p strong {
+  color: #666;
+  font-size: 0.9em;
+  font-weight: 500;
 }
 
 .settlement-badge {
@@ -112,6 +127,25 @@
   background: #e6f6ff;
 }
 
+/* Custom scrollbar styling */
+.detail-card::-webkit-scrollbar {
+  width: 6px;
+}
+
+.detail-card::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.detail-card::-webkit-scrollbar-thumb {
+  background: #ddd;
+  border-radius: 4px;
+}
+
+.detail-card::-webkit-scrollbar-thumb:hover {
+  background: #ccc;
+}
+
 @media (max-width: 768px) {
   .page-header {
     flex-direction: column;
@@ -125,5 +159,9 @@
 
   .payment-history {
     overflow-x: auto;
+  }
+
+  .detail-card {
+    max-height: 300px; /* Shorter on mobile */
   }
 }

@@ -63,6 +63,8 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   min-width: 0; /* Prevent overflow on small screens */
+  max-height: 400px;
+  overflow-y: auto;
 }
 
 .detail-card:hover {
@@ -83,16 +85,26 @@
 .detail-content {
   overflow-wrap: break-word; /* Handle long text */
   word-break: break-word;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 8px; /* Add padding for scrollbar */
 }
 
 .detail-content p {
-  margin: 10px 0;
-  color: #4a5568;
-  font-size: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+  background: #f8f9fa;
+  padding: 12px;
+  border-radius: 4px;
 }
 
-.detail-content strong {
-  color: #2d3748;
+.detail-content p strong {
+  color: #666;
+  font-size: 0.9em;
+  font-weight: 500;
 }
 
 .bills-history-table {
@@ -192,6 +204,25 @@
   background-color: #f7fafc;
 }
 
+/* Custom scrollbar styling */
+.detail-card::-webkit-scrollbar {
+  width: 6px;
+}
+
+.detail-card::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.detail-card::-webkit-scrollbar-thumb {
+  background: #ddd;
+  border-radius: 4px;
+}
+
+.detail-card::-webkit-scrollbar-thumb:hover {
+  background: #ccc;
+}
+
 /* Mobile Responsive Styles */
 @media (max-width: 768px) {
   .bill-details-page {
@@ -214,6 +245,7 @@
 
   .detail-card {
     padding: 16px;
+    max-height: 300px; /* Shorter on mobile */
   }
 
   .detail-card h2 {

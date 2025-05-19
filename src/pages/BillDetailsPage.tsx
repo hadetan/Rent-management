@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../services/supabase.ts';
-import { formatCurrency, formatDate, formatMonthYear } from '../utils/formatters.ts';
+import { formatCurrency, formatDate, formatMonthYear, formatPhoneNumber, getOrdinalSuffix } from '../utils/formatters.ts';
 import LoadingSpinner from '../components/shared/LoadingSpinner.tsx';
 import ErrorMessage from '../components/shared/ErrorMessage.tsx';
 import { Payment } from '../types/payment.ts';
@@ -158,11 +158,11 @@ const BillDetailsPage = () => {
           <h2>Tenant Information</h2>
           <div className="detail-content">
             <p><strong>Name:</strong> {billDetails.tenant.full_name}</p>
-            <p><strong>Phone:</strong> {billDetails.tenant.phone}</p>
+            <p><strong>Phone:</strong> {formatPhoneNumber(billDetails.tenant.phone)}</p>
             <p><strong>Email:</strong> {billDetails.tenant.email}</p>
             <p><strong>Monthly Rent:</strong> {formatCurrency(billDetails.tenant.monthly_rent)}</p>
             <p><strong>Security Deposit:</strong> {formatCurrency(billDetails.tenant.security_deposit)}</p>
-            <p><strong>Payment Due Date:</strong> {billDetails.tenant.payment_due_date}</p>
+            <p><strong>Payment Due Date:</strong> {getOrdinalSuffix(billDetails.tenant.payment_due_date)} of every month</p>
           </div>
         </div>
 

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { supabase } from '../services/supabase.ts';
 import { Tenant } from '../types/tenant.ts';
-import { formatCurrency, getOrdinalSuffix, formatDate } from '../utils/formatters.ts';
+import { formatCurrency, getOrdinalSuffix, formatDate, formatPhoneNumber } from '../utils/formatters.ts';
 import DocumentUpload from '../components/tenants/DocumentUpload.tsx';
 import LoadingSpinner from '../components/shared/LoadingSpinner.tsx';
 import ErrorMessage from '../components/shared/ErrorMessage.tsx';
@@ -64,7 +64,7 @@ const TenantDetails: React.FC = () => {
         <div className="detail-card">
           <h3>Personal Information</h3>
           <div className="detail-content">
-            <p><strong>Phone:</strong> {tenant.phone}</p>
+            <p><strong>Phone:</strong> {formatPhoneNumber(tenant.phone)}</p>
             <p><strong>Email:</strong> {tenant.email ? 
               tenant.email : 
               <span className="not-provided">Email not provided</span>

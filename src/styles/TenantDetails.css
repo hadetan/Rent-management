@@ -44,6 +44,8 @@
   border-radius: 8px;
   padding: 20px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  max-height: 400px;
+  overflow-y: auto;
 }
 
 .detail-card h3 {
@@ -56,23 +58,47 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding-right: 8px; /* Add padding for scrollbar */
 }
 
 .detail-content p {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 0;
-  padding: 8px 12px;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
   background: #f8f9fa;
+  padding: 12px;
   border-radius: 4px;
-  line-height: 1.4;
 }
 
 .detail-content p strong {
   color: #666;
   font-size: 0.9em;
   font-weight: 500;
+}
+
+.detail-content .not-provided {
+  color: #999;
+  font-style: italic;
+}
+
+/* Custom scrollbar styling */
+.detail-card::-webkit-scrollbar {
+  width: 6px;
+}
+
+.detail-card::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.detail-card::-webkit-scrollbar-thumb {
+  background: #ddd;
+  border-radius: 4px;
+}
+
+.detail-card::-webkit-scrollbar-thumb:hover {
+  background: #ccc;
 }
 
 @media (max-width: 768px) {
@@ -130,6 +156,7 @@
 
   .detail-card {
     padding: 15px;
+    max-height: 300px; /* Shorter on mobile */
   }
 }
 

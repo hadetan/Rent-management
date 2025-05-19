@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../services/supabase.ts';
-import { formatCurrency, formatDate, formatMonthYear } from '../utils/formatters.ts';
+import { formatCurrency, formatDate, formatMonthYear, formatPhoneNumber, getOrdinalSuffix } from '../utils/formatters.ts';
 import LoadingSpinner from '../components/shared/LoadingSpinner.tsx';
 import ErrorMessage from '../components/shared/ErrorMessage.tsx';
 import '../styles/PaymentDetails.css';
@@ -157,10 +157,10 @@ const PaymentDetailsPage = () => {
           <h2>Tenant Information</h2>
           <div className="detail-content">
             <p><strong>Name:</strong> {payment.tenant.full_name}</p>
-            <p><strong>Phone:</strong> {payment.tenant.phone}</p>
+            <p><strong>Phone:</strong> {formatPhoneNumber(payment.tenant.phone)}</p>
             <p><strong>Email:</strong> {payment.tenant.email}</p>
             <p><strong>Monthly Rent:</strong> {formatCurrency(payment.tenant.monthly_rent)}</p>
-            <p><strong>Payment Due Date:</strong> {payment.tenant.payment_due_date}</p>
+            <p><strong>Payment Due Date:</strong> {getOrdinalSuffix(payment.tenant.payment_due_date)} of every month</p>
           </div>
         </div>
 

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import SettlementModal from './SettlementModal.tsx';
 import { tenantService } from '../../services/tenantService.ts';
 import { supabase } from '../../services/supabase.ts';
-import { formatDate } from '../../utils/formatters.ts';
+import { formatDate, formatPhoneNumber } from '../../utils/formatters.ts';
 import { Tenant } from '../../types/tenant.ts';
 
 interface TenantListProps {
@@ -113,7 +113,7 @@ const TenantList: React.FC<TenantListProps> = ({
                 </div>
                 
                 <div className="tenant-details">
-                  <p>📞 {tenant.phone}</p>
+                  <p>📞 {formatPhoneNumber(tenant.phone)}</p>
                   <p>📧 {tenant.email}</p>
                   {renderPropertyInfo(tenant)}
                   {tenant.status === 'Active' && (
@@ -174,7 +174,7 @@ const TenantList: React.FC<TenantListProps> = ({
                 </div>
                 
                 <div className="tenant-details">
-                  <p>📞 {tenant.phone}</p>
+                  <p>📞 {formatPhoneNumber(tenant.phone)}</p>
                   <p>📧 {tenant.email}</p>
                   {renderPropertyInfo(tenant)}
                   {tenant.status === 'Active' && (

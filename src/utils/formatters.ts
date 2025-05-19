@@ -45,3 +45,9 @@ export const formatIndianCurrency = (amount: number): string => {
     : lastThree;
   return `₹${formatted}`;
 };
+
+export const formatPhoneNumber = (phone: string) => {
+  if (!phone) return '';
+  const cleanNumber = phone.replace(/\D/g, '');
+  return `+91 ${cleanNumber}`;
+};

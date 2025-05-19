@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Property } from '../../types/property.ts';
-import { formatCurrency, formatDate } from '../../utils/formatters.ts';
+import { formatCurrency, formatDate, formatPhoneNumber } from '../../utils/formatters.ts';
 import MaintenanceRecords from './MaintenanceRecords.tsx';
 import { maintenanceService } from '../../services/maintenanceService.ts';
 import '../../styles/PropertyDetails.css'
@@ -101,7 +101,7 @@ const PropertyDetails: React.FC<PropertyDetailsProps> = ({ property, onClose }) 
               <h3>👤 Current Tenant</h3>
               <div className="detail-content">
                 <p><strong>Name:</strong> {property.tenant.full_name}</p>
-                <p><strong>Contact:</strong> {property.tenant.phone}</p>
+                <p><strong>Contact:</strong> {formatPhoneNumber(property.tenant.phone)}</p>
                 <p>
                   <strong>Status:</strong> 
                   <span className={`${getStatusClass(property.tenant.status)}`}>
