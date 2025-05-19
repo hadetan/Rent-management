@@ -139,19 +139,6 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
     clearError('end_date');
   };
 
-  const handleMonthlyRentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    if (value === '' || /^\d*$/.test(value)) {
-      const numValue = parseInt(value) || 0;
-      const limitedValue = Math.min(numValue, AMOUNT_LIMIT);
-      setFormData({ 
-        ...formData, 
-        monthly_rent: limitedValue || 0
-      });
-      clearError('monthly_rent');
-    }
-  };
-
   const handleSecurityDepositChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseFloat(e.target.value) || 0;
     setFormData(prev => ({

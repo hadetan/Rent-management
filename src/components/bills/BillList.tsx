@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState } from 'react';
 import { Bill } from '../../types/bill.ts';
 import { formatCurrency, formatDate, formatMonthYear } from '../../utils/formatters.ts';
 import PaymentForm from '../payments/PaymentForm.tsx';
@@ -15,11 +15,7 @@ interface BillListProps {
 
 const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, monthFilter, statusFilter }) => {
   const navigate = useNavigate();
-  const [filterMonth, setFilterMonth] = useState<string>('');
-  const [filterStatus, setFilterStatus] = useState<string>('');
-  const [isRefetching, setIsRefetching] = useState(false);
   const [showPaymentForm, setShowPaymentForm] = useState(false);
-  const [selectedBillData, setSelectedBillData] = useState<Bill | null>(null);
   const [selectedBill, setSelectedBill] = useState<Bill | null>(null);
 
   // Sort bills before filtering
@@ -72,13 +68,10 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, monthFi
     navigate(`/bills/${billId}`);
   };
 
-  const handleRefetch = () => {
-    setIsRefetching(true);
-    onRefresh();
-    setIsRefetching(false);
+  const handleRefetch = async () => {
+    await onRefresh();
   };
 
-  const months = [...new Set(bills.map(bill => bill.month))];
 
   return (
     <div className="bills-container">
@@ -128,7 +121,7 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, monthFi
 
       {showPaymentForm && (
         <PaymentForm
-          initialData={selectedBillData}
+          initialData={null}
           onClose={() => setShowPaymentForm(false)}
           onRefetch={handleRefetch}
         />
@@ -136,9 +129,11 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, monthFi
 
       {selectedBill && (
         <BillDetails 
-          bill={selectedBill} 
+          onSubmit={async (data) => {
+            await onRefresh();
+            setSelectedBill(null);
+          }}
           onClose={() => setSelectedBill(null)}
-          onRefresh={onRefresh}
         />
       )}
     </div>

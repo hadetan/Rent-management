@@ -16,7 +16,7 @@ const MaintenanceForm: React.FC<MaintenanceFormProps> = ({ propertyId, record, o
     description: record?.description || '',
     cost: record?.cost || 0,
     start_date: record?.start_date || new Date().toISOString().split('T')[0],
-    end_date: record?.end_date || null, // Initialize as null
+    end_date: record?.end_date || undefined, // Use undefined instead of null
     status: record?.status || 'Pending',
     vendor_details: record?.vendor_details || '',
     notes: record?.notes || ''
@@ -46,7 +46,7 @@ const MaintenanceForm: React.FC<MaintenanceFormProps> = ({ propertyId, record, o
       // Only include end_date if it has a value
       const dataToSubmit = {
         ...formData,
-        end_date: formData.end_date || null // Convert empty string to null
+        end_date: formData.end_date || undefined // Ensure undefined instead of null
       };
 
       await onSubmit(dataToSubmit);
@@ -56,19 +56,6 @@ const MaintenanceForm: React.FC<MaintenanceFormProps> = ({ propertyId, record, o
       alert('Failed to save maintenance record');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const getStatusClass = (status: string) => {
-    switch (status.toLowerCase().replace(/\s+/g, '-')) {  // Replace spaces with hyphens
-      case 'completed':
-        return 'status-completed';
-      case 'pending':
-        return 'status-pending';
-      case 'in-progress':    // This now matches both "in progress" and "in-progress"
-        return 'in-progress';
-      default:
-        return '';
     }
   };
 
@@ -111,7 +98,7 @@ const MaintenanceForm: React.FC<MaintenanceFormProps> = ({ propertyId, record, o
                 required
               >
                 <option value="Pending">Pending</option>
-                <option value="In-Progress">In Progress</option>  // Changed from "In Progress" to "In-Progress"
+                <option value="In-Progress">In Progress</option>
                 <option value="Completed">Completed</option>
                 <option value="Cancelled">Cancelled</option>
               </select>
@@ -154,7 +141,7 @@ const MaintenanceForm: React.FC<MaintenanceFormProps> = ({ propertyId, record, o
                 value={formData.end_date || ''}
                 onChange={(e) => setFormData({
                   ...formData,
-                  end_date: e.target.value ? e.target.value : null
+                  end_date: e.target.value || undefined  // Changed null to undefined
                 })}
               />
             </div>

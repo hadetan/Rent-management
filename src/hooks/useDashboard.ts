@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../services/supabase.ts';
 
 export const useDashboard = () => {
-  const [pendingBills, setPendingBills] = useState([]);
+  const [pendingBills, setPendingBills] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 

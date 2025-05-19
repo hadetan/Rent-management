@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { PaymentWithDetails } from '../../types/payment.ts';
 import Receipt from './Receipt.tsx';
 import { receiptService } from '../../services/receiptService.ts';
-import { formatDate, formatMonthYear } from '../../utils/formatters.ts';
+import { formatMonthYear } from '../../utils/formatters.ts';
 import { useNavigate } from 'react-router-dom';
 
 interface PaymentListProps {

@@ -72,6 +72,7 @@ const Bills: React.FC = () => {
       <BillList
         bills={bills}
         onUpdate={updateBill}
+        onRefresh={refresh}
         monthFilter={selectedMonth}
         statusFilter={selectedStatus}
       />

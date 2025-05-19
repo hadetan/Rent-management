@@ -1,6 +1,6 @@
 export type PaymentMode = 'Cash' | 'Online' | 'Other';
 export type PaymentTo = 'Ahamad' | 'Rehan' | 'Irfan' | 'Salman' | 'Asad' | 'Other';
-export type BillStatus = 'Due' | 'Completed' | 'Cancelled';
+export type BillStatus = 'Unpaid' | 'Paid' | 'Partial' | 'Cancelled';
 
 export interface Bill {
   id: string;
@@ -13,6 +13,7 @@ export interface Bill {
   payment_date?: string;
   created_at: string;
   updated_at: string;
+  paid_amount?: number;
 }
 
 export interface Payment {

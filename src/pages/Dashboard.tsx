@@ -9,17 +9,22 @@ import PaymentHistory from '../components/dashboard/PaymentHistory.tsx';
 import Alerts from '../components/dashboard/PaymentAlerts.tsx';  // Renamed import
 import LoadingSpinner from '../components/shared/LoadingSpinner.tsx';
 import ErrorMessage from '../components/shared/ErrorMessage.tsx';
-import { alertService } from '../services/alertService.ts';
 import { Alert } from '../types/alert.ts';
 import '../styles/Dashboard.css';
 import '../styles/PaymentAlerts.css';
 import OutstandingSettlements from '../components/dashboard/OutstandingSettlements.tsx';
 import { formatIndianCurrency } from '../utils/formatters.ts';
 
-const Dashboard = () => {
+const formatErrorMessage = (error: string | Error | null): string => {
+  if (error instanceof Error) return error.message;
+  if (typeof error === 'string') return error;
+  return 'An error occurred';
+};
+
+const Dashboard: React.FC = () => {
   const { stats, loading: statsLoading, error: statsError } = useDashboardStats();
   const [alerts, setAlerts] = useState<Alert[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | Error | null>(null);
   const [loading, setLoading] = useState(true);
   const [metrics, setMetrics] = useState<any>(null);
 
@@ -41,7 +46,7 @@ const Dashboard = () => {
       setError(null);
     } catch (error: any) {
       console.error('Error fetching alerts:', error);
-      setError(error.message);
+      setError(error?.message || 'Failed to load dashboard data');
     } finally {
       setLoading(false);
     }
@@ -62,7 +67,7 @@ const Dashboard = () => {
   }, [fetchAlerts]);
 
   if (statsLoading || loading) return <LoadingSpinner />;
-  if (statsError || error) return <ErrorMessage message={statsError?.message || error} />;
+  if (statsError || error) return <ErrorMessage message={formatErrorMessage(statsError || error)} />;
   if (!stats) return <ErrorMessage message="No data available" />;
 
   return (

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../services/supabase.ts';
 import { formatCurrency, formatDate, formatMonthYear, formatPhoneNumber, getOrdinalSuffix } from '../utils/formatters.ts';
@@ -15,13 +15,8 @@ const PaymentDetailsPage = () => {
   const [payment, setPayment] = useState<any>(null);
   const [relatedPayments, setRelatedPayments] = useState<any[]>([]);
   const [tenantBills, setTenantBills] = useState<any[]>([]);
-  const [tenantPayments, setTenantPayments] = useState<any[]>([]);
 
-  useEffect(() => {
-    fetchPaymentDetails();
-  }, [id]);
-
-  const fetchPaymentDetails = async () => {
+  const fetchPaymentDetails = useCallback(async () => {
     try {
       const { data: paymentData, error: paymentError } = await supabase
         .from('payments')
@@ -84,7 +79,11 @@ const PaymentDetailsPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]); // Add id as dependency
+
+  useEffect(() => {
+    fetchPaymentDetails();
+  }, [fetchPaymentDetails]); // Use fetchPaymentDetails as dependency
 
   const handlePaymentClick = (paymentId: string) => {
     if (paymentId !== id) { // Don't navigate if clicking current payment
@@ -246,8 +245,6 @@ const PaymentDetailsPage = () => {
             </table>
           </div>
         </div>
-
-        
       </div>
     </div>
   );

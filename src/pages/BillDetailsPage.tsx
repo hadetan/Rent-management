@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../services/supabase.ts';
 import { formatCurrency, formatDate, formatMonthYear, formatPhoneNumber, getOrdinalSuffix } from '../utils/formatters.ts';
@@ -18,11 +18,7 @@ const BillDetailsPage = () => {
   const [payments, setPayments] = useState<Payment[]>([]);
   const { deleteBill } = useBills();
 
-  useEffect(() => {
-    fetchBillDetails();
-  }, [id]);
-
-  const fetchBillDetails = async () => {
+  const fetchBillDetails = useCallback(async () => {
     try {
       const { data: bill, error: billError } = await supabase
         .from('bills')
@@ -78,7 +74,10 @@ const BillDetailsPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
+  useEffect(() => {
+    fetchBillDetails();
+  }, [fetchBillDetails]);
 
   const getStatusClass = (status: string) => {
     switch (status.toLowerCase()) {

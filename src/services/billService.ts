@@ -64,7 +64,7 @@ export const billService = {
   async updateBillStatus(id: string, status: BillStatus) {
     const updates = {
       status,
-      ...(status === 'Completed' ? { payment_date: new Date().toISOString() } : {})
+      ...(status === 'Paid' ? { payment_date: new Date().toISOString() } : {})
     };
 
     const { data, error } = await supabase

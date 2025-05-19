@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SettlementModal from './SettlementModal.tsx';
-import { tenantService } from '../../services/tenantService.ts';
-import { supabase } from '../../services/supabase.ts';
 import { formatDate, formatPhoneNumber } from '../../utils/formatters.ts';
 import { Tenant } from '../../types/tenant.ts';
 
@@ -18,7 +16,6 @@ interface TenantListProps {
 const TenantList: React.FC<TenantListProps> = ({ 
   tenants, 
   onEdit, 
-  onDelete, 
   tenantsWithDeboarding,
   onDeboard,
   onRefresh 
@@ -67,25 +64,6 @@ const TenantList: React.FC<TenantListProps> = ({
 
   const getStatusClass = (status: string) => {
     return `status-badge ${status.toLowerCase()}`;
-  };
-
-  const hasUnpaidBillsOrEndingLease = async (tenant: any) => {
-    // Check for unpaid bills
-    const { data: bills } = await supabase
-      .from('bills')
-      .select('status')
-      .eq('tenant_id', tenant.id)
-      .in('status', ['Unpaid', 'Partial']);
-    
-    const hasUnpaidBills = (bills || []).length > 0;
-
-    // Check if lease is ending within 30 days
-    const endDate = new Date(tenant.end_date);
-    const today = new Date();
-    const daysUntilEnd = Math.ceil((endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-    const isLeaseEnding = daysUntilEnd <= 30 && daysUntilEnd > 0;
-
-    return hasUnpaidBills || isLeaseEnding;
   };
 
   return (

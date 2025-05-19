@@ -1,7 +1,10 @@
 export interface Bill {
   id: string;
   amount: number;
-  status: 'Due' | 'Completed' | 'Cancelled';
+  status: 'Unpaid' | 'Paid' | 'Partial' | 'Cancelled'; // Add 'Partial' and 'Unpaid'
+  paid_amount?: number;
+  month: string;
+  pending_amount?: number;
 }
 
 export interface ProcessedBill extends Bill {

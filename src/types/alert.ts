@@ -9,6 +9,8 @@ export interface Alert {
   property_id: string;
   tenant_name: string;
   property_name: string;
-  amount?: number;
+  bill_id: string;
+  amount: number;
+  paid_amount?: number;
   days_remaining?: number;
 }

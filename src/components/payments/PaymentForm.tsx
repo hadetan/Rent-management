@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../../services/supabase.ts';
 import { propertyService } from '../../services/propertyService.ts';
-import { Payment, BillStatus } from '../../types/payment.ts';
+import { BillStatus } from '../../types/payment.ts';
 import { Property } from '../../types/property.ts';
 import { Tenant } from '../../types/tenant.ts';
 import { formatCurrency, formatDate } from '../../utils/formatters.ts';
@@ -24,12 +24,19 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onClose, onRefet
   const [selectedTenant, setSelectedTenant] = useState<string>('');
   const [selectedProperty, setSelectedProperty] = useState<string>('');
   const [selectedBill, setSelectedBill] = useState<string>('');
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    total_amount: number;
+    gst_amount: number;
+    payment_date: string;
+    payment_mode: 'Cash';
+    payment_to: 'Ahamad';
+    notes: string;
+  }>({
     total_amount: 0,
     gst_amount: 0,
     payment_date: new Date().toISOString().split('T')[0],
-    payment_mode: 'Cash' as const,
-    payment_to: 'Ahamad' as const,
+    payment_mode: 'Cash',
+    payment_to: 'Ahamad',
     notes: ''
   });
   const [formEnabled, setFormEnabled] = useState(false);
@@ -91,7 +98,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onClose, onRefet
       const remainingAmount = pendingBills[0].amount - (pendingBills[0].paid_amount || 0);
       setFormData(prev => ({
         ...prev,
-        total_amount: remainingAmount
+        total_amount: remainingAmount || 0 // Ensure we always set a number
       }));
       setMaxAllowedAmount(remainingAmount);
     }
@@ -111,7 +118,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onClose, onRefet
         if (initialData.amount) {
           setFormData(prev => ({
             ...prev,
-            total_amount: initialData.amount
+            total_amount: initialData.amount || 0 // Ensure we always set a number
           }));
         }
       }
@@ -252,7 +259,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onClose, onRefet
       }
 
       // First create payment record
-      const { data: payment, error: paymentError } = await supabase
+      const { error: paymentError } = await supabase
         .from('payments')
         .insert([{
           ...formData,

@@ -61,7 +61,14 @@ const Tenants = () => {
       {isFormOpen && (
         <TenantForm
           tenant={selectedTenant}
-          onSubmit={(data) => selectedTenant ? updateTenant(selectedTenant.id, data) : addTenant(data)}
+          onSubmit={async (data) => {
+            if (selectedTenant) {
+              await updateTenant(selectedTenant.id, data as Tenant);
+            } else {
+              await addTenant(data as Tenant);
+            }
+            handleClose();
+          }}
           onClose={handleClose}
         />
       )}

@@ -25,10 +25,11 @@ export interface Bill {
 
 export interface BillFormData {
   month: string;  
-  status: Bill['status'];
+  status: BillStatus;
   tenant_id: string;
   property_id: string;
   amount: number;
+  paid_amount: number;  // Add this field
   due_date: string;
   notes?: string;  // Add this property
 }

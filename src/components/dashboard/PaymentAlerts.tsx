@@ -24,7 +24,7 @@ const Alerts: React.FC<AlertsProps> = ({ paymentAlerts, leaseAlerts }) => {
         openPaymentForm: true,
         selectedTenantId: alert.tenant_id,
         selectedBillId: alert.bill_id,
-        amount: alert.amount - (alert.paid_amount || 0)
+        amount: (alert.amount || 0) - (alert.paid_amount || 0)
       }
     });
   };

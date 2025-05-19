@@ -42,6 +42,7 @@ export const alertService = {
           tenant_name: bill.tenants.full_name,
           property_name: bill.properties.name,
           amount: bill.amount,
+          bill_id: bill.id,
           paid_amount: bill.paid_amount || 0,
           days_remaining: daysUntilDue
         });
@@ -58,6 +59,7 @@ export const alertService = {
           tenant_name: bill.tenants.full_name,
           property_name: bill.properties.name,
           amount: bill.amount,
+          bill_id: bill.id,
           days_remaining: daysUntilDue
         });
       }

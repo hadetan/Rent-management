@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { supabase } from '../services/supabase.ts';
 import { Tenant } from '../types/tenant.ts';
@@ -18,11 +18,7 @@ const TenantDetails: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'bills' | 'payments'>('bills');
 
-  useEffect(() => {
-    fetchTenantDetails();
-  }, [id]);
-
-  const fetchTenantDetails = async () => {
+  const fetchTenantDetails = useCallback(async () => {
     try {
       const { data, error } = await supabase
         .from('tenants')
@@ -41,7 +37,11 @@ const TenantDetails: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
+
+  useEffect(() => {
+    fetchTenantDetails();
+  }, [fetchTenantDetails]);
 
   const getStatusClass = (status: string) => {
     return `status-badge ${status.toLowerCase()}`;

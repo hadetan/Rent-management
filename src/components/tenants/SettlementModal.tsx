@@ -13,6 +13,10 @@ interface SettlementModalProps {
   onSuccess?: () => void;
 }
 
+interface EnhancedBill extends Bill {
+  pending_amount: number;  // Make it required, not optional
+}
+
 const SettlementModal: React.FC<SettlementModalProps> = ({ 
   tenant, 
   onClose, 
@@ -24,12 +28,8 @@ const SettlementModal: React.FC<SettlementModalProps> = ({
   const [additionalPayment, setAdditionalPayment] = useState(0);
   const [notes, setNotes] = useState('');
   const [previousSettlements, setPreviousSettlements] = useState<any[]>([]);
-  const [pendingBills, setPendingBills] = useState<Bill[]>([]);
-  const [settlementLoss, setSettlementLoss] = useState(0);
-
-  useEffect(() => {
-    fetchAmounts();
-  }, []);
+  const [pendingBills, setPendingBills] = useState<EnhancedBill[]>([]);
+  const [, setSettlementLoss] = useState(0);
 
   const fetchAmounts = useCallback(async () => {
     try {
@@ -45,9 +45,9 @@ const SettlementModal: React.FC<SettlementModalProps> = ({
       const processedBills = (bills || []).map(bill => ({
         ...bill,
         pending_amount: bill.status === 'Partial' 
-          ? bill.amount - (bill.paid_amount || 0)
-          : bill.amount
-      }));
+          ? bill.amount
+          : bill.amount - (bill.paid_amount || 0)
+      })) as EnhancedBill[];  // Type assertion here
 
       setPendingBills(processedBills);
 
@@ -63,14 +63,19 @@ const SettlementModal: React.FC<SettlementModalProps> = ({
         .eq('tenant_id', tenant.id)
         .order('created_at', { ascending: false });
 
-      if (settlements?.length > 0) {
-        setPreviousSettlements(settlements);
+      // Safe check for settlements and length
+      const validSettlements = settlements || [];
+      if (validSettlements.length > 0) {
+        setPreviousSettlements(validSettlements);
       }
 
     } catch (error) {
       alert('Error loading payment details');
     }
   }, [tenant.id]);
+  useEffect(() => {
+    fetchAmounts();
+  }, [fetchAmounts]);
 
   const currentBalance = totalRentDue;
   const finalOutstanding = Math.max(0, currentBalance - additionalPayment);
@@ -81,13 +86,13 @@ const SettlementModal: React.FC<SettlementModalProps> = ({
   };
 
   const processSettlement = async (totalSettlementAmount: number) => {
-    let remainingAmount = totalSettlementAmount + tenant.security_deposit; // Include security deposit
+    let remainingAmount = totalSettlementAmount + tenant.security_deposit;
     let totalLoss = 0;
 
     for (const bill of pendingBills) {
-      const pendingAmount = bill.status === 'Partial' 
-        ? bill.amount - (bill.paid_amount || 0)
-        : bill.amount;
+      const pendingAmount = bill.status === 'Partial'
+        ? bill.amount
+        : bill.amount - (bill.paid_amount || 0);
 
       if (remainingAmount >= pendingAmount) {
         remainingAmount -= pendingAmount;

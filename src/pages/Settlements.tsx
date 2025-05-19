@@ -5,7 +5,6 @@ import LoadingSpinner from '../components/shared/LoadingSpinner.tsx';
 import ErrorMessage from '../components/shared/ErrorMessage.tsx';
 import RecordSettlementModal from '../components/settlements/RecordSettlementModal.tsx';
 import '../styles/Settlements.css';
-import { billService } from '../services/billService.ts';
 
 const Settlements = () => {
 	const [settlements, setSettlements] = useState<any[]>([]);
@@ -52,18 +51,6 @@ const Settlements = () => {
 			newExpanded.add(tenantId);
 		}
 		setExpandedTenants(newExpanded);
-	};
-
-	const getTotalOutstanding = (settlements: any[]) => {
-		// Sort settlements by date to get the most recent first
-		const sortedSettlements = [...settlements].sort(
-			(a, b) =>
-				new Date(b.settlement_date).getTime() -
-				new Date(a.settlement_date).getTime()
-		);
-
-		// Only use the most recent settlement's outstanding amount
-		return sortedSettlements[0]?.outstanding_amount || 0;
 	};
 
 	const renderOutstandingCell = (amount: number) => {

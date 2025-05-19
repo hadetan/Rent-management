@@ -1,7 +1,7 @@
 import { Bill, ProcessedBill, SettlementResult } from '../types/settlement';
 
 export const filterActiveBills = (bills: Bill[]): Bill[] => {
-  return bills.filter(bill => bill.status === 'Due');
+  return bills.filter(bill => bill.status === 'Unpaid');
 };
 
 export const processBillSettlement = (

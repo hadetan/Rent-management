@@ -18,6 +18,7 @@ export interface Property {
   tenant?: {
     id: string;
     full_name: string;
+    phone: string; // Add phone property
     monthly_rent: number;
     start_date: string;
     end_date?: string;

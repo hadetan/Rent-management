@@ -102,6 +102,7 @@ const PropertyDetails: React.FC<PropertyDetailsProps> = ({ property, onClose }) 
               <div className="detail-content">
                 <p><strong>Name:</strong> {property.tenant.full_name}</p>
                 <p><strong>Contact:</strong> {formatPhoneNumber(property.tenant.phone)}</p>
+                <p><strong>Monthly Rent:</strong> {formatCurrency(property.tenant.monthly_rent)}</p>
                 <p>
                   <strong>Status:</strong> 
                   <span className={`${getStatusClass(property.tenant.status)}`}>

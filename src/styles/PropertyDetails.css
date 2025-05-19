@@ -122,37 +122,21 @@
   margin-bottom: 20px;
 }
 
+/* Remove these custom status styles as they're defined in shared/StatusBadges.css */
 .status-indicator {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
-  border-radius: 12px;
-  font-size: 0.9em;
+  display: none; /* Remove custom status indicator styles */
 }
 
-.status-indicator .status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+.detail-content p {
+  display: flex;
+  flex-direction: column;
+  /* justify-content: space-between; */
+  gap: 8px;
 }
 
-.status-indicator.active {
-  background: #d4edda;
-  color: #155724;
-}
-
-.status-indicator.active .status-dot {
-  background: #28a745;
-}
-
-.status-indicator.inactive {
-  background: #f8d7da;
-  color: #721c24;
-}
-
-.status-indicator.inactive .status-dot {
-  background: #dc3545;
+.detail-content .status-badge {
+  /* margin-left: auto; */
+  width: fit-content;
 }
 
 @media (max-width: 768px) {
@@ -218,6 +202,20 @@
 
   .amenities-list {
     padding: 8px;
+  }
+
+  .detail-content p {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .detail-content .status-badge {
+    flex: 0 0 auto;  /* Prevent badge from stretching */
+  }
+
+  .detail-content strong {
+    flex: 0 0 auto;  /* Prevent label from stretching */
   }
 }
 

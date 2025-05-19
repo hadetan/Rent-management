@@ -13,6 +13,7 @@ interface IBill {
 	id: string;
 	amount: number;
 	status: BillStatus;
+	paid_amount?: number;
 	created_at: string;
 }
 
@@ -27,7 +28,7 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
 	const [selectedTenant, setSelectedTenant] = useState<any>(null);
 	const [previousSettlements, setPreviousSettlements] = useState<any[]>([]);
 	const [pendingBills, setPendingBills] = useState<IBill[]>([]);
-	const [settlementLoss, setSettlementLoss] = useState(0);
+	const [, setSettlementLoss] = useState(0);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 
 	useEffect(() => {
@@ -176,7 +177,7 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
 		const { error: billsError } = await supabase
 			.from('bills')
 			.update({
-				status: 'Paid' as BillStatus,
+				status: 'Paid',
 				paid_amount: (b: any) => b.amount,
 				payment_date: new Date().toISOString().split('T')[0],
 			})
@@ -280,10 +281,6 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
 		setNotes('');
 		setSelectedTenant(null);
 		setPreviousSettlements([]);
-	};
-
-	const handleModalWheel = (e: React.WheelEvent) => {
-		e.stopPropagation();
 	};
 
 	return (
