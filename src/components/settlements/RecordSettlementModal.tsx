@@ -3,6 +3,7 @@ import { supabase } from '../../services/supabase.ts';
 import { formatCurrency } from '../../utils/formatters.ts';
 import { BillStatus } from '../../types/payment';
 import '../../styles/Settlement.css';
+import ConfirmationModal from '../shared/ConfirmationModal.tsx';
 
 interface RecordSettlementModalProps {
 	onClose: () => void;
@@ -31,6 +32,7 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
 	const [pendingBills, setPendingBills] = useState<IBill[]>([]);
 	const [, setSettlementLoss] = useState(0);
 	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [showConfirmation, setShowConfirmation] = useState(false);
 
 	useEffect(() => {
 		fetchEligibleTenants();
@@ -196,7 +198,10 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 		if (!selectedTenant || isSubmitting) return;
+		setShowConfirmation(true);
+	};
 
+	const confirmSettlement = async () => {
 		setLoading(true);
 		setIsSubmitting(true);
 		try {
@@ -276,6 +281,7 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
 		} finally {
 			setLoading(false);
 			setIsSubmitting(false);
+			setShowConfirmation(false);
 		}
 	};
 
@@ -443,7 +449,21 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
 						</button>
 					</div>
 				</form>
+
 			</div>
+				<ConfirmationModal
+					isOpen={showConfirmation}
+					message={`Are you sure you want to deboard ${selectedTenant?.full_name}? This action will:
+        • Mark all pending bills as paid
+        • Update tenant status to inactive
+        • Mark property as vacant
+        • Record final settlement`}
+					onConfirm={confirmSettlement}
+					onCancel={() => setShowConfirmation(false)}
+					confirmText="Deboard"
+					cancelText="Close"
+					isLoading={loading}
+				/>
 		</div>
 	);
 };

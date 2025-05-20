@@ -12,7 +12,7 @@ body {
 }
 
 .btn-primary {
-  background: #007bff;
+  background: #000;
   color: white;
   border: none;
   padding: 8px 16px;
@@ -29,8 +29,12 @@ body {
   cursor: pointer;
 }
 
+.btn-secondary:hover {
+  background: #939596;
+}
+
 .btn-edit {
-  background: #007bff;
+  background: #000;
   color: white;
   border: none;
   padding: 4px 8px;
@@ -70,19 +74,9 @@ body {
   border: 1px solid #ddd;
   border-radius: 4px;
 }
-/* 
-.modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0,0,0,0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow-y: hidden;
-} */
+
+/* Import the new modal styles */
+/* @import './styles/shared/Modal.css'; */
 
 .error-boundary {
   text-align: center;

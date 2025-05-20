@@ -117,6 +117,19 @@
 }
 
 .tenant-form {
+  composes: modal-container;
+  max-width: 800px;
+}
+
+.tenant-header {
+  composes: modal-header;
+}
+
+.form-actions {
+  composes: modal-footer;
+}
+
+.tenant-form {
   background: white;
   padding: 20px;
   border-radius: 8px;

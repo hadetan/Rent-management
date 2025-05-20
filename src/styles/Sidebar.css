@@ -27,8 +27,8 @@
 
 .nav-item.active {
   background: #e9ecef;
-  color: #007bff;
-  border-left: 3px solid #007bff;
+  color: #000;
+  border-left: 3px solid #000;
 }
 
 .nav-item i {
@@ -77,6 +77,6 @@
 
   .nav-item.active {
     border-left: none;
-    border-top: 3px solid #007bff;
+    border-top: 3px solid #000;
   }
 }

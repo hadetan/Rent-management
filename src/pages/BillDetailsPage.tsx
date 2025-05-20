@@ -4,6 +4,7 @@ import { supabase } from '../services/supabase.ts';
 import { formatCurrency, formatDate, formatMonthYear, formatPhoneNumber, getOrdinalSuffix } from '../utils/formatters.ts';
 import LoadingSpinner from '../components/shared/LoadingSpinner.tsx';
 import ErrorMessage from '../components/shared/ErrorMessage.tsx';
+import ConfirmationModal from '../components/shared/ConfirmationModal.tsx';
 import { Payment } from '../types/payment.ts';
 import { useBills } from '../hooks/useBills.ts';
 import '../styles/BillDetails.css';
@@ -16,6 +17,8 @@ const BillDetailsPage = () => {
   const [billDetails, setBillDetails] = useState<any>(null);
   const [tenantBills, setTenantBills] = useState<any[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
+  const [showConfirmDelete, setShowConfirmDelete] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const { deleteBill } = useBills();
 
   const fetchBillDetails = useCallback(async () => {
@@ -94,17 +97,23 @@ const BillDetailsPage = () => {
     }
   };
 
-  const handleDelete = async () => {
-    if (!billDetails || billDetails.status !== 'Cancelled') return;
-    
-    if (window.confirm('Are you sure you want to delete this cancelled bill? This action cannot be undone.')) {
-      try {
-        await deleteBill(billDetails.id);
-        navigate('/bills');
-      } catch (error) {
-        console.error('Error deleting bill:', error);
-        alert('Failed to delete bill');
-      }
+  const handleDelete = () => {
+    if (billDetails?.status === 'Cancelled') {
+      setShowConfirmDelete(true);
+    }
+  };
+
+  const confirmDelete = async () => {
+    setIsDeleting(true);
+    try {
+      await deleteBill(billDetails.id);
+      navigate('/bills');
+    } catch (error) {
+      console.error('Error deleting bill:', error);
+      alert('Failed to delete bill');
+    } finally {
+      setIsDeleting(false);
+      setShowConfirmDelete(false);
     }
   };
 
@@ -121,7 +130,7 @@ const BillDetailsPage = () => {
         </button>
         <div className="header-content">
           <h1>Bill Details</h1>
-          {billDetails.status === 'Cancelled' && (
+          {billDetails?.status === 'Cancelled' && (
             <button 
               onClick={handleDelete} 
               className="btn-delete"
@@ -265,6 +274,15 @@ const BillDetailsPage = () => {
         </div>
       </div>
     </div>
+
+    <ConfirmationModal
+      isOpen={showConfirmDelete}
+      message="Are you sure you want to delete this cancelled bill? This action cannot be undone."
+      onConfirm={confirmDelete}
+      onCancel={() => setShowConfirmDelete(false)}
+      confirmText="Delete"
+      isLoading={isDeleting}
+    />
     </>
   );
 };

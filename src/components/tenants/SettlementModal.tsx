@@ -5,6 +5,7 @@ import { formatCurrency, formatDate } from '../../utils/formatters.ts';
 import { supabase } from '../../services/supabase.ts';
 import { BillStatus } from '../../types/payment';
 import '../../styles/Settlement.css';
+import ConfirmationModal from '../shared/ConfirmationModal.tsx';
 
 interface SettlementModalProps {
   tenant: Tenant;
@@ -30,6 +31,7 @@ const SettlementModal: React.FC<SettlementModalProps> = ({
   const [previousSettlements, setPreviousSettlements] = useState<any[]>([]);
   const [pendingBills, setPendingBills] = useState<EnhancedBill[]>([]);
   const [, setSettlementLoss] = useState(0);
+  const [showConfirmation, setShowConfirmation] = useState(false);
 
   const fetchAmounts = useCallback(async () => {
     try {
@@ -120,6 +122,10 @@ const SettlementModal: React.FC<SettlementModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setShowConfirmation(true);
+  };
+
+  const confirmSettlement = async () => {
     setLoading(true);
     try {
       const settlementAmount = additionalPayment;
@@ -189,6 +195,7 @@ const SettlementModal: React.FC<SettlementModalProps> = ({
       alert(error.message || 'Failed to process settlement');
     } finally {
       setLoading(false);
+      setShowConfirmation(false);
     }
   };
 
@@ -294,6 +301,20 @@ const SettlementModal: React.FC<SettlementModalProps> = ({
           </div>
         </form>
       </div>
+
+      <ConfirmationModal
+        isOpen={showConfirmation}
+        message={`Are you sure you want to deboard ${tenant.full_name}? This action will:
+        • Mark all pending bills as paid
+        • Update tenant status to inactive
+        • Mark property as vacant
+        • Record final settlement`}
+        onConfirm={confirmSettlement}
+        onCancel={() => setShowConfirmation(false)}
+        confirmText="Deboard"
+        cancelText="Close"
+        isLoading={loading}
+      />
     </div>
   );
 };

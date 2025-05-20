@@ -4,6 +4,7 @@ import { formatCurrency, formatDate, formatMonthYear } from '../../utils/formatt
 import PaymentForm from '../payments/PaymentForm.tsx';
 import { useNavigate } from 'react-router-dom';
 import BillDetails from './BillDetails.tsx';
+import ConfirmationModal from '../shared/ConfirmationModal.tsx';
 
 interface BillListProps {
   bills: Bill[];
@@ -17,6 +18,9 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, monthFi
   const navigate = useNavigate();
   const [showPaymentForm, setShowPaymentForm] = useState(false);
   const [selectedBill, setSelectedBill] = useState<Bill | null>(null);
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+  const [selectedBillId, setSelectedBillId] = useState<string | null>(null);
+  const [isCancelling, setIsCancelling] = useState(false);
 
   // Sort bills before filtering
   const sortedBills = [...bills].sort((a, b) => {
@@ -53,14 +57,25 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, monthFi
     }
   };
 
-  const handleStatusChange = async (billId: string, newStatus: Bill['status']) => {
-    if (window.confirm(`Are you sure you want to cancel this bill?`)) {
-      try {
-        await onUpdate(billId, newStatus);
-      } catch (error) {
-        console.error('Error updating bill status:', error);
-        alert('Failed to update bill status');
-      }
+  const handleStatusChange = async (e: React.MouseEvent, billId: string, newStatus: Bill['status']) => {
+    e.stopPropagation(); // Stop event bubbling
+    setSelectedBillId(billId);
+    setShowCancelConfirm(true);
+  };
+
+  const confirmCancelBill = async () => {
+    if (!selectedBillId) return;
+    
+    setIsCancelling(true);
+    try {
+      await onUpdate(selectedBillId, 'Cancelled');
+    } catch (error) {
+      console.error('Error updating bill status:', error);
+      alert('Failed to update bill status');
+    } finally {
+      setIsCancelling(false);
+      setShowCancelConfirm(false);
+      setSelectedBillId(null);
     }
   };
 
@@ -107,7 +122,7 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, monthFi
                   <div className="bill-actions">
                     <button
                       className="btn-warning"
-                      onClick={() => handleStatusChange(bill.id, 'Cancelled')}
+                      onClick={(e) => handleStatusChange(e, bill.id, 'Cancelled')}
                       disabled={['Paid', 'Cancelled', 'Partial'].includes(bill.status)}
                     >
                       Cancel
@@ -159,7 +174,7 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, monthFi
                   className="btn-warning"
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleStatusChange(bill.id, 'Cancelled');
+                    handleStatusChange(e, bill.id, 'Cancelled');
                   }}
                   disabled={['Paid', 'Cancelled', 'Partial'].includes(bill.status)}
                 >
@@ -188,6 +203,19 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, monthFi
           onClose={() => setSelectedBill(null)}
         />
       )}
+
+      <ConfirmationModal
+        isOpen={showCancelConfirm}
+        message="Are you sure you want to cancel this bill? This action cannot be undone and the bill will be marked as cancelled."
+        onConfirm={confirmCancelBill}
+        onCancel={() => {
+          setShowCancelConfirm(false);
+          setSelectedBillId(null);
+        }}
+        confirmText="Cancel Bill"
+        cancelText="Close"
+        isLoading={isCancelling}
+      />
     </div>
   );
 };

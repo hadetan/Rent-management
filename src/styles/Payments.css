@@ -115,12 +115,15 @@
 	bottom: 0;
 	background: rgba(0, 0, 0, 0.5);
 	display: flex;
-	align-items: flex-start;
+	align-items: center;
 	justify-content: center;
-	z-index: 1000;
-	padding: 20px;
-	box-sizing: border-box;
-	overflow: hidden; /* Change from scroll to hidden */
+	z-index: 1100; /* Higher than other modals */
+	animation: fadeIn 0.2s ease-out;
+	backdrop-filter: blur(4px);
+	-webkit-backdrop-filter: blur(4px);
+  box-shadow: 
+		0 10px 25px rgba(0, 0, 0, 0.15),
+		0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
 .modal-header {
@@ -228,7 +231,7 @@
 }
 
 .btn-view {
-	background: #3b82f6;
+	background: #000;
 	color: white;
 	border: none;
 	padding: 4px 12px;
@@ -238,7 +241,7 @@
 }
 
 .btn-view:hover {
-	background: #2563eb;
+	background: #4b4b4b;
 }
 
 /* Add smooth scrolling to the whole page */
@@ -287,18 +290,19 @@ html {
 }
 
 .tab-button.active {
-	background: #007bff;
+	background: #000;
 	color: white;
 }
 
 .tab-button:not(.active) {
-	border: 2px solid #007bff; /* Blue border for inactive state */
-	color: #007bff; /* Blue text color to match */
+	border: 2px solid #000; /* Blue border for inactive state */
+	color: #000; /* Blue text color to match */
 	background: white;
 }
 
 .tab-button:hover:not(.active) {
-	background: #f0f7ff; /* Light blue hover effect */
+	background: #4b4b4b; /* Light blue hover effect */
+	color: white;
 }
 
 .tab-content {
@@ -506,5 +510,26 @@ html {
   .btn-view {
     width: 100%;
     text-align: center;
+  }
+}
+
+/* Remove existing modal styles */
+.payment-form {
+  composes: modal-container;
+  max-width: 500px;
+}
+
+.payment-header {
+  composes: modal-header;
+}
+
+.form-actions {
+  composes: modal-footer;
+}
+
+@media (max-width: 768px) {
+  .payment-form {
+    width: 95%;
+    padding: 16px;
   }
 }
