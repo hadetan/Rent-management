@@ -3,6 +3,7 @@ import { documentService } from '../../services/documentService.ts';
 import { TenantDocument, DocumentType } from '../../types/document.ts';
 import '../../styles/DocumentUpload.css';
 import { formatDate } from '../../utils/formatters.ts';
+import ConfirmationModal from '../shared/ConfirmationModal.tsx';
 
 interface DocumentUploadProps {
   tenantId: string;
@@ -12,6 +13,7 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ tenantId }) => {
   const [documents, setDocuments] = useState<TenantDocument[]>([]);
   const [loading, setLoading] = useState(false);
   const [uploadType, setUploadType] = useState<DocumentType>('Other');
+  const [documentToDelete, setDocumentToDelete] = useState<TenantDocument | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB in bytes
@@ -66,15 +68,21 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ tenantId }) => {
     }
   };
 
-  const handleDelete = async (documentId: string) => {
-    if (!window.confirm('Are you sure you want to delete this document?')) return;
+  const initiateDelete = (doc: TenantDocument) => {
+    setDocumentToDelete(doc);
+  };
 
+  const confirmDelete = async () => {
+    if (!documentToDelete) return;
+    
     try {
-      await documentService.deleteDocument(documentId);
-      setDocuments(documents.filter(doc => doc.id !== documentId));
+      await documentService.deleteDocument(documentToDelete.id);
+      setDocuments(documents.filter(doc => doc.id !== documentToDelete.id));
     } catch (error) {
       console.error('Error deleting document:', error);
       alert('Failed to delete document');
+    } finally {
+      setDocumentToDelete(null);
     }
   };
 
@@ -121,10 +129,10 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ tenantId }) => {
             className={`file-input-label ${loading ? 'loading' : ''}`}
           >
             <i className="fas fa-cloud-upload-alt"></i>
-            {loading ? 'Uploading...' : 'Upload Document (PDF, JPG, PNG)'}
+            {loading ? 'Uploading...' : 'Upload Document'}
           </label>
         </div>
-          <span className="form-hint">Maximum file size: 5MB</span>
+          <span className="form-hint">File types: PDF, JPG, PNG / Maximum file size: 5MB</span>
       </div>
 
       <div className="documents-list">
@@ -145,7 +153,7 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ tenantId }) => {
                 View
               </button>
               <button
-                onClick={() => handleDelete(doc.id)}
+                onClick={() => initiateDelete(doc)}
                 className="btn-delete"
               >
                 Delete
@@ -157,6 +165,15 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ tenantId }) => {
           <p className="no-documents">No documents uploaded yet.</p>
         )}
       </div>
+
+      <ConfirmationModal
+        isOpen={!!documentToDelete}
+        message={`Are you sure you want to delete "${documentToDelete?.file_name}"? This action cannot be undone.`}
+        onConfirm={confirmDelete}
+        onCancel={() => setDocumentToDelete(null)}
+        confirmText="Delete"
+        cancelText="Cancel"
+      />
     </div>
   );
 };

@@ -21,16 +21,16 @@ body {
 }
 
 .btn-secondary {
-  background: #6c757d;
-  color: white;
-  border: none;
+  background: #ffffff;
+  border: 1px solid #6c757d;
+  color: black;
   padding: 8px 16px;
   border-radius: 4px;
   cursor: pointer;
 }
 
 .btn-secondary:hover {
-  background: #939596;
+  background: #dedede;
 }
 
 .btn-edit {

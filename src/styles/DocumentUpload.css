@@ -36,7 +36,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  background: #4285f4;
+  background: #000;
   color: white;
   border-radius: 4px;
   cursor: pointer;
@@ -44,7 +44,7 @@
 }
 
 .file-input-label:hover {
-  background: #3574e2;
+  background: #4b4b4b;
 }
 
 .file-input-label i {

@@ -22,15 +22,6 @@ code {
   cursor: pointer;
 }
 
-.btn-secondary {
-  background: #6c757d;
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
 .modal {
   position: fixed;
   top: 0;

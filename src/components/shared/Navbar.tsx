@@ -40,11 +40,11 @@ const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
   return (
     <nav className="navbar">
       <div className="navbar-left">
-        {!isMobile && (
+        {/* {!isMobile && (
           <button className="menu-button" onClick={onMenuClick}>
             Menu
           </button>
-        )}
+        )} */}
         <h1 onClick={handleTitleClick} style={{ cursor: 'pointer' }}>
           Rental Management
         </h1>
