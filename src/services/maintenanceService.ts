@@ -60,7 +60,8 @@ export const maintenanceService = {
     let query = supabase
       .from('maintenance_records')
       .select('cost, created_at')
-      .eq('property_id', propertyId);
+      .eq('property_id', propertyId)
+      .neq('status', 'Cancelled');  // Add this line to exclude cancelled records
 
     if (timeframe) {
       const now = new Date();

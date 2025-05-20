@@ -1,315 +1,271 @@
-.bill-details-page {
-    padding: 16px;
-  padding-top: 0; /* Remove top padding to avoid gap with sticky header */
-}
-
 .page-header {
-  position: sticky;
-  top: 60px; /* This accounts for the navbar height */
-  z-index: 98;
-  background-color: rgba(255, 255, 255, 0.74) !important;  /* Semi-transparent background */
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px); /* Safari support */
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  margin-bottom: 24px;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  justify-content: space-between;
-  border: 1px solid rgba(255, 255, 255, 0.3); /* Subtle border */
+	position: sticky;
+	top: 60px; /* This accounts for the navbar height */
+	z-index: 98;
+	background-color: rgba(
+		255,
+		255,
+		255,
+		0.74
+	) !important; /* Semi-transparent background */
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px); /* Safari support */
+	padding: 20px;
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+	margin-bottom: 24px;
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	/* justify-content: space-between; */
+	border: 1px solid rgba(255, 255, 255, 0.3); /* Subtle border */
 }
 
 .page-header.sticky {
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  border-radius: 0 0 8px 8px;
+	box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+	border-radius: 0 0 8px 8px;
 }
 
 .btn-back {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: none;
-  border: none;
-  color: #4a5568;
-  font-size: 0.95rem;
-  padding: 8px 16px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.2s ease;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	background: none;
+	border: none;
+	color: #4a5568;
+	font-size: 0.95rem;
+	padding: 8px 16px;
+	border-radius: 6px;
+	cursor: pointer;
+	transition: all 0.2s ease;
 }
 
 .btn-back:hover {
-  background: #f3f4f6;
-  color: #1a202c;
+	background: #f3f4f6;
+	color: #1a202c;
 }
 
 .back-icon {
-  font-size: 1.2rem;
-  line-height: 1;
+	font-size: 1.2rem;
+	line-height: 1;
 }
 
-.details-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 16px;
+.header-content {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 15px;
+	flex: 1;
+}
+
+.header-content h1 {
+	margin: 0;
+	font-size: 1.5rem;
+	color: #2d3748;
+}
+
+.btn-delete {
+	background-color: #ef4444;
+	color: white;
+	border: none;
+	padding: 8px 16px;
+	border-radius: 6px;
+	cursor: pointer;
+	font-size: 0.9rem;
+	transition: background-color 0.2s ease;
+}
+
+.btn-delete:hover {
+	background-color: #dc2626;
+}
+
+.bill-details-page {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); /* 2:1 ratio */
+	gap: 24px;
+	height: calc(100vh - 120px); /* Full height minus header and padding */
+	padding: 16px;
+	padding-top: 0;
+}
+
+/* Left side - History sections */
+.history-section {
+	background: white;
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+	overflow-y: auto;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	padding: 20px;
+}
+
+/* Right side - Info cards */
+.info-section {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	overflow-y: auto;
+	height: 100%;
+	padding-right: 8px;
 }
 
 .detail-card {
-  background: white;
-  border-radius: 8px;
-  padding: 20px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  min-width: 0; /* Prevent overflow on small screens */
-  max-height: 400px;
-  overflow-y: auto;
+	background: white;
+	border-radius: 8px;
+	padding: 20px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+	height: fit-content;
+	min-width: 0;
 }
 
-.detail-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-
+/* Override full-width behavior */
 .detail-card.full-width {
-  grid-column: 1 / -1;
+	grid-column: auto;
 }
 
-.detail-card h2 {
-  margin: 0 0 20px 0;
-  color: #2d3748;
-  font-size: 1.25rem;
+/* Custom scrollbar for both sections */
+.history-section::-webkit-scrollbar,
+.info-section::-webkit-scrollbar {
+	width: 6px;
 }
 
-.detail-content {
-  overflow-wrap: break-word; /* Handle long text */
-  word-break: break-word;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-right: 8px; /* Add padding for scrollbar */
+.history-section::-webkit-scrollbar-track,
+.info-section::-webkit-scrollbar-track {
+	background: #f1f1f1;
+	border-radius: 4px;
 }
 
-.detail-content p {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-bottom: 12px;
-  background: #f8f9fa;
-  padding: 12px;
-  border-radius: 4px;
+.history-section::-webkit-scrollbar-thumb,
+.info-section::-webkit-scrollbar-thumb {
+	background: #ddd;
+	border-radius: 4px;
 }
 
-.detail-content p strong {
-  color: #666;
-  font-size: 0.9em;
-  font-weight: 500;
+/* Mobile layout */
+@media (max-width: 1024px) {
+	.bill-details-page {
+		display: flex;
+		flex-direction: column;
+		height: auto;
+	}
+
+	.header-content h1 {
+		font-size: 1.7em;
+	}
+
+	.header-content {
+		display: flex;
+    flex-direction: column;
+    /* flex-wrap: wrap; */
+		/* margin: auto; */
+	}
+
+	.history-section,
+	.info-section {
+		height: auto;
+		overflow: visible;
+	}
+
+	.detail-card {
+		width: 100%;
+	}
 }
 
-.bills-history-table {
-  margin-top: 16px;
-  width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+@media (max-width: 768px) {
+	.page-header {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 16px;
+		padding: 16px;
+	}
+
+	.header-content {
+		width: 100%;
+		flex-direction: column;  /* Keep row direction */
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	.header-content h1 {
+		font-size: 1.3rem;
+		margin: 0;
+	}
+
+	.btn-delete {
+    width: 100%;
+		padding: 6px 12px;
+		font-size: 0.85rem;
+	}
 }
 
-.bills-history-table table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 650px; /* Ensure minimum width for readability */
+/* Table styling */
+.bills-history-table,
+.payments-table {
+	width: 100%;
+	margin-top: 16px;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+.bills-history-table table,
+.payments-table table {
+	width: 100%;
+	border-collapse: collapse;
+	min-width: 650px;
 }
 
 .bills-history-table th,
-.bills-history-table td {
-  padding: 12px;
-  text-align: left;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.bills-history-table th {
-  background: #f7fafc;
-  font-weight: 500;
-}
-
-.bills-history-table tr {
-  cursor: pointer;
-}
-
-.bills-history-table tr:hover {
-  background: #f7fafc;
-}
-
-.bills-history-table tr.current-bill {
-  background: #ebf8ff;
-}
-
-.status-badge {
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 0.875rem;
-}
-
-.settlement-badge {
-  background: #818cf8;
-  color: white;
-  padding: 2px 8px;
-  border-radius: 12px;
-  font-size: 0.85em;
-  display: inline-block;
-}
-
-.payments-table {
-  margin-top: 16px;
-  width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.payments-table table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 650px;
-}
-
+.bills-history-table td,
 .payments-table th,
 .payments-table td {
-  padding: 12px;
-  text-align: left;
-  border-bottom: 1px solid #e2e8f0;
+	padding: 12px;
+	text-align: left;
+	border-bottom: 1px solid #e2e8f0;
+	white-space: nowrap;
 }
 
+.bills-history-table th,
 .payments-table th {
-  background: #f7fafc;
-  font-weight: 500;
-  color: #4a5568;
+	background: #f7fafc;
+	font-weight: 500;
+	color: #4a5568;
+	position: sticky;
+	top: 0;
+	z-index: 1;
 }
 
+.bills-history-table tr,
+.payments-table tr {
+	cursor: pointer;
+	transition: background-color 0.2s ease;
+}
+
+.bills-history-table tr:hover,
 .payments-table tr:hover {
-  background-color: #f8fafc;
+	background-color: #f8fafc;
 }
 
-.payments-table .no-data {
-  text-align: center;
-  color: #718096;
-  padding: 24px;
+.bills-history-table tr.current-bill,
+.payments-table tr.current-payment {
+	background: #ebf8ff;
 }
 
-.payment-row {
-  cursor: pointer;
-  transition: background-color 0.2s;
+.bills-history-table tr.current-bill:hover,
+.payments-table tr.current-payment:hover {
+	background: #e6f6ff;
 }
 
-.payment-row:hover {
-  background-color: #f7fafc;
+.history-container {
+	background: white;
+	border-radius: 8px;
+	padding: 20px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
-/* Custom scrollbar styling */
-.detail-card::-webkit-scrollbar {
-  width: 6px;
-}
-
-.detail-card::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 4px;
-}
-
-.detail-card::-webkit-scrollbar-thumb {
-  background: #ddd;
-  border-radius: 4px;
-}
-
-.detail-card::-webkit-scrollbar-thumb:hover {
-  background: #ccc;
-}
-
-/* Mobile Responsive Styles */
-@media (max-width: 768px) {
-  .bill-details-page {
-    padding: 12px;
-  }
-
-  .page-header {
-    padding: 12px;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .page-header h1 {
-    font-size: 1.5rem;
-  }
-
-  .details-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .detail-card {
-    padding: 16px;
-    max-height: 300px; /* Shorter on mobile */
-  }
-
-  .detail-card h2 {
-    font-size: 1.1rem;
-  }
-
-  .detail-content p {
-    font-size: 0.95rem;
-    margin: 8px 0;
-  }
-
-  .bills-history-table {
-    margin: 12px -16px; /* Negative margin to allow full-width scroll */
-    padding: 0 16px;
-  }
-
-  .bills-history-table th,
-  .bills-history-table td {
-    padding: 8px;
-    font-size: 0.9rem;
-  }
-
-  .payments-table {
-    margin: 12px -16px;
-    padding: 0 16px;
-  }
-  
-  .payments-table th,
-  .payments-table td {
-    padding: 8px;
-    font-size: 0.9rem;
-  }
-
-  .status-badge {
-    padding: 3px 6px;
-    font-size: 0.8rem;
-  }
-
-  .settlement-badge {
-    padding: 2px 6px;
-    font-size: 0.8rem;
-  }
-
-  .btn-delete {
-    width: 100%;
-    margin-top: 10px;
-    order: 3;
-  }
-}
-
-/* Small Mobile Styles */
-@media (max-width: 480px) {
-  .page-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  .btn-back {
-    padding: 6px 12px;
-    font-size: 0.9rem;
-  }
-
-  .detail-card {
-    padding: 12px;
-  }
+.history-container h2 {
+	margin: 0 0 16px 0;
+	color: #2d3748;
+	font-size: 1.25rem;
 }

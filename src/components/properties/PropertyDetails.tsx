@@ -11,22 +11,24 @@ interface PropertyDetailsProps {
 }
 
 const PropertyDetails: React.FC<PropertyDetailsProps> = ({ property, onClose }) => {
-  const [maintenanceCosts, setMaintenanceCosts] = useState({
-    monthly: 0,
-    yearly: 0
-  });
+  const [monthlyMaintenance, setMonthlyMaintenance] = useState(0);
+  const [yearlyMaintenance, setYearlyMaintenance] = useState(0);
 
   const fetchMaintenanceCosts = useCallback(async () => {
     try {
-      const [monthly, yearly] = await Promise.all([
-        maintenanceService.getMaintenanceCosts(property.id, 'month'),
-        maintenanceService.getMaintenanceCosts(property.id, 'year')
-      ]);
-      setMaintenanceCosts({ monthly, yearly });
+      const monthCost = await maintenanceService.getMaintenanceCosts(property.id, 'month');
+      const yearCost = await maintenanceService.getMaintenanceCosts(property.id, 'year');
+      setMonthlyMaintenance(monthCost);
+      setYearlyMaintenance(yearCost);
     } catch (error) {
       console.error('Error fetching maintenance costs:', error);
     }
   }, [property.id]);
+
+  // Refresh maintenance costs when a record is added/updated
+  const handleMaintenanceChange = async () => {
+    await fetchMaintenanceCosts();
+  };
 
   useEffect(() => {
     fetchMaintenanceCosts();
@@ -127,20 +129,23 @@ const PropertyDetails: React.FC<PropertyDetailsProps> = ({ property, onClose }) 
               <div className="detail-item">
                 <label>This Month's Costs</label>
                 <span className="maintenance-cost">
-                  {formatCurrency(maintenanceCosts.monthly)}
+                  {formatCurrency(monthlyMaintenance)}
                 </span>
               </div>
               <div className="detail-item">
                 <label>This Year's Costs</label>
                 <span className="maintenance-cost">
-                  {formatCurrency(maintenanceCosts.yearly)}
+                  {formatCurrency(yearlyMaintenance)}
                 </span>
               </div>
             </div>
           </div>
 
           {/* Maintenance Records Section */}
-          <MaintenanceRecords propertyId={property.id} />
+          <MaintenanceRecords 
+            propertyId={property.id} 
+            onMaintenanceChange={handleMaintenanceChange}
+          />
         </div>
 
         <div className="modal-actions">

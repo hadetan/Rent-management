@@ -211,7 +211,7 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
 						payment_mode: 'Cash',
 						payment_to: 'Other',
 						notes: `Settlement payment - ${notes}\nLoss Amount: ${formatCurrency(lossAmount)}`,
-						bill_id: null,
+						bill_id: pendingBills[0]?.id || null, // Link to first pending bill instead of null
 						settlement_payment: true
 					}]);
 

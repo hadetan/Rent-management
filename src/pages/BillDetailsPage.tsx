@@ -113,69 +113,30 @@ const BillDetailsPage = () => {
   if (!billDetails) return <ErrorMessage message="Bill not found" />;
 
   return (
-    <div className="bill-details-page">
-      <div className="page-header">
-        <button 
-          className="btn-back" 
-          onClick={() => navigate('/bills')}
-        >
+    <>
+    <div className="page-header">
+        <button className="btn-back" onClick={() => navigate('/bills')}>
           <span className="back-icon">←</span>
           <span>Back to Bills</span>
         </button>
-        <h1>Bill Details</h1>
-        {billDetails.status === 'Cancelled' && (
-          <button className="btn-delete" onClick={handleDelete}>
-            Delete Bill
-          </button>
-        )}
+        <div className="header-content">
+          <h1>Bill Details</h1>
+          {billDetails.status === 'Cancelled' && (
+            <button 
+              onClick={handleDelete} 
+              className="btn-delete"
+              title="Delete cancelled bill"
+            >
+              Delete Bill
+            </button>
+          )}
+        </div>
       </div>
-
-      <div className="details-grid">
-        <div className="detail-card">
-          <h2>Bill Information</h2>
-          <div className="detail-content">
-            <p><strong>Month:</strong> {formatMonthYear(billDetails.month)}</p>
-            <p><strong>Amount:</strong> {formatCurrency(billDetails.amount)}</p>
-            <p>
-              <strong>Status:</strong> 
-              <span className={`status-badge ${getStatusClass(billDetails.status)}`}>
-                <span className="status-dot"></span>
-                {billDetails.status}
-              </span>
-            </p>
-            <p><strong>Due Date:</strong> {formatDate(billDetails.due_date)}</p>
-            {billDetails.payment_date && (
-              <p><strong>Payment Date:</strong> {formatDate(billDetails.payment_date)}</p>
-            )}
-            {billDetails.paid_amount > 0 && (
-              <p><strong>Paid Amount:</strong> {formatCurrency(billDetails.paid_amount)}</p>
-            )}
-          </div>
-        </div>
-
-        <div className="detail-card">
-          <h2>Tenant Information</h2>
-          <div className="detail-content">
-            <p><strong>Name:</strong> {billDetails.tenant.full_name}</p>
-            <p><strong>Phone:</strong> {formatPhoneNumber(billDetails.tenant.phone)}</p>
-            <p><strong>Email:</strong> {billDetails.tenant.email}</p>
-            <p><strong>Monthly Rent:</strong> {formatCurrency(billDetails.tenant.monthly_rent)}</p>
-            <p><strong>Security Deposit:</strong> {formatCurrency(billDetails.tenant.security_deposit)}</p>
-            <p><strong>Payment Due Date:</strong> {getOrdinalSuffix(billDetails.tenant.payment_due_date)} of every month</p>
-          </div>
-        </div>
-
-        <div className="detail-card">
-          <h2>Property Information</h2>
-          <div className="detail-content">
-            <p><strong>Name:</strong> {billDetails.property.name}</p>
-            <p><strong>Address:</strong> {billDetails.property.address}</p>
-            <p><strong>Type:</strong> {billDetails.property.property_type}</p>
-            <p><strong>Planned Rent:</strong> {formatCurrency(billDetails.property.planned_rent)}</p>
-          </div>
-        </div>
-
-        <div className="detail-card full-width">
+    <div className="bill-details-page">
+      {/* Left side - History sections */}
+      <div className="history-section">
+        {/* Bill History */}
+        <div className="history-container">
           <h2>Tenant's Bill History</h2>
           <div className="bills-history-table">
             <table>
@@ -212,7 +173,8 @@ const BillDetailsPage = () => {
           </div>
         </div>
 
-        <div className="detail-card full-width">
+        {/* Payment History */}
+        <div className="history-container">
           <h2>Payment History</h2>
           <div className="payments-table">
             <table>
@@ -252,7 +214,58 @@ const BillDetailsPage = () => {
           </div>
         </div>
       </div>
+
+      {/* Right side - Info cards */}
+      <div className="info-section">
+        {/* Bill Information */}
+        <div className="detail-card">
+          <h2>Bill Information</h2>
+          <div className="detail-content">
+            <p><strong>Month:</strong> {formatMonthYear(billDetails.month)}</p>
+            <p><strong>Amount:</strong> {formatCurrency(billDetails.amount)}</p>
+            <p>
+              <strong>Status:</strong> 
+              <span className={`status-badge ${getStatusClass(billDetails.status)}`}>
+                <span className="status-dot"></span>
+                {billDetails.status}
+              </span>
+            </p>
+            <p><strong>Due Date:</strong> {formatDate(billDetails.due_date)}</p>
+            {billDetails.payment_date && (
+              <p><strong>Payment Date:</strong> {formatDate(billDetails.payment_date)}</p>
+            )}
+            {billDetails.paid_amount > 0 && (
+              <p><strong>Paid Amount:</strong> {formatCurrency(billDetails.paid_amount)}</p>
+            )}
+          </div>
+        </div>
+
+        {/* Tenant Information */}
+        <div className="detail-card">
+          <h2>Tenant Information</h2>
+          <div className="detail-content">
+            <p><strong>Name:</strong> {billDetails.tenant.full_name}</p>
+            <p><strong>Phone:</strong> {formatPhoneNumber(billDetails.tenant.phone)}</p>
+            <p><strong>Email:</strong> {billDetails.tenant.email}</p>
+            <p><strong>Monthly Rent:</strong> {formatCurrency(billDetails.tenant.monthly_rent)}</p>
+            <p><strong>Security Deposit:</strong> {formatCurrency(billDetails.tenant.security_deposit)}</p>
+            <p><strong>Payment Due Date:</strong> {getOrdinalSuffix(billDetails.tenant.payment_due_date)} of every month</p>
+          </div>
+        </div>
+
+        {/* Property Information */}
+        <div className="detail-card">
+          <h2>Property Information</h2>
+          <div className="detail-content">
+            <p><strong>Name:</strong> {billDetails.property.name}</p>
+            <p><strong>Address:</strong> {billDetails.property.address}</p>
+            <p><strong>Type:</strong> {billDetails.property.property_type}</p>
+            <p><strong>Planned Rent:</strong> {formatCurrency(billDetails.property.planned_rent)}</p>
+          </div>
+        </div>
+      </div>
     </div>
+    </>
   );
 };
 

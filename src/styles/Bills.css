@@ -389,7 +389,99 @@
   to { transform: translate(-50%, 0); }
 }
 
+/* Mobile Cards Layout */
+.bill-cards-container {
+  display: none;  /* Hide by default */
+}
+
+.bill-table {
+  display: table;  /* Show by default */
+}
+
+/* Media Queries */
 @media (max-width: 768px) {
+  .bill-table {
+    display: none;  /* Hide table on mobile */
+  }
+
+  .bill-cards-container {
+    display: grid;  /* Show cards on mobile */
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 16px 0;
+  }
+
+  .desktop-only {
+    display: none;
+  }
+
+  .mobile-only {
+    display: grid;
+  }
+
+  .bill-cards-container {
+    grid-template-columns: 1fr;
+  }
+
+  .bill-card {
+    width: 100%;
+  }
+
+  .bill-cards-container {
+    display: grid;
+    gap: 16px;
+    padding: 16px 0;
+  }
+  
+  .bill-card {
+    background: white;
+    border-radius: 8px;
+    padding: 16px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+  
+  .bill-card:hover {
+    transform: translateY(-2px);
+  }
+  
+  .bill-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  
+  .bill-card-date {
+    font-weight: 500;
+    color: #374151;
+  }
+  
+  .bill-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .bill-card-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .bill-card-row label {
+    color: #6B7280;
+    font-size: 0.9rem;
+  }
+  
+  .bill-card-actions {
+    margin-top: 12px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
   .bills-header {
     flex-direction: column;
     gap: 15px;

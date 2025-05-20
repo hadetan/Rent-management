@@ -7,6 +7,7 @@ import '../../styles/Maintenance.css';
 
 interface MaintenanceRecordsProps {
 	propertyId: string;
+	onMaintenanceChange?: () => Promise<void>;
 }
 
 const getMaintenanceTypeEmoji = (type: string) => {
@@ -41,6 +42,7 @@ const getStatusClass = (status: string) => {
 
 const MaintenanceRecords: React.FC<MaintenanceRecordsProps> = ({
 	propertyId,
+	onMaintenanceChange,
 }) => {
 	const [isFormOpen, setIsFormOpen] = useState(false);
 	const [selectedRecord, setSelectedRecord] =
@@ -50,6 +52,15 @@ const MaintenanceRecords: React.FC<MaintenanceRecordsProps> = ({
 
 	if (loading) return <div>Loading maintenance records...</div>;
 	if (error) return <div>Error loading maintenance records</div>;
+
+	const handleMaintenanceUpdate = async (data: any) => {
+		if (selectedRecord) {
+			await updateRecord(selectedRecord.id, data);
+		} else {
+			await addRecord(data);
+		}
+		onMaintenanceChange?.();
+	};
 
 	return (
 		<div className='maintenance-section'>
@@ -134,11 +145,7 @@ const MaintenanceRecords: React.FC<MaintenanceRecordsProps> = ({
 				<MaintenanceForm
 					propertyId={propertyId}
 					record={selectedRecord}
-					onSubmit={async (data) => {
-						await (selectedRecord
-							? updateRecord(selectedRecord.id, data)
-							: addRecord(data));
-					}}
+					onSubmit={handleMaintenanceUpdate}
 					onClose={() => {
 						setIsFormOpen(false);
 						setSelectedRecord(null);

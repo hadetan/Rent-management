@@ -46,7 +46,8 @@ const PaymentList: React.FC<PaymentListProps> = ({ payments, onDelete }) => {
   return (
     <>
       <div className="payment-list table-responsive">
-        <table className="payment-table">
+        {/* Desktop View */}
+        <table className="payment-table desktop-only">
           <thead>
             <tr>
               <th>Month</th>
@@ -96,6 +97,53 @@ const PaymentList: React.FC<PaymentListProps> = ({ payments, onDelete }) => {
             ))}
           </tbody>
         </table>
+
+        {/* Mobile View */}
+        <div className="payment-cards-container mobile-only">
+          {sortedPayments.map((payment) => (
+            <div 
+              key={payment.id} 
+              className="payment-card"
+              onClick={(e) => handleRowClick(e, payment.id)}
+            >
+              <div className="payment-card-header">
+                <span className="payment-card-date">{formatMonthYear(payment.payment_date)}</span>
+                <span className="payment-amount">₹{payment.total_amount}</span>
+              </div>
+              
+              <div className="payment-card-body">
+                <div className="payment-card-row">
+                  <label>Tenant:</label>
+                  <span>{payment.tenant.full_name}</span>
+                </div>
+                <div className="payment-card-row">
+                  <label>Property:</label>
+                  <span>{payment.property.name}</span>
+                </div>
+                <div className="payment-card-row">
+                  <label>Mode:</label>
+                  <span>{payment.payment_mode}</span>
+                </div>
+                <div className="payment-card-row">
+                  <label>Collected By:</label>
+                  <span>{payment.payment_to}</span>
+                </div>
+              </div>
+
+              <div className="payment-card-actions">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedPayment(payment);
+                  }}
+                  className="btn-view"
+                >
+                  View Receipt
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
       {selectedPayment && (

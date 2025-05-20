@@ -116,66 +116,11 @@ const PaymentDetailsPage = () => {
         <h1>Payment Details</h1>
       </div>
 
-      <div className="details-grid">
-        <div className="detail-card">
-          <h2>Payment Information</h2>
-          <div className="detail-content">
-            <p><strong>Amount:</strong> {formatCurrency(payment.total_amount)}</p>
-            <p><strong>Date:</strong> {formatDate(payment.payment_date)}</p>
-            <p><strong>Mode:</strong> {payment.payment_mode}</p>
-            <p><strong>Paid To:</strong> {payment.payment_to}</p>
-            {payment.settlement_payment && (
-              <p><strong>Type:</strong> <span className="settlement-badge">Settlement Payment</span></p>
-            )}
-            {payment.notes && (
-              <p><strong>Notes:</strong> {payment.notes}</p>
-            )}
-          </div>
-        </div>
-
-        {payment.bill && (
-          <div className="detail-card">
-            <h2>Bill Details</h2>
-            <div className="detail-content">
-              <p><strong>Month:</strong> {formatDate(payment.bill.month)}</p>
-              <p><strong>Total Amount:</strong> {formatCurrency(payment.bill.amount)}</p>
-              <p><strong>Paid Amount:</strong> {formatCurrency(payment.bill.paid_amount)}</p>
-              <p><strong>Due Date:</strong> {formatDate(payment.bill.due_date)}</p>
-              <p>
-                <strong>Status:</strong> 
-                <span className={`status-badge ${getStatusClass(payment.bill.status)}`}>
-                  <span className="status-dot"></span>
-                  {payment.bill.status}
-                </span>
-              </p>
-            </div>
-          </div>
-        )}
-
-        <div className="detail-card">
-          <h2>Tenant Information</h2>
-          <div className="detail-content">
-            <p><strong>Name:</strong> {payment.tenant.full_name}</p>
-            <p><strong>Phone:</strong> {formatPhoneNumber(payment.tenant.phone)}</p>
-            <p><strong>Email:</strong> {payment.tenant.email}</p>
-            <p><strong>Monthly Rent:</strong> {formatCurrency(payment.tenant.monthly_rent)}</p>
-            <p><strong>Payment Due Date:</strong> {getOrdinalSuffix(payment.tenant.payment_due_date)} of every month</p>
-          </div>
-        </div>
-
-        <div className="detail-card">
-          <h2>Property Information</h2>
-          <div className="detail-content">
-            <p><strong>Name:</strong> {payment.property.name}</p>
-            <p><strong>Address:</strong> {payment.property.address}</p>
-            <p><strong>Type:</strong> {payment.property.property_type}</p>
-            <p><strong>Planned Rent:</strong> {formatCurrency(payment.property.planned_rent)}</p>
-          </div>
-        </div>
-
-        {/* Always show payment history if there are related payments */}
-        {relatedPayments.length > 0 && (
-          <div className="detail-card full-width">
+      <div className="bill-details-page"> {/* Using the same container class */}
+        {/* Left side - History sections */}
+        <div className="history-section">
+          {/* Payment History */}
+          <div className="history-container">
             <h2>Payment History</h2>
             <div className="payment-history">
               <table>
@@ -207,42 +152,106 @@ const PaymentDetailsPage = () => {
               </table>
             </div>
           </div>
-        )}
 
-        <div className="detail-card full-width">
-          <h2>Tenant's Bill History</h2>
-          <div className="bills-history-table">
-            <table>
-              <thead>
-                <tr>
-                  <th>Month</th>
-                  <th>Amount</th>
-                  <th>Due Date</th>
-                  <th>Status</th>
-                  <th>Paid Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                {tenantBills.map(bill => (
-                  <tr 
-                    key={bill.id}
-                    className={bill.id === payment?.bill_id ? 'current-bill' : ''}
-                    onClick={() => navigate(`/bills/${bill.id}`)}
-                  >
-                    <td>{formatMonthYear(bill.month)}</td>
-                    <td>{formatCurrency(bill.amount)}</td>
-                    <td>{formatDate(bill.due_date)}</td>
-                    <td>
-                      <span className={`status-badge ${getStatusClass(bill.status)}`}>
-                        <span className="status-dot"></span>
-                        {bill.status}
-                      </span>
-                    </td>
-                    <td>{formatCurrency(bill.paid_amount || 0)}</td>
+          {/* Bill History */}
+          <div className="history-container">
+            <h2>Tenant's Bill History</h2>
+            <div className="bills-history-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Month</th>
+                    <th>Amount</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Paid Amount</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {tenantBills.map(bill => (
+                    <tr 
+                      key={bill.id}
+                      className={bill.id === payment?.bill_id ? 'current-bill' : ''}
+                      onClick={() => navigate(`/bills/${bill.id}`)}
+                    >
+                      <td>{formatMonthYear(bill.month)}</td>
+                      <td>{formatCurrency(bill.amount)}</td>
+                      <td>{formatDate(bill.due_date)}</td>
+                      <td>
+                        <span className={`status-badge ${getStatusClass(bill.status)}`}>
+                          <span className="status-dot"></span>
+                          {bill.status}
+                        </span>
+                      </td>
+                      <td>{formatCurrency(bill.paid_amount || 0)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        {/* Right side - Info cards */}
+        <div className="info-section">
+          {/* Payment Information */}
+          <div className="detail-card">
+            <h2>Payment Information</h2>
+            <div className="detail-content">
+              <p><strong>Amount:</strong> {formatCurrency(payment.total_amount)}</p>
+              <p><strong>Date:</strong> {formatDate(payment.payment_date)}</p>
+              <p><strong>Mode:</strong> {payment.payment_mode}</p>
+              <p><strong>Paid To:</strong> {payment.payment_to}</p>
+              {payment.settlement_payment && (
+                <p><strong>Type:</strong> <span className="settlement-badge">Settlement Payment</span></p>
+              )}
+              {payment.notes && (
+                <p><strong>Notes:</strong> {payment.notes}</p>
+              )}
+            </div>
+          </div>
+
+          {/* Bill Details */}
+          {payment.bill && (
+            <div className="detail-card">
+              <h2>Bill Details</h2>
+              <div className="detail-content">
+                <p><strong>Month:</strong> {formatDate(payment.bill.month)}</p>
+                <p><strong>Total Amount:</strong> {formatCurrency(payment.bill.amount)}</p>
+                <p><strong>Paid Amount:</strong> {formatCurrency(payment.bill.paid_amount)}</p>
+                <p><strong>Due Date:</strong> {formatDate(payment.bill.due_date)}</p>
+                <p>
+                  <strong>Status:</strong> 
+                  <span className={`status-badge ${getStatusClass(payment.bill.status)}`}>
+                    <span className="status-dot"></span>
+                    {payment.bill.status}
+                  </span>
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Tenant Information */}
+          <div className="detail-card">
+            <h2>Tenant Information</h2>
+            <div className="detail-content">
+              <p><strong>Name:</strong> {payment.tenant.full_name}</p>
+              <p><strong>Phone:</strong> {formatPhoneNumber(payment.tenant.phone)}</p>
+              <p><strong>Email:</strong> {payment.tenant.email}</p>
+              <p><strong>Monthly Rent:</strong> {formatCurrency(payment.tenant.monthly_rent)}</p>
+              <p><strong>Payment Due Date:</strong> {getOrdinalSuffix(payment.tenant.payment_due_date)} of every month</p>
+            </div>
+          </div>
+
+          {/* Property Information */}
+          <div className="detail-card">
+            <h2>Property Information</h2>
+            <div className="detail-content">
+              <p><strong>Name:</strong> {payment.property.name}</p>
+              <p><strong>Address:</strong> {payment.property.address}</p>
+              <p><strong>Type:</strong> {payment.property.property_type}</p>
+              <p><strong>Planned Rent:</strong> {formatCurrency(payment.property.planned_rent)}</p>
+            </div>
           </div>
         </div>
       </div>

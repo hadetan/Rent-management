@@ -76,7 +76,8 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, monthFi
   return (
     <div className="bills-container">
       <div className="table-responsive">
-        <table className="bill-table">
+        {/* Desktop View */}
+        <table className="bill-table desktop-only">
           <thead>
             <tr>
               <th className="date-column">Month</th>
@@ -117,6 +118,57 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, monthFi
             ))}
           </tbody>
         </table>
+
+        {/* Mobile View */}
+        <div className="bill-cards-container mobile-only">
+          {filteredBills.map((bill) => (
+            <div 
+              key={bill.id} 
+              className="bill-card"
+              onClick={() => handleBillClick(bill.id)}
+            >
+              <div className="bill-card-header">
+                <span className="bill-card-date">{formatMonthYear(bill.month)}</span>
+                <span className={`status-badge ${getStatusClass(bill.status)}`}>
+                  <span className="status-dot"></span>
+                  {bill.status}
+                </span>
+              </div>
+              
+              <div className="bill-card-body">
+                <div className="bill-card-row">
+                  <label>Tenant:</label>
+                  <span>{bill.tenant?.full_name}</span>
+                </div>
+                <div className="bill-card-row">
+                  <label>Property:</label>
+                  <span>{bill.property?.name}</span>
+                </div>
+                <div className="bill-card-row">
+                  <label>Amount:</label>
+                  <span className="bill-amount">{formatCurrency(bill.amount)}</span>
+                </div>
+                <div className="bill-card-row">
+                  <label>Due Date:</label>
+                  <span>{formatDate(bill.due_date)}</span>
+                </div>
+              </div>
+
+              <div className="bill-card-actions">
+                <button
+                  className="btn-warning"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleStatusChange(bill.id, 'Cancelled');
+                  }}
+                  disabled={['Paid', 'Cancelled', 'Partial'].includes(bill.status)}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
       {showPaymentForm && (

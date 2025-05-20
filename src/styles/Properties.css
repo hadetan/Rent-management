@@ -14,7 +14,8 @@
 .property-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 20px;
+  gap: 16px;
+  padding: 16px;
 }
 
 .property-card {
@@ -268,4 +269,37 @@ textarea {
 
 .floor-unit {
   margin: 4px 0;
+}
+
+.property-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.property-group {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+
+.group-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #eee;
+}
+
+.group-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #374151;
+}
+
+.no-properties {
+  text-align: center;
+  padding: 24px;
+  color: #666;
+  background: #f8f9fa;
+  border-radius: 4px;
+  margin: 16px;
 }

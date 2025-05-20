@@ -17,6 +17,7 @@
   display: flex;
   align-items: center;
   gap: 20px;
+  /* justify-content: space-between; */
   border: 1px solid rgba(255, 255, 255, 0.3); /* Subtle border */
 }
 
@@ -44,9 +45,14 @@
   color: #1a202c;
 }
 
+.back-icon {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
 .details-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(2, 1fr); /* 2 columns by default */
   gap: 20px;
 }
 
@@ -55,12 +61,15 @@
   border-radius: 8px;
   padding: 20px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  max-height: 400px;
-  overflow-y: auto;
+  height: fit-content; /* Adjust height based on content */
+  overflow: visible; /* Remove scroll */
+  min-width: 0; /* Prevent overflow on small screens */
 }
 
 .detail-card.full-width {
   grid-column: 1 / -1;
+  max-height: 400px; /* Keep scrolling for tables */
+  overflow-y: auto;
 }
 
 .detail-card h2 {
@@ -70,26 +79,27 @@
 }
 
 .detail-content {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 12px;
-  padding-right: 8px; /* Add padding for scrollbar */
+  padding: 0; /* Remove padding */
 }
 
 .detail-content p {
+  margin: 0; /* Remove margin */
+  padding: 12px;
+  background: #f8f9fa;
+  border-radius: 4px;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-bottom: 12px;
-  background: #f8f9fa;
-  padding: 12px;
-  border-radius: 4px;
 }
 
 .detail-content p strong {
   color: #666;
   font-size: 0.9em;
   font-weight: 500;
+  white-space: nowrap; /* Keep labels on one line */
 }
 
 .settlement-badge {
@@ -109,8 +119,10 @@
 .payment-history th,
 .payment-history td {
   padding: 12px;
+  font-size: 0.9rem;
   text-align: left;
   border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap; /* Prevent text wrapping */
 }
 
 .payment-history th {
@@ -146,11 +158,26 @@
   background: #ccc;
 }
 
+@media (max-width: 1200px) {
+  .details-grid {
+    grid-template-columns: 1fr; /* Single column on medium screens */
+  }
+  
+  .detail-content {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+  }
+}
+
 @media (max-width: 768px) {
   .page-header {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     gap: 12px;
+  }
+
+  .page-header h1 {
+    font-size: 1.7em;
   }
 
   .details-grid {
@@ -162,6 +189,68 @@
   }
 
   .detail-card {
-    max-height: 300px; /* Shorter on mobile */
+    height: auto; /* Let card height adjust to content */
+    max-height: none; /* Remove max-height constraint */
+    overflow: visible; /* Prevent scrolling */
+  }
+
+  .detail-content {
+    display: flex; /* Change to flex layout */
+    flex-direction: column; /* Stack items vertically */
+    gap: 8px;
+  }
+
+  .detail-content p {
+    padding: 12px;
+    margin: 0;
+    width: 100%; /* Ensure full width */
+    box-sizing: border-box;
+  }
+
+  /* Only allow scrolling on table containers */
+  .detail-card.full-width {
+    max-height: 400px;
+    overflow-y: auto;
+  }
+}
+
+/* Use BillDetails layout for desktop */
+@media (min-width: 1024px) {
+  .payment-details-page .bill-details-page {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); /* 2:1 ratio */
+    gap: 24px;
+    height: calc(100vh - 180px); /* Account for header */
+  }
+
+  .payment-details-page .history-section {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    overflow-y: auto;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 20px;
+  }
+
+  .payment-details-page .info-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+    height: 100%;
+    padding-right: 8px;
+  }
+
+  .payment-details-page .detail-card.full-width {
+    grid-column: auto;
+    max-height: none;
+  }
+
+  /* Override mobile-specific styles */
+  .payment-details-page .details-grid {
+    display: contents;
   }
 }
