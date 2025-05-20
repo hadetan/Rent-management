@@ -45,9 +45,9 @@ const SettlementModal: React.FC<SettlementModalProps> = ({
       const processedBills = (bills || []).map(bill => ({
         ...bill,
         pending_amount: bill.status === 'Partial' 
-          ? bill.amount
-          : bill.amount - (bill.paid_amount || 0)
-      })) as EnhancedBill[];  // Type assertion here
+          ? bill.amount - (bill.paid_amount || 0)  // Fixed calculation for partial payments
+          : bill.amount
+      })) as EnhancedBill[];
 
       setPendingBills(processedBills);
 
@@ -86,13 +86,12 @@ const SettlementModal: React.FC<SettlementModalProps> = ({
   };
 
   const processSettlement = async (totalSettlementAmount: number) => {
-    let remainingAmount = totalSettlementAmount + tenant.security_deposit;
+    let remainingAmount = totalSettlementAmount
     let totalLoss = 0;
 
+    // Calculate loss from pending bills
     for (const bill of pendingBills) {
-      const pendingAmount = bill.status === 'Partial'
-        ? bill.amount
-        : bill.amount - (bill.paid_amount || 0);
+      const pendingAmount = bill.pending_amount;
 
       if (remainingAmount >= pendingAmount) {
         remainingAmount -= pendingAmount;
@@ -102,13 +101,9 @@ const SettlementModal: React.FC<SettlementModalProps> = ({
       }
     }
 
-    // If there's remaining amount from security deposit, subtract it from loss
-    if (remainingAmount > 0 && remainingAmount <= tenant.security_deposit) {
-      totalLoss = Math.max(0, totalLoss - remainingAmount);
-    }
-
     setSettlementLoss(totalLoss);
 
+    // Mark all pending bills as paid
     const { error: billsError } = await supabase
       .from('bills')
       .update({
@@ -141,7 +136,7 @@ const SettlementModal: React.FC<SettlementModalProps> = ({
             payment_mode: 'Cash',
             payment_to: 'Other',
             notes: `Settlement payment - ${notes}\nLoss Amount: ${formatCurrency(lossAmount)}`,
-            bill_id: null,
+            bill_id: pendingBills[0]?.id || null, // Add reference to first pending bill
             settlement_payment: true
           }]);
 
@@ -153,7 +148,7 @@ const SettlementModal: React.FC<SettlementModalProps> = ({
         property_id: tenant.property_id,
         total_amount: totalRentDue,
         paid_amount: additionalPayment,
-        outstanding_amount: 0,
+        outstanding_amount: Math.max(0, totalRentDue - additionalPayment),
         security_deposit: tenant.security_deposit,
         additional_payment: additionalPayment,
         settlement_date: new Date().toISOString().split('T')[0],

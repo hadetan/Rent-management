@@ -15,6 +15,7 @@ interface IBill {
 	status: BillStatus;
 	paid_amount?: number;
 	created_at: string;
+	pending_amount?: number; // Add this field
 }
 
 const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, onSubmit }) => {
@@ -44,15 +45,20 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
 				.in('status', ['Unpaid', 'Partial'])
 				.order('created_at', { ascending: true });
 
-			setPendingBills(bills || []);
-
-			// Calculate total bills based on pending amounts
-			const totalBills = (bills || []).reduce((sum, bill) => {
-				const pendingAmount = bill.status === 'Partial' 
+			// Process bills to include pending_amount
+			const processedBills = (bills || []).map(bill => ({
+				...bill,
+				pending_amount: bill.status === 'Partial' 
 					? bill.amount - (bill.paid_amount || 0)
-					: bill.amount;
-				return sum + pendingAmount;
-			}, 0);
+					: bill.amount
+			}));
+
+			setPendingBills(processedBills);
+
+			// Calculate total due using pending_amount
+			const totalBills = processedBills.reduce((sum, bill) => 
+				sum + (bill.pending_amount || 0), 0
+			);
 
 			const { data: settlements } = await supabase
 				.from('tenant_settlements')
@@ -64,11 +70,10 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
 			if (lastSettlement) {
 				setPreviousSettlements(settlements);
 				setTotalRentDue(lastSettlement.outstanding_amount);
-				setTotalPaid(0);
 			} else {
 				setTotalRentDue(totalBills);
-				setTotalPaid(0); // No need to calculate payments since we're using pending amounts
 			}
+			setTotalPaid(0);
 		} catch (error) {
 			console.error('Error fetching amounts:', error);
 		}
@@ -288,36 +293,34 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
 			<div className="settlement-modal">
 				<div className="settlement-header">
 					<h2>Record Settlement</h2>
-					<button className="close-button" onClick={onClose}>
-						&times;
-					</button>
+					<button className="close-button" onClick={onClose}>&times;</button>
 				</div>
 
-				<div className="tenant-selection">
-					<select
-						value={selectedTenantId}
-						onChange={(e) => {
-							const newTenantId = e.target.value;
-							if (!newTenantId) {
-								resetForm();
-							}
-							setSelectedTenantId(newTenantId);
-						}}
-						required
-					>
-						<option value="">Choose a tenant</option>
-						{availableTenants.map((tenant) => (
-							<option key={tenant.id} value={tenant.id}>
-								{tenant.full_name}
-							</option>
-						))}
-					</select>
-				</div>
+				<form onSubmit={handleSubmit}>
+					<div className="tenant-selection">
+						<select
+							value={selectedTenantId}
+							onChange={(e) => {
+								const newTenantId = e.target.value;
+								if (!newTenantId) {
+									resetForm();
+								}
+								setSelectedTenantId(newTenantId);
+							}}
+							required
+						>
+							<option value="">Choose a tenant</option>
+							{availableTenants.map((tenant) => (
+								<option key={tenant.id} value={tenant.id}>
+									{tenant.full_name}
+								</option>
+							))}
+						</select>
+					</div>
 
-				{selectedTenant && (
-					<div className="settlement-content">
-						<div className="settlement-main">
-							<form>
+					{selectedTenant && (
+						<div className="settlement-content">
+							<div className="settlement-main">
 								{previousSettlements.length > 0 && (
 									<div className="detail-row info">
 										<p className="info-text">
@@ -391,61 +394,55 @@ const RecordSettlementModal: React.FC<RecordSettlementModalProps> = ({ onClose, 
 										</p>
 									</div>
 								)}
-							</form>
-						</div>
-
-						<div className="settlement-sidebar">
-							<div className="bill-summary-header">
-								<h3>Pending Bills</h3>
-								<span className="bill-count">
-									{pendingBills.length} bills
-								</span>
 							</div>
 
-							<div className="bills-list">
-								{pendingBills.map((bill) => (
-									<div key={bill.id} className="bill-item">
-										<div className="bill-date">
-											{new Date(
-												bill.created_at
-											).toLocaleDateString()}
-										</div>
-										<div className="bill-details">
-											<span className="bill-amount">
-												{formatCurrency(bill.amount)}
-											</span>
+							<div className="settlement-sidebar">
+								<div className="bill-summary-header">
+									<h3>Pending Bills</h3>
+									<span className="bill-count">
+										{pendingBills.length} bills
+									</span>
+								</div>
 
-											<span className="bill-pending">
-												{formatCurrency(
-													bill.amount -
-														(bill.paid_amount || 0)
-												)}
-											</span>
+								<div className="bills-list">
+									{pendingBills.map((bill) => (
+										<div key={bill.id} className="bill-item">
+											<div className="bill-date">
+												{new Date(
+													bill.created_at
+												).toLocaleDateString()}
+											</div>
+											<div className="bill-details">
+												<span className="bill-amount">
+													{formatCurrency(bill.amount)}
+												</span>
+
+												<span className="bill-pending">
+													{formatCurrency(
+														bill.pending_amount || 0
+													)}
+												</span>
+											</div>
 										</div>
-									</div>
-								))}
+									))}
+								</div>
 							</div>
 						</div>
+					)}
+
+					<div className="form-actions">
+						<button type="button" className="btn-secondary" onClick={onClose}>
+							Cancel
+						</button>
+						<button
+							type="submit"
+							className="btn-primary"
+							disabled={loading || !selectedTenant || isSubmitting}
+						>
+							{loading ? 'Processing...' : 'Confirm Settlement'}
+						</button>
 					</div>
-				)}
-
-				<div className="form-actions">
-					<button
-						type="button"
-						className="btn-secondary"
-						onClick={onClose}
-					>
-						Cancel
-					</button>
-					<button
-						type="submit"
-						className="btn-primary"
-						disabled={loading || !selectedTenant || isSubmitting}
-						onClick={handleSubmit}
-					>
-						{loading ? 'Processing...' : 'Confirm Settlement'}
-					</button>
-				</div>
+				</form>
 			</div>
 		</div>
 	);
