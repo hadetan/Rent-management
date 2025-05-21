@@ -231,7 +231,7 @@
 }
 
 .btn-view {
-	background: #000;
+	background: #00aeff;
 	color: white;
 	border: none;
 	padding: 4px 12px;
@@ -241,7 +241,7 @@
 }
 
 .btn-view:hover {
-	background: #4b4b4b;
+	background: #008ecf;
 }
 
 /* Add smooth scrolling to the whole page */
@@ -290,19 +290,19 @@ html {
 }
 
 .tab-button.active {
-	background: #000;
+	background: #00aeff;
 	color: white;
 }
 
 .tab-button:not(.active) {
-	border: 2px solid #000; /* Blue border for inactive state */
-	color: #000; /* Blue text color to match */
+	border: 2px solid #00aeff; /* Blue border for inactive state */
+	color: #00aeff; /* Blue text color to match */
 	background: white;
 }
 
 .tab-button:hover:not(.active) {
-	background: #4b4b4b; /* Light blue hover effect */
-	color: white;
+	background: #008dcf11;
+	/* color: white; */
 }
 
 .tab-content {

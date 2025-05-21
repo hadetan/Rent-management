@@ -55,7 +55,7 @@ function getReceiptStyles() {
       max-width: 800px;
       margin: 0 auto;
       padding: 40px;
-      border: 2px solid #000;
+      border: 2px solid #00aeff;
       position: relative;
     }
 
@@ -63,7 +63,7 @@ function getReceiptStyles() {
       text-align: center;
       margin-bottom: 40px;
       padding-bottom: 20px;
-      border-bottom: 2px solid #000;
+      border-bottom: 2px solid #00aeff;
       position: relative;
     }
 
@@ -83,7 +83,7 @@ function getReceiptStyles() {
 
     .receipt-no {
       font-size: 14px;
-      color: #000;
+      color: #00aeff;
       letter-spacing: 1px;
     }
 
@@ -121,7 +121,7 @@ function getReceiptStyles() {
     }
 
     .signature-line {
-      border-top: 1px solid #000;
+      border-top: 1px solid #00aeff;
       margin-bottom: 5px;
     }
 
@@ -136,7 +136,7 @@ function getReceiptStyles() {
       right: 0;
       text-align: center;
       font-size: 12px;
-      color: #000;
+      color: #00aeff;
       padding-top: 20px;
       border-top: 1px dashed #ccc;
       margin: 0 40px;
@@ -181,7 +181,7 @@ function getReceiptStyles() {
       .company-info {
         position: fixed;
         bottom: 30px;
-        border-top: 1px dashed #000;
+        border-top: 1px dashed #00aeff;
       }
     }
   `;

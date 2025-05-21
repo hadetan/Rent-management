@@ -12,7 +12,7 @@ body {
 }
 
 .btn-primary {
-  background: #000;
+  background: #00aeff;
   color: white;
   border: none;
   padding: 8px 16px;
@@ -22,19 +22,19 @@ body {
 
 .btn-secondary {
   background: #ffffff;
-  border: 1px solid #6c757d;
-  color: black;
+  border: 1px solid #00aeff;
+  color: #00aeff;
   padding: 8px 16px;
   border-radius: 4px;
   cursor: pointer;
 }
 
 .btn-secondary:hover {
-  background: #dedede;
+  background: #009ae216;
 }
 
 .btn-edit {
-  background: #000;
+  background: #00aeff;
   color: white;
   border: none;
   padding: 4px 8px;

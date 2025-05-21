@@ -22,13 +22,13 @@
 }
 
 .nav-item:hover {
-  background: #f8f9fa;
+  background: #008dcf11;
 }
 
 .nav-item.active {
-  background: #e9ecef;
-  color: #000;
-  border-left: 3px solid #000;
+  background: #008dcf11;
+  color: #00aeff;
+  border-left: 3px solid #00aeff;
 }
 
 .nav-item i {
@@ -77,6 +77,6 @@
 
   .nav-item.active {
     border-left: none;
-    border-top: 3px solid #000;
+    border-top: 3px solid #00aeff;
   }
 }

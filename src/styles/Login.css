@@ -49,14 +49,14 @@
 
 .form-group input:focus {
   outline: none;
-  border-color: #4285f4;
+  border-color: #00aeff;
   box-shadow: 0 0 0 2px rgba(66,133,244,0.1);
 }
 
 .login-container .btn-primary {
   width: 100%;
   padding: 10px;
-  background: #4285f4;
+  background: #00aeff;
   color: white;
   border: none;
   border-radius: 4px;
@@ -65,7 +65,7 @@
 }
 
 .btn-primary:hover {
-  background: #4b4b4b;
+  background: #008ecf;
 }
 
 .btn-primary:disabled {
@@ -82,7 +82,7 @@
   padding: 12px 24px;
   border: none;
   border-radius: 4px;
-  background: #4285f4;
+  background: #008ecf;
   color: white;
   font-size: 16px;
   cursor: pointer;
