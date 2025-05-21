@@ -76,13 +76,13 @@ const Payments: React.FC = () => {
   return (
     <div className="payments-page">
       {isRefetching && (
-        <div className="refetch-indicator">Updating...</div>
+        <LoadingSpinner />
       )}
       <div className="header-actions">
         <div className="tabs-container">
           <button 
             className={`tab-button ${activeTab === 'payments' ? 'active' : ''}`}
-            onClick={() => handleTabChange('payments')}
+            onClick={async () => {handleTabChange('payments'); await refetchPayments();}}
           >
             Payments
           </button>
