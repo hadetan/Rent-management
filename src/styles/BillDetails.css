@@ -84,7 +84,6 @@
 	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); /* 2:1 ratio */
 	gap: 24px;
 	height: calc(100vh - 120px); /* Full height minus header and padding */
-	padding: 16px;
 	padding-top: 0;
 }
 
@@ -108,7 +107,6 @@
 	gap: 20px;
 	overflow-y: auto;
 	height: 100%;
-	padding-right: 8px;
 }
 
 .detail-card {
