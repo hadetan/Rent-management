@@ -37,6 +37,10 @@ const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
     }
   };
 
+  const handleGuideClick = () => {
+    navigate('/guide');
+  };
+
   return (
     <nav className="navbar">
       <div className="navbar-left">
@@ -51,6 +55,23 @@ const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
       </div>
       
       <div className="navbar-right">
+        <button
+          className="navbar-help-btn"
+          title="Help & Guide"
+          onClick={handleGuideClick}
+          style={{
+            background: 'none',
+            border: 'none',
+            fontSize: '1.7em',
+            color: '#007bff',
+            cursor: 'pointer',
+            marginRight: '18px',
+            marginLeft: '8px',
+            verticalAlign: 'middle'
+          }}
+        >
+          ?
+        </button>
         <button className="btn-secondary" onClick={handleSignOut}>
           Sign Out
         </button>

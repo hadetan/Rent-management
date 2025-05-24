@@ -14,6 +14,7 @@ import TenantDetails from './pages/TenantDetails.tsx';
 import TenantSettlementsPage from './pages/TenantSettlementsPage.tsx';
 import BillDetailsPage from './pages/BillDetailsPage.tsx';
 import PaymentDetailsPage from './pages/PaymentDetailsPage.tsx';
+import Guide from './pages/Guide.tsx';
 import './App.css';
 import './styles/shared/StatusBadges.css';
 
@@ -35,6 +36,7 @@ function App() {
               <Route path="/bills/:id" element={<BillDetailsPage />} />
               <Route path="/payments/:id" element={<PaymentDetailsPage />} />
               <Route path="/settlements" element={<Payments />} />
+              <Route path="/guide" element={<Guide />} />
             </Route>
           </Routes>
         </BrowserRouter>
