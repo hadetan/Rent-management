@@ -1,20 +1,25 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import '../../styles/Sidebar.css';
+import { MdDashboard } from 'react-icons/md';
+import { FaHouseChimney } from 'react-icons/fa6';
+import { IoPersonSharp } from 'react-icons/io5';
+import { RiBillFill } from 'react-icons/ri';
+import { MdPayments } from 'react-icons/md';
 
 interface SidebarProps {
   isOpen: boolean;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ isOpen }) => {
-  const menuItems = [
-    { path: '/', icon: 'fas fa-chart-line', label: 'Dashboard' },
-    { path: '/properties', icon: 'fas fa-building', label: 'Properties' },
-    { path: '/tenants', icon: 'fas fa-users', label: 'Tenants' },
-    { path: '/bills', icon: 'fas fa-file-invoice', label: 'Bills' },
-    { path: '/payments', icon: 'fas fa-money-bill', label: 'Payments' }
-  ];
+const menuItems = [
+  { path: '/', icon: <MdDashboard size={24} />, label: 'Dashboard' },
+  { path: '/properties', icon: <FaHouseChimney size={22} />, label: 'Properties' },
+  { path: '/tenants', icon: <IoPersonSharp size={23} />, label: 'Tenants' },
+  { path: '/bills', icon: <RiBillFill size={23} />, label: 'Bills' },
+  { path: '/payments', icon: <MdPayments size={24} />, label: 'Payments' }
+];
 
+const Sidebar: React.FC<SidebarProps> = ({ isOpen }) => {
   const isMobile = window.innerWidth <= 768;
 
   return (
@@ -24,16 +29,16 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen }) => {
           <NavLink
             key={item.path}
             to={item.path}
-            className={({ isActive }) => 
+            className={({ isActive }) =>
               `nav-item ${isActive ? 'active' : ''}`
             }
             onClick={(e) => {
               if (isMobile) {
-                e.stopPropagation(); // Prevent menu from closing on mobile
+                e.stopPropagation();
               }
             }}
           >
-            <i className={item.icon}></i>
+            <span className="nav-icon">{item.icon}</span>
             <span className="nav-label">{item.label}</span>
           </NavLink>
         ))}
