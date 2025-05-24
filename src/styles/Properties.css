@@ -9,6 +9,17 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
+  position: sticky;
+	top: 60px; /* This accounts for the navbar height */
+	z-index: 98;
+  background-color: rgba(
+		255,
+		255,
+		255,
+		0.74
+	) !important; /* Semi-transparent background */
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px); /* Safari support */
 }
 
 .property-list {

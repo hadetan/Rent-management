@@ -42,7 +42,7 @@ const Tenants = () => {
 
   return (
     <div className="tenants-page">
-      <div className="tenants-header">
+      <div className="tenants-header tenant-group">
         <h1>Tenants</h1>
         <button className="btn-primary" onClick={handleAddNew}>
           Add New Tenant

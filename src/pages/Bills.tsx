@@ -24,7 +24,7 @@ const Bills: React.FC = () => {
 
   return (
     <div className="bills-page">
-      <div className="bills-header">
+      <div className="bills-header bill-filters">
         <h1>Bills</h1>
         <button className="btn-primary" onClick={() => setIsFormOpen(true)}>
           Create Bill

@@ -44,7 +44,7 @@ const Properties = () => {
 
   return (
     <div className="properties-page">
-      <div className="properties-header">
+      <div className="properties-header tenant-group">
         <h1>Properties</h1>
         <button className="btn-primary" onClick={handleAddNew}>
           Add New Property

@@ -35,9 +35,19 @@
 	align-items: center;
 	margin-bottom: 20px;
 	padding: 20px;
-	background: white;
 	border-radius: 8px;
 	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+	position: sticky;
+	top: 60px; /* This accounts for the navbar height */
+	z-index: 98;
+  background-color: rgba(
+		255,
+		255,
+		255,
+		0.74
+	) !important; /* Semi-transparent background */
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px); /* Safari support */
 }
 
 @media (max-width: 768px) {
