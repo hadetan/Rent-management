@@ -15,6 +15,11 @@
   transition: margin-left 0.3s ease;
   padding: 20px;
   background: #f8f9fa;
+  /* background-image: url('/Leonardo.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed; */
   min-height: calc(100vh - 60px);
 }
 

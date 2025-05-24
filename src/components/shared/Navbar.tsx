@@ -51,7 +51,6 @@ const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
       </div>
       
       <div className="navbar-right">
-        <span className="user-email">{user?.email}</span>
         <button className="btn-secondary" onClick={handleSignOut}>
           Sign Out
         </button>
