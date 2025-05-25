@@ -13,13 +13,13 @@
   flex: 1;
   margin-left: 250px;
   transition: margin-left 0.3s ease;
-  padding: 20px;
   background-color: #f8f9fa;
   background-image: 
     radial-gradient(circle at 15% 25%, rgba(255, 192, 203, 0.12) 0%, transparent 45%),
     radial-gradient(circle at 85% 45%, rgba(148, 112, 219, 0.089) 0%, transparent 50%),
     radial-gradient(circle at 35% 75%, rgba(173, 216, 230, 0.09) 0%, transparent 40%),
-    radial-gradient(circle at 75% 85%, rgba(221, 160, 221, 0.020) 0%, transparent 45%);
+    radial-gradient(circle at 75% 85%, rgba(221, 160, 221, 0.020) 0%, transparent 45%),
+    radial-gradient(circle at 85% 100%, rgba(206, 171, 198, 0.137) 0%, transparent 45%);
   background-size: 100% 100%;
   background-position: center;
   background-repeat: no-repeat;

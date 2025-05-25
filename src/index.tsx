@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App.tsx';
+import * as serviceWorkerRegistration from './serviceWorkerRegistration.ts';
 
 
 const root = ReactDOM.createRoot(
@@ -12,3 +13,12 @@ root.render(
     <App />
   </React.StrictMode>
 );
+
+serviceWorkerRegistration.register({
+	onUpdate: (registration) => {
+		if (registration.waiting) {
+			registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+			window.location.reload();
+		}
+	},
+});
