@@ -97,14 +97,14 @@ const Guide: React.FC = () => (
           </ul>
         </li>
         <li>
-          The <span style={highlight}>Deboard</span> button appears in the tenant list and tenant details page when eligible.
+          The <span style={highlight}>Deboard</span> button appears in the tenant list when eligible.
         </li>
       </ul>
 
       <div className="guide-section-title" style={sectionTitle}>Tenant Documents</div>
       <ul style={ulStyle}>
         <li>
-          You can <span style={highlight}>upload and manage documents</span> (Aadhar, PAN, Rental Agreement, Police Verification, etc.) for each tenant from their profile page.
+          You can <span style={highlight}>upload and manage documents</span> (Aadhar, PAN, Rental Agreement, Police Verification, etc.) for each tenant from their profile and edit page.
         </li>
         <li>
           Documents are securely stored and can be viewed or deleted anytime.
@@ -118,7 +118,7 @@ const Guide: React.FC = () => (
           <ul style={ulStyle}>
             <li>All pending bills are <span style={highlight}>marked as paid</span> (even if not fully paid).</li>
             <li>
-              If the <span style={highlight}>additional payment</span> is less than the total due, the remaining amount is recorded as a <b>loss</b> in the settlement notes.
+              If the <span style={highlight}>additional payment</span> is less than the total due, the remaining amount is recorded as a <b>loss</b> in the settlement notes and outstanding.
             </li>
             <li>
               The tenant's status is set to <span style={highlight}>Inactive</span> and the property is marked as <span style={highlight}>Vacant</span>.
