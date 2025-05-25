@@ -1,6 +1,6 @@
 {
-    "short_name": "Axpoze",
-    "name": "Axpoze - Money Management App",
+    "short_name": "Rental Management",
+    "name": "Rental Management - A system to manage your rental properties",
     "icons": [
       {
         "src": "icon.png",
