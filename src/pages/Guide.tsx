@@ -3,7 +3,7 @@ import React from 'react';
 const guideStyle: React.CSSProperties = {
   maxWidth: 800,
   margin: '40px auto',
-  background: '#fff',
+  background: 'rgba(255, 255, 255, 0.5)',
   borderRadius: 12,
   boxShadow: '0 4px 24px rgba(0,0,0,0.08)',
   padding: '32px 28px',
@@ -40,9 +40,9 @@ const Guide: React.FC = () => (
       {`
         @media (max-width: 600px) {
           .guide-root {
-            padding: 12px 2vw !important;
+            padding: 12px 5vw !important;
             font-size: 1em !important;
-            border-radius: 0 !important;
+            border-radius: 12 !important;
             box-shadow: none !important;
             margin: 0 !important;
             max-width: 100vw !important;
