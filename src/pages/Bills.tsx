@@ -8,8 +8,11 @@ import '../styles/Bills.css';
 
 const Bills: React.FC = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [selectedMonth, setSelectedMonth] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
+  const [dateRange, setDateRange] = useState({
+    from: '',
+    to: ''
+  });
   const { bills, loading, error, updateBill, refresh } = useBills();
 
   const handleFormClose = async (shouldRefresh: boolean = false) => {
@@ -19,6 +22,29 @@ const Bills: React.FC = () => {
     }
   };
 
+  const handleDateChange = (field: 'from' | 'to') => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newValue = e.target.value;
+    
+    setDateRange(prev => {
+      // If setting 'from' date and 'to' date exists but is earlier than new 'from' date
+      if (field === 'from' && prev.to && prev.to < newValue) {
+        return {
+          from: newValue,
+          to: newValue // Reset 'to' date to match 'from' date
+        };
+      }
+      return {
+        ...prev,
+        [field]: newValue
+      };
+    });
+  };
+
+  const handleClearFilters = () => {
+    setDateRange({ from: '', to: '' });
+    setSelectedStatus('all');
+  };
+  
   if (loading) return <LoadingSpinner />;
   if (error) return <ErrorMessage message={error.message} />;
 
@@ -32,26 +58,37 @@ const Bills: React.FC = () => {
       </div>
 
       <div className="bill-filters">
+        <div className="filters-header">
+          <h3>Filter Bills</h3>
+          {(dateRange.from || dateRange.to || selectedStatus !== 'all') && (
+            <button 
+              className="clear-filters-btn" 
+              onClick={handleClearFilters}
+              title="Clear filters"
+            >
+              ×
+            </button>
+          )}
+        </div>
+
         <div className="filter-group">
-          <label>Filter by Month:</label>
-          <select
-            value={selectedMonth}
-            onChange={(e) => setSelectedMonth(e.target.value)}
-          >
-            <option value="all">All Months</option>
-            <option value="1">January</option>
-            <option value="2">February</option>
-            <option value="3">March</option>
-            <option value="4">April</option>
-            <option value="5">May</option>
-            <option value="6">June</option>
-            <option value="7">July</option>
-            <option value="8">August</option>
-            <option value="9">September</option>
-            <option value="10">October</option>
-            <option value="11">November</option>
-            <option value="12">December</option>
-          </select>
+          <label>From Date:</label>
+          <input
+            type="date"
+            value={dateRange.from}
+            onChange={handleDateChange('from')}
+          />
+        </div>
+
+        <div className="filter-group">
+          <label>To Date:</label>
+          <input
+            type="date"
+            value={dateRange.to}
+            min={dateRange.from || undefined}
+            onChange={handleDateChange('to')}
+            disabled={!dateRange.from} // Disable until 'from' date is selected
+          />
         </div>
 
         <div className="filter-group">
@@ -73,7 +110,7 @@ const Bills: React.FC = () => {
         bills={bills}
         onUpdate={updateBill}
         onRefresh={refresh}
-        monthFilter={selectedMonth}
+        dateRange={dateRange}
         statusFilter={selectedStatus}
       />
 

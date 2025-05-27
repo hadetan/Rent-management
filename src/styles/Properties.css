@@ -107,8 +107,8 @@
   padding: 30px;
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  width: 90%;
-  max-width: 600px;
+  width: 85%;
+  max-width: 800px;
   position: relative;  /* Added this */
   max-height: 90vh;   /* Added this */
   overflow-y: auto;   /* Added this */

@@ -166,8 +166,8 @@
 	padding: 20px;
 	border-radius: 8px;
 	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-	width: 95%;
-	max-width: 500px;
+	width: 85%;
+	max-width: 800px;
 	max-height: 85vh;
 	overflow-y: auto;
 	margin: 0;
@@ -520,26 +520,5 @@ html {
   .btn-view {
     width: 100%;
     text-align: center;
-  }
-}
-
-/* Remove existing modal styles */
-.payment-form {
-  composes: modal-container;
-  max-width: 500px;
-}
-
-.payment-header {
-  composes: modal-header;
-}
-
-.form-actions {
-  composes: modal-footer;
-}
-
-@media (max-width: 768px) {
-  .payment-form {
-    width: 95%;
-    padding: 16px;
   }
 }

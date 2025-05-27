@@ -1,6 +1,5 @@
 .payment-details-page {
   padding: 16px;
-  padding-top: 0; /* Remove top padding to avoid gap with sticky header */
 }
 
 .page-header {
@@ -13,12 +12,18 @@
   padding: 20px;
   border-radius: 8px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  /* margin: 0; */
   margin-bottom: 24px;
+  /* margin-top: 24px; */
   display: flex;
   align-items: center;
   gap: 20px;
   /* justify-content: space-between; */
   border: 1px solid rgba(255, 255, 255, 0.3); /* Subtle border */
+}
+
+.page-header h1 {
+  font-size: 1.5rem;
 }
 
 .page-header.sticky {
@@ -61,7 +66,7 @@
   border-radius: 8px;
   padding: 20px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  height: fit-content; /* Adjust height based on content */
+  height: 100%; /* Adjust height based on content */
   overflow: visible; /* Remove scroll */
   min-width: 0; /* Prevent overflow on small screens */
 }
@@ -215,7 +220,7 @@
 }
 
 /* Use BillDetails layout for desktop */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) {  
   .payment-details-page .bill-details-page {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); /* 2:1 ratio */
@@ -252,5 +257,11 @@
   /* Override mobile-specific styles */
   .payment-details-page .details-grid {
     display: contents;
+  }
+}
+
+@media (max-width: 728px) {
+  .payment-details-page {
+    padding: 0;
   }
 }

@@ -92,7 +92,7 @@ const TenantList: React.FC<TenantListProps> = ({
                 
                 <div className="tenant-details">
                   <p>📞 {formatPhoneNumber(tenant.phone)}</p>
-                  <p>📧 {tenant.email}</p>
+                  <p>📧 {tenant.email || <span className="not-provided">Not provided</span>}</p>
                   {renderPropertyInfo(tenant)}
                   {tenant.status === 'Active' && (
                     <>
@@ -153,7 +153,7 @@ const TenantList: React.FC<TenantListProps> = ({
                 
                 <div className="tenant-details">
                   <p>📞 {formatPhoneNumber(tenant.phone)}</p>
-                  <p>📧 {tenant.email}</p>
+                  <p>📧 {tenant.email || <span className="not-provided">Not provided</span>}</p>
                   {renderPropertyInfo(tenant)}
                   {tenant.status === 'Active' && (
                     <>

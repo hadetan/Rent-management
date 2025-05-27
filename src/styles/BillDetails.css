@@ -11,6 +11,7 @@
 	backdrop-filter: blur(8px);
 	-webkit-backdrop-filter: blur(8px); /* Safari support */
 	padding: 20px;
+	/* margin: 16px;  */
 	border-radius: 8px;
 	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 	margin-bottom: 24px;
@@ -79,12 +80,18 @@
 	background-color: #dc2626;
 }
 
+.details-bill {
+	padding: 16px;
+}
+
 .bill-details-page {
 	display: grid;
-	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); /* 2:1 ratio */
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); 
 	gap: 24px;
-	height: calc(100vh - 120px); /* Full height minus header and padding */
+	height: calc(100vh - 120px);
 	padding-top: 0;
+	/* margin: 16px; */
+	/* padding: 16px; */
 }
 
 /* Left side - History sections */
@@ -143,10 +150,17 @@
 
 /* Mobile layout */
 @media (max-width: 1024px) {
+	.details-bill {
+		padding: 0;
+	}
+	.page-header {
+		margin: 0;
+	}
 	.bill-details-page {
 		display: flex;
 		flex-direction: column;
 		height: auto;
+		margin: 0;
 	}
 
 	.header-content h1 {
@@ -192,7 +206,7 @@
 	}
 
 	.btn-delete {
-    width: 100%;
+    	width: 100%;
 		padding: 6px 12px;
 		font-size: 0.85rem;
 	}

@@ -84,9 +84,30 @@ export const propertyService = {
   },
 
   async updateProperty(id: string, propertyData: PropertyFormData) {
+    // First get current property status
+    const { data: currentProperty, error: fetchError } = await supabase
+      .from('properties')
+      .select('status, tenants!inner(id, status)')
+      .eq('id', id)
+      .single();
+
+    if (fetchError) {
+      throw new Error(`Error fetching property: ${fetchError.message}`);
+    }
+
+    // If property has active tenant, preserve Rented status
+    const shouldPreserveStatus = currentProperty?.tenants?.some(
+      (t: any) => t.status === 'Active'
+    );
+
+    const finalData = {
+      ...propertyData,
+      status: shouldPreserveStatus ? 'Rented' : propertyData.status
+    };
+
     const { data, error } = await supabase
       .from('properties')
-      .update(propertyData)
+      .update(finalData)
       .eq('id', id)
       .select()
       .single();

@@ -123,6 +123,7 @@ const BillDetailsPage = () => {
 
   return (
     <>
+    <div className='details-bill'>
     <div className="page-header">
         <button className="btn-back" onClick={() => navigate('/bills')}>
           <span className="back-icon">←</span>
@@ -255,7 +256,7 @@ const BillDetailsPage = () => {
           <div className="detail-content">
             <p><strong>Name:</strong> {billDetails.tenant.full_name}</p>
             <p><strong>Phone:</strong> {formatPhoneNumber(billDetails.tenant.phone)}</p>
-            <p><strong>Email:</strong> {billDetails.tenant.email}</p>
+            <p><strong>Email:</strong> {billDetails.tenant.email || <span className="not-provided">Not provided</span>}</p>
             <p><strong>Monthly Rent:</strong> {formatCurrency(billDetails.tenant.monthly_rent)}</p>
             <p><strong>Security Deposit:</strong> {formatCurrency(billDetails.tenant.security_deposit)}</p>
             <p><strong>Payment Due Date:</strong> {getOrdinalSuffix(billDetails.tenant.payment_due_date)} of every month</p>
@@ -273,6 +274,7 @@ const BillDetailsPage = () => {
           </div>
         </div>
       </div>
+    </div>
     </div>
 
     <ConfirmationModal

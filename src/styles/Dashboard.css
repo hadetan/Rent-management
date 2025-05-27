@@ -216,6 +216,16 @@
 .settlements-table {
   width: 100%;
   overflow-x: auto;
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.settlements-table h3 {
+  margin: 0 0 20px 0;
+  color: #333;
+  font-size: 1.2em;
 }
 
 .settlements-table table {
@@ -299,7 +309,71 @@
   border-top: 1px solid #eee;
 }
 
+/* Payment History Mobile Styles */
+.desktop-only {
+  display: none;
+}
+
+.mobile-only {
+  display: none;
+}
+
+.payment-cards {
+  display: flex;
+  flex-direction: column;
+}
+
+.payment-card {
+  background: #f8fafc;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+.payment-card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.payment-date {
+  color: #4a5568;
+  font-size: 0.9rem;
+}
+
+.payment-amount {
+  font-weight: 500;
+  color: #2d3748;
+}
+
+.payment-mode {
+  color: #718096;
+  font-size: 0.85rem;
+}
+
+/* Responsive breakpoints */
+@media (min-width: 769px) {
+  .desktop-only {
+    display: table;
+  }
+  .mobile-only {
+    display: none;
+  }
+}
+
 @media (max-width: 768px) {
+  .desktop-only {
+    display: none;
+  }
+  .mobile-only {
+    display: block;
+  }
+  
+  .payment-history-wrapper {
+    margin-top: 12px;
+  }
+
   .stats-grid {
     grid-template-columns: repeat(2, 1fr); /* Show 2 cards per row */
     gap: 10px; /* Reduce gap */
@@ -360,11 +434,70 @@
 
   .settlements-table {
     font-size: 0.9em;
+    padding: 16px;
   }
   
   .settlements-table th,
   .settlements-table td {
     padding: 8px;
+  }
+  
+  .settlements-table table {
+    display: none;
+  }
+
+  .settlement-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .settlement-card {
+    background: #f8f9fa;
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #eee;
+    margin-bottom: 12px;
+  }
+
+  .settlement-card-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .settlement-card-name {
+    font-weight: 500;
+    color: #333;
+  }
+
+  .settlement-card-date {
+    color: #666;
+    font-size: 0.9em;
+  }
+
+  .settlement-card-details {
+    font-size: 0.9em;
+    color: #666;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .settlement-card-amount {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #eee;
+    font-weight: 500;
+    color: #dc3545;
+  }
+
+  .settlements-table .desktop-only {
+    display: none !important;  /* Force hide table on mobile */
+  }
+  
+  .settlements-table .mobile-only {
+    display: block;  /* Ensure cards are shown */
   }
 }
 

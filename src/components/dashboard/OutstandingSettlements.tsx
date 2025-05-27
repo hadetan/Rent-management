@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { tenantService } from '../../services/tenantService.ts';
-import { formatCurrency, formatDate } from '../../utils/formatters.ts';
+import { formatCurrency, formatDate, formatPhoneNumber } from '../../utils/formatters.ts';
 
 const OutstandingSettlements: React.FC = () => {
   const [settlements, setSettlements] = useState<any[]>([]);
@@ -37,8 +37,8 @@ const OutstandingSettlements: React.FC = () => {
   return (
     <div className="dashboard-card outstanding-settlements">
       <div className="settlements-table">
-      <h3>Recent Outstanding Settlements</h3>
-        <table>
+        <h3>Recent Outstanding Settlements</h3>
+        <table className="desktop-only">
           <thead>
             <tr>
               <th>Tenant</th>
@@ -54,7 +54,7 @@ const OutstandingSettlements: React.FC = () => {
                 <td>{settlement.tenant.full_name}</td>
                 <td>{settlement.property.name}</td>
                 <td>
-                  {settlement.tenant.phone}<br />
+                  {formatPhoneNumber(settlement.tenant.phone)}<br />
                   {settlement.tenant.email}
                 </td>
                 <td>{formatDate(settlement.settlement_date)}</td>
@@ -63,6 +63,25 @@ const OutstandingSettlements: React.FC = () => {
             ))}
           </tbody>
         </table>
+
+        <div className="settlement-cards mobile-only">
+          {settlements.map((settlement) => (
+            <div key={settlement.id} className="settlement-card">
+              <div className="settlement-card-header">
+                <span className="settlement-card-name">{settlement.tenant.full_name}</span>
+                <span className="settlement-card-date">{formatDate(settlement.settlement_date)}</span>
+              </div>
+              <div className="settlement-card-details">
+                <span>{settlement.property.name}</span>
+                <span>{formatPhoneNumber(settlement.tenant.phone)}</span>
+                <span>{settlement.tenant.email}</span>
+              </div>
+              <div className="settlement-card-amount">
+                Outstanding: {formatCurrency(settlement.outstanding_amount)}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

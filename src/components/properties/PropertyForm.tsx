@@ -19,10 +19,20 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
     area: property?.area || '',  // Change initial value from 0 to empty string
     planned_rent: property?.planned_rent || '', // Change initial value from 0 to empty string
     amenities: property?.amenities || [],
-    status: 'Vacant' as PropertyStatus, // Always set to Vacant for new properties
+    status: property?.status || 'Vacant' as PropertyStatus, // Keep existing status if editing
     date_added: property?.date_added || new Date().toISOString().split('T')[0],
     notes: property?.notes || ''
   });
+
+  // Prevent status changes if property has active tenant
+  useEffect(() => {
+    if (property?.tenant?.status === 'Active') {
+      setFormData(prev => ({
+        ...prev,
+        status: 'Rented'
+      }));
+    }
+  }, [property]);
 
   const amenitiesList = [
     'Air Conditioning',
@@ -78,7 +88,7 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
     const value = e.target.value;
     if (field === 'area') {
       // Only allow up to 4 digits for area
-      if (value === '' || (/^\d*$/.test(value) && value.length <= 4)) {
+      if (value === '' || (/^\d*$/.test(value) && value.length <= 10)) {
         setFormData({ 
           ...formData, 
           [field]: value === '' ? '' : parseInt(value)

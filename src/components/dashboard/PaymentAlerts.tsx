@@ -118,7 +118,7 @@ const Alerts: React.FC<AlertsProps> = ({ paymentAlerts, leaseAlerts }) => {
             </div>
             <div className="alert-footer">
               <button 
-                className="btn-outline"
+                className="btn-secondary"
                 onClick={() => navigate(`/tenants/${lease.tenant_id}`)}
               >
                 View Details

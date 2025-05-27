@@ -158,8 +158,8 @@
   padding: 30px;
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  width: 90%;
-  max-width: 600px;
+  width: 85%;
+  max-width: 800px;
   max-height: calc(100vh - 40px); /* Account for modal padding */
   overflow-y: auto;
   -webkit-overflow-scrolling: touch; /* Smooth scroll on iOS */

@@ -139,13 +139,28 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
     clearError('end_date');
   };
 
+  const handleMonthlyRentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    if (value === '' || /^\d*$/.test(value)) {
+      const numValue = Math.min(parseInt(value) || 0, AMOUNT_LIMIT);
+      setFormData(prev => ({
+        ...prev,
+        monthly_rent: numValue
+      }));
+      clearError('monthly_rent');
+    }
+  };
+
   const handleSecurityDepositChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseFloat(e.target.value) || 0;
-    setFormData(prev => ({
-      ...prev,
-      security_deposit: value
-    }));
-    clearError('security_deposit');
+    const value = e.target.value;
+    if (value === '' || /^\d*$/.test(value)) {
+      const numValue = Math.min(parseInt(value) || 0, AMOUNT_LIMIT);
+      setFormData(prev => ({
+        ...prev,
+        security_deposit: numValue
+      }));
+      clearError('security_deposit');
+    }
   };
 
   const handleNotesChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -354,14 +369,15 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
             </div>
 
             <div className="form-group">
-              <label>Monthly Rent *</label>
+              <label>Monthly Rent (₹) *</label>
               <input
-                type="number"
+                type="text"
                 value={formData.monthly_rent}
-                onChange={(e) => setFormData({ ...formData, monthly_rent: parseFloat(e.target.value) })}
-                required
-                min="0"
-                step="any"
+                onChange={handleMonthlyRentChange}
+                min="1"
+                max={AMOUNT_LIMIT}
+                disabled={!!tenant}
+                title={tenant ? "Monthly rent cannot be edited" : ""}
               />
               {formData.property_id && (
                 <span className="form-hint">
@@ -379,14 +395,14 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
             </div>
 
             <div className="form-group">
-              <label>Security Deposit *</label>
+              <label>Security Deposit (₹) *</label>
               <input
-                type="number"
-                value={formData.security_deposit || ''}
+                type="text"
+                value={formData.security_deposit}
                 onChange={handleSecurityDepositChange}
-                min="0"
-                step="any"
-                placeholder="Enter security deposit amount"
+                min="1"
+                disabled={!!tenant}
+                title={tenant ? "Security deposit cannot be edited" : ""}
               />
               <span className="form-hint">
                 Suggested: ₹{formData.monthly_rent.toLocaleString()} (monthly rent)

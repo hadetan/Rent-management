@@ -1,6 +1,5 @@
 .tenant-details-page {
   padding: 16px;
-  padding-top: 0; /* Remove top padding to avoid gap with sticky header */
 }
 
 .page-header {
@@ -102,6 +101,9 @@
 }
 
 @media (max-width: 768px) {
+  .tenant-details-page {
+    padding: 0;
+  }
   .details-grid {
     grid-template-columns: 1fr;
   }

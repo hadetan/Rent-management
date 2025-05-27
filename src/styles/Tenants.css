@@ -52,6 +52,12 @@
   margin: 5px 0;
 }
 
+.tenant-details .not-provided {
+  color: #999;
+  font-style: italic;
+  font-size: 0.95em;
+}
+
 .tenant-dates {
   display: flex;
   justify-content: space-between;

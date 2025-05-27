@@ -10,11 +10,14 @@ interface BillListProps {
   bills: Bill[];
   onUpdate: (id: string, status: Bill['status']) => Promise<void>;
   onRefresh: () => void;
-  monthFilter: string;
+  dateRange: {
+    from: string;
+    to: string;
+  };
   statusFilter: string;
 }
 
-const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, monthFilter, statusFilter }) => {
+const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, dateRange, statusFilter }) => {
   const navigate = useNavigate();
   const [showPaymentForm, setShowPaymentForm] = useState(false);
   const [selectedBill, setSelectedBill] = useState<Bill | null>(null);
@@ -33,13 +36,25 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, monthFi
   });
 
   const filteredBills = sortedBills.filter(bill => {
-    const billDate = new Date(bill.month);
-    const billMonth = (billDate.getMonth() + 1).toString();
+    const billDate = new Date(bill.created_at);
+    const fromDate = dateRange.from ? new Date(dateRange.from) : null;
+    const toDate = dateRange.to ? new Date(dateRange.to) : null;
     
-    const matchesMonth = monthFilter === 'all' || billMonth === monthFilter;
-    const matchesStatus = statusFilter === 'all' || bill.status === statusFilter;
-    
-    return matchesMonth && matchesStatus;
+    // Status filter
+    if (statusFilter !== 'all' && bill.status !== statusFilter) {
+      return false;
+    }
+
+    // Date range filter
+    if (fromDate && toDate) {
+      return billDate >= fromDate && billDate <= toDate;
+    } else if (fromDate) {
+      return billDate >= fromDate;
+    } else if (toDate) {
+      return billDate <= toDate;
+    }
+
+    return true;
   });
 
   const getStatusClass = (status: string) => {
