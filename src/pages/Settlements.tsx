@@ -14,6 +14,8 @@ const Settlements = () => {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [showRecordModal, setShowRecordModal] = useState(false);
+	const [currentPage, setCurrentPage] = useState(1);
+	const ITEMS_PER_PAGE = 10;
 
 	const refreshSettlements = async () => {
 		setLoading(true);
@@ -83,7 +85,17 @@ const Settlements = () => {
 	if (loading) return <LoadingSpinner />;
 	if (error) return <ErrorMessage message={error} />;
 
-	const groupedSettlements = groupSettlementsByTenant(settlements);
+	// Pagination logic
+	const paginatedSettlements = settlements.slice(
+		(currentPage - 1) * ITEMS_PER_PAGE,
+		currentPage * ITEMS_PER_PAGE
+	);
+
+	const totalPages = Math.ceil(settlements.length / ITEMS_PER_PAGE);
+
+	const handlePageChange = (page: number) => {
+		setCurrentPage(page);
+	};
 
 	return (
 		<div className='settlements-page'>
@@ -97,116 +109,130 @@ const Settlements = () => {
 				</button>
 			</div>
 
-			<div className='settlements-list'>
-				{Object.entries(groupedSettlements).map(
-					([tenantId, data]: [string, any]) => (
-						<div
-							key={tenantId}
-							className='tenant-settlements-group'
-						>
-							<div
-								className='tenant-header'
-								onClick={() => toggleTenant(tenantId)}
-							>
-								<div className='tenant-info'>
-									<h3>{data.tenant.full_name}</h3>
-									<div className='tenant-contact'>
-										<span>{data.tenant.phone}</span>
-										<span className='email'>
-											{data.tenant.email}
-										</span>
-									</div>
-								</div>
-								<div className='tenant-summary'>
-									<span className='settlement-count'>
-										{data.settlements.length} settlement
-										{data.settlements.length !== 1
-											? 's'
-											: ''}
+			<div className='settlements-container'>
+				{/* Desktop View */}
+				<table className='settlements-table desktop-only'>
+					<thead>
+						<tr>
+							<th>Date</th>
+							<th>Tenant</th>
+							<th>Property</th>
+							<th>Total Amount</th>
+							<th>Paid Amount</th>
+							<th>Outstanding</th>
+							<th>Status</th>
+							<th>Notes</th>
+						</tr>
+					</thead>
+					<tbody>
+						{paginatedSettlements.map((settlement) => (
+							<tr key={settlement.id}>
+								<td>
+									{formatDate(settlement.settlement_date)}
+								</td>
+								<td>{settlement.tenant.full_name}</td>
+								<td>{settlement.property.name}</td>
+								<td>
+									{formatCurrency(settlement.total_amount)}
+								</td>
+								<td className='amount-paid'>
+									{formatCurrency(settlement.paid_amount)}
+								</td>
+								<td className={`amount-pending`}>
+									{formatCurrency(settlement.outstanding_amount)}
+								</td>
+								<td>
+									<span
+										className={`status-badge ${getStatusClass(
+											settlement.status
+										)}`}
+									>
+										<span className='status-dot'></span>
+										{settlement.status}
 									</span>
-									<i
-										className={`fas fa-chevron-${
-											expandedTenants.has(tenantId)
-												? 'up'
-												: 'down'
-										}`}
-									/>
-								</div>
+								</td>
+								<td>
+									{settlement.settlement_notes || '-'}
+								</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+
+				{/* Mobile View */}
+				<div className='settlement-cards mobile-only'>
+					{paginatedSettlements.map((settlement) => (
+						<div key={settlement.id} className='settlement-card'>
+							<div className='settlement-card-header'>
+								<span className='settlement-card-name'>
+									{settlement.tenant.full_name}
+								</span>
+								<span className='settlement-card-date'>
+									{formatDate(settlement.settlement_date)}
+								</span>
 							</div>
-
-							{expandedTenants.has(tenantId) && (
-								<div className='settlements-table'>
-									<table>
-										<thead>
-											<tr>
-												<th>Date</th>
-												<th>Property</th>
-												<th>Total Amount</th>
-												<th>Paid Amount</th>
-												<th>Outstanding</th>
-												<th>Status</th>
-												<th>Notes</th>
-											</tr>
-										</thead>
-										<tbody>
-											{data.settlements.map(
-												(settlement: any) => (
-													<tr key={settlement.id}>
-														<td>
-															{formatDate(
-																settlement.settlement_date
-															)}
-														</td>
-														<td>
-															{
-																settlement
-																	.property
-																	.name
-															}
-														</td>
-														<td>
-															{formatCurrency(
-																settlement.total_amount
-															)}
-														</td>
-														<td className='amount-paid'>
-															{formatCurrency(
-																settlement.paid_amount
-															)}
-														</td>
-														{renderOutstandingCell(
-															settlement.outstanding_amount
-														)}
-														<td>
-															<span
-																className={`status-badge ${getStatusClass(
-																	settlement.status
-																)}`}
-															>
-																<span className='status-dot'></span>
-																{
-																	settlement.status
-																}
-															</span>
-														</td>
-														<td>
-															{settlement.settlement_notes ||
-																'-'}
-														</td>
-													</tr>
-												)
-											)}
-										</tbody>
-									</table>
+							<div className='settlement-card-details'>
+								<div className='settlement-detail-row'>
+									<label>Property:</label>
+									<span>{settlement.property.name}</span>
 								</div>
-							)}
+								<div className='settlement-detail-row'>
+									<label>Total Amount:</label>
+									<span>{formatCurrency(settlement.total_amount)}</span>
+								</div>
+								<div className='settlement-detail-row'>
+									<label>Paid:</label>
+									<span className='amount-paid'>
+										{formatCurrency(settlement.paid_amount)}
+									</span>
+								</div>
+								<div className='settlement-detail-row'>
+									<label>Outstanding:</label>
+									<span className='amount-pending'>
+										{formatCurrency(settlement.outstanding_amount)}
+									</span>
+								</div>
+								<div className='settlement-detail-row'>
+									<label>Status:</label>
+									<span
+										className={`status-badge ${getStatusClass(
+											settlement.status
+										)}`}
+									>
+										<span className='status-dot'></span>
+										{settlement.status}
+									</span>
+								</div>
+								{settlement.settlement_notes && (
+									<div className='settlement-notes'>
+										<label>Notes:</label>
+										<p>{settlement.settlement_notes}</p>
+									</div>
+								)}
+							</div>
 						</div>
-					)
-				)}
+					))}
+				</div>
 
-				{settlements.length === 0 && (
-					<div className='no-settlements'>
-						No outstanding settlements found
+				{settlements.length > ITEMS_PER_PAGE && (
+					<div className='pagination'>
+						<button
+							onClick={() => handlePageChange(currentPage - 1)}
+							disabled={currentPage === 1}
+							className='btn-secondary'
+						>
+							Previous
+						</button>
+						<span className='page-info'>
+							Page {currentPage} of {totalPages}
+						</span>
+						<button
+							onClick={() => handlePageChange(currentPage + 1)}
+							disabled={currentPage === totalPages}
+							className='btn-secondary'
+						>
+							Next
+						</button>
 					</div>
 				)}
 			</div>

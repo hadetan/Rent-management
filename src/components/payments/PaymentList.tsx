@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { PaymentWithDetails } from '../../types/payment.ts';
 import Receipt from './Receipt.tsx';
 import { receiptService } from '../../services/receiptService.ts';
-import { formatMonthYear } from '../../utils/formatters.ts';
+import { formatMonthYear, formatCurrency } from '../../utils/formatters.ts';
 import { useNavigate } from 'react-router-dom';
 
 interface PaymentListProps {
@@ -26,6 +26,8 @@ const truncateText = (text: string, maxLength: number = 25) => {
 const PaymentList: React.FC<PaymentListProps> = ({ payments, onDelete }) => {
   const navigate = useNavigate();
   const [selectedPayment, setSelectedPayment] = useState<PaymentWithDetails | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 10;
 
   const handlePrintReceipt = () => {
     if (selectedPayment) {
@@ -42,6 +44,17 @@ const PaymentList: React.FC<PaymentListProps> = ({ payments, onDelete }) => {
   };
 
   const sortedPayments = sortPayments(payments);
+  
+  const paginatedPayments = sortedPayments.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
+
+  const totalPages = Math.ceil(sortedPayments.length / ITEMS_PER_PAGE);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
 
   return (
     <>
@@ -60,7 +73,7 @@ const PaymentList: React.FC<PaymentListProps> = ({ payments, onDelete }) => {
             </tr>
           </thead>
           <tbody>
-            {sortedPayments.map((payment) => (
+            {paginatedPayments.map((payment) => (
               <tr 
                 key={payment.id}
                 onClick={(e) => handleRowClick(e, payment.id)}
@@ -81,7 +94,7 @@ const PaymentList: React.FC<PaymentListProps> = ({ payments, onDelete }) => {
                 >
                   {truncateText(payment.property.name)}
                 </td>
-                <td>₹{payment.total_amount}</td>
+                <td>{formatCurrency(payment.total_amount)}</td>
                 <td>{payment.payment_mode}</td>
                 <td>{payment.payment_to}</td>
                 <td className="payment-actions">
@@ -100,7 +113,7 @@ const PaymentList: React.FC<PaymentListProps> = ({ payments, onDelete }) => {
 
         {/* Mobile View */}
         <div className="payment-cards-container mobile-only">
-          {sortedPayments.map((payment) => (
+          {paginatedPayments.map((payment) => (
             <div 
               key={payment.id} 
               className="payment-card"
@@ -108,7 +121,7 @@ const PaymentList: React.FC<PaymentListProps> = ({ payments, onDelete }) => {
             >
               <div className="payment-card-header">
                 <span className="payment-card-date">{formatMonthYear(payment.payment_date)}</span>
-                <span className="payment-amount">₹{payment.total_amount}</span>
+                <span className="payment-amount">{formatCurrency(payment.total_amount)}</span>
               </div>
               
               <div className="payment-card-body">
@@ -144,6 +157,28 @@ const PaymentList: React.FC<PaymentListProps> = ({ payments, onDelete }) => {
             </div>
           ))}
         </div>
+
+        {sortedPayments.length > ITEMS_PER_PAGE && (
+          <div className="pagination">
+            <button 
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+              className="btn-secondary"
+            >
+              Previous
+            </button>
+            <span className="page-info">
+              Page {currentPage} of {totalPages}
+            </span>
+            <button 
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              className="btn-secondary"
+            >
+              Next
+            </button>
+          </div>
+        )}
       </div>
 
       {selectedPayment && (

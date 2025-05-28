@@ -24,6 +24,8 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, dateRan
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const [selectedBillId, setSelectedBillId] = useState<string | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 10;
 
   // Sort bills before filtering
   const sortedBills = [...bills].sort((a, b) => {
@@ -56,6 +58,13 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, dateRan
 
     return true;
   });
+
+  const paginatedBills = filteredBills.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
+
+  const totalPages = Math.ceil(filteredBills.length / ITEMS_PER_PAGE);
 
   const getStatusClass = (status: string) => {
     switch (status.toLowerCase()) {
@@ -102,6 +111,10 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, dateRan
     await onRefresh();
   };
 
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
+
 
   return (
     <div className="bills-container">
@@ -120,7 +133,7 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, dateRan
             </tr>
           </thead>
           <tbody>
-            {filteredBills.map((bill) => (
+            {paginatedBills.map((bill) => (
               <tr key={bill.id} onClick={() => handleBillClick(bill.id)} className="bill-row">
                 <td className="date-column">{formatMonthYear(bill.month)}</td>
                 <td className="name-column">{bill.tenant?.full_name}</td>
@@ -151,7 +164,7 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, dateRan
 
         {/* Mobile View */}
         <div className="bill-cards-container mobile-only">
-          {filteredBills.map((bill) => (
+          {paginatedBills.map((bill) => (
             <div 
               key={bill.id} 
               className="bill-card"
@@ -199,6 +212,28 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, dateRan
             </div>
           ))}
         </div>
+
+        {filteredBills.length > ITEMS_PER_PAGE && (
+          <div className="pagination">
+            <button 
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+              className="btn-secondary"
+            >
+              Previous
+            </button>
+            <span className="page-info">
+              Page {currentPage} of {totalPages}
+            </span>
+            <button 
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              className="btn-secondary"
+            >
+              Next
+            </button>
+          </div>
+        )}
       </div>
 
       {showPaymentForm && (

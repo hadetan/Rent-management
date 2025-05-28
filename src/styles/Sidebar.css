@@ -1,6 +1,8 @@
 .sidebar {
   width: 250px;
-  background: rgba(255, 255, 255, 0);
+  background-color: rgba(255, 255, 255, 0.327) !important; /* Semi-transparent background */
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px); /* Safari support */
   border-right: 1px solid #eee;
   position: fixed;
   height: calc(100vh - 60px);

@@ -2,17 +2,15 @@
   padding: 20px;
 } */
 
-.settlements-table {
+.settlements-container {
   background: white;
   border-radius: 8px;
   padding: 20px;
   margin-top: 20px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  overflow-x: auto;
-  border-top: 1px solid #eee;
 }
 
-.settlements-table table {
+.settlements-table {
   width: 100%;
   border-collapse: collapse;
 }
@@ -27,6 +25,50 @@
 .settlements-table th {
   background: #f8f9fa;
   font-weight: 500;
+}
+
+.settlement-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settlement-card {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid #eee;
+}
+
+.settlement-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.settlement-detail-row label {
+  color: #666;
+  font-size: 0.9em;
+}
+
+.settlement-notes {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #eee;
+}
+
+.settlement-notes label {
+  color: #666;
+  font-size: 0.9em;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.settlement-notes p {
+  color: #333;
+  font-size: 0.9em;
+  margin: 0;
 }
 
 .email {
@@ -323,6 +365,10 @@
   .amount-outstanding {
     font-size: 16px;
   }
+
+  .settlements-container {
+    padding: 12px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -390,4 +436,36 @@
 .settlements-header .btn-primary {
   padding: 10px 20px;
   font-size: 1em;
+}
+
+.desktop-only {
+  display: table;
+}
+
+.mobile-only {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .desktop-only {
+    display: none;
+  }
+
+  .mobile-only {
+    display: block;
+  }
+
+  .settlements-container {
+    padding: 12px;
+  }
+}
+
+@media (min-width: 769px) {
+  .desktop-only {
+    display: table;
+  }
+
+  .mobile-only {
+    display: none;
+  }
 }

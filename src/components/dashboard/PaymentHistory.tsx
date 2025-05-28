@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Payment } from '../../types/dashboard';
-import { formatDate } from '../../utils/formatters.ts';
+import { formatDate, formatCurrency } from '../../utils/formatters.ts';
 
 interface PaymentHistoryProps {
   data: Payment[];
@@ -36,7 +36,7 @@ const PaymentHistory: React.FC<PaymentHistoryProps> = ({ data }) => {
                 style={{ cursor: 'pointer' }}
               >
                 <td>{formatDate(payment.payment_date)}</td>
-                <td>₹{payment.total_amount}</td>
+                <td>{formatCurrency(payment.total_amount)}</td>
                 <td>{payment.payment_mode}</td>
               </tr>
             ))}
@@ -54,7 +54,7 @@ const PaymentHistory: React.FC<PaymentHistoryProps> = ({ data }) => {
             >
               <div className="payment-card-row">
                 <span className="payment-date">{formatDate(payment.payment_date)}</span>
-                <span className="payment-amount">₹{payment.total_amount}</span>
+                <span className="payment-amount">{formatCurrency(payment.total_amount)}</span>
               </div>
               <div className="payment-mode">{payment.payment_mode}</div>
             </div>

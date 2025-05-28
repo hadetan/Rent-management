@@ -215,23 +215,40 @@
 
 .settlements-table {
   width: 100%;
-  overflow-x: auto;
   padding: 20px;
   background: white;
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
-.settlements-table h3 {
-  margin: 0 0 20px 0;
-  color: #333;
-  font-size: 1.2em;
-}
-
 .settlements-table table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 15px;
+  margin: 0; /* Remove any default margins */
+}
+
+.settlement-table-wrapper {
+  width: 100%; /* Ensure wrapper takes full width */
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.settlement-table-wrapper::-webkit-scrollbar {
+  width: 6px;
+}
+
+.settlement-table-wrapper::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.settlement-table-wrapper::-webkit-scrollbar-thumb {
+  background: #ddd;
+  border-radius: 4px;
+}
+
+.settlement-table-wrapper::-webkit-scrollbar-thumb:hover {
+  background: #ccc;
 }
 
 .settlements-table th,
@@ -371,7 +388,28 @@
   }
   
   .payment-history-wrapper {
+    max-height: 300px; /* Or whatever height you prefer */
+    overflow-y: auto;
     margin-top: 12px;
+  }
+
+  /* Add scrollbar styling for better visual feedback */
+  .payment-history-wrapper::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .payment-history-wrapper::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+  }
+
+  .payment-history-wrapper::-webkit-scrollbar-thumb {
+    background: #ddd;
+    border-radius: 4px;
+  }
+
+  .payment-history-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #ccc;
   }
 
   .stats-grid {
