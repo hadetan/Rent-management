@@ -27,6 +27,7 @@ const Dashboard: React.FC = () => {
   const [error, setError] = useState<string | Error | null>(null);
   const [loading, setLoading] = useState(true);
   const [metrics, setMetrics] = useState<any>(null);
+  const [metricsLoading, setMetricsLoading] = useState(true);
 
   const fetchAlerts = useCallback(async () => {
     setLoading(true);
@@ -53,20 +54,22 @@ const Dashboard: React.FC = () => {
   }, []);
 
   const loadMetrics = async () => {
+    setMetricsLoading(true);
     try {
       const data = await metricsService.getDashboardMetrics();
       setMetrics(data);
     } catch (err) {
       console.error('Error loading metrics:', err);
+    } finally {
+      setMetricsLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchAlerts();
-    loadMetrics();
+    Promise.all([fetchAlerts(), loadMetrics()]);
   }, [fetchAlerts]);
 
-  if (statsLoading || loading) return <LoadingSpinner />;
+  if (statsLoading || loading || metricsLoading) return <LoadingSpinner />;
   if (statsError || error) return <ErrorMessage message={formatErrorMessage(statsError || error)} />;
   if (!stats) return <ErrorMessage message="No data available" />;
 
@@ -86,7 +89,7 @@ const Dashboard: React.FC = () => {
         <StatCard
           title="Monthly Collection"
           value={formatIndianCurrency(stats.monthlyCollection)}
-          subtitle={`${metrics?.collectionRate.toFixed(1)}% Collection Rate`}
+          subtitle={`${metrics?.collectionRate?.toFixed(1) || 0}% Collection Rate`}
           icon="💰"
         />
       </div>
