@@ -25,6 +25,11 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, dateRan
   const [selectedBillId, setSelectedBillId] = useState<string | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [paymentFormData, setPaymentFormData] = useState<{
+    tenantId?: string;
+    billId?: string;
+    amount?: number;
+  } | null>(null);
   const ITEMS_PER_PAGE = 10;
 
   // Sort bills before filtering
@@ -115,6 +120,16 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, dateRan
     setCurrentPage(page);
   };
 
+  const handleRecordPayment = (e: React.MouseEvent, bill: Bill) => {
+    e.stopPropagation();
+    setPaymentFormData({
+      tenantId: bill.tenant_id,
+      billId: bill.id,
+      amount: bill.amount - (bill.paid_amount || 0)
+    });
+    setShowPaymentForm(true);
+  };
+
 
   return (
     <div className="bills-container">
@@ -130,6 +145,7 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, dateRan
               <th className="date-column">Due Date</th>
               <th>Status</th>
               <th>Actions</th>
+              <th>Payment</th>
             </tr>
           </thead>
           <tbody>
@@ -157,6 +173,15 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, dateRan
                     </button>
                   </div>
                 </td>
+                <td>
+                  <button
+                    className="btn-secondary"
+                    onClick={(e) => handleRecordPayment(e, bill)}
+                    disabled={['Paid', 'Cancelled'].includes(bill.status)}
+                  >
+                    Record Payment
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -165,11 +190,7 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, dateRan
         {/* Mobile View */}
         <div className="bill-cards-container mobile-only">
           {paginatedBills.map((bill) => (
-            <div 
-              key={bill.id} 
-              className="bill-card"
-              onClick={() => handleBillClick(bill.id)}
-            >
+            <div key={bill.id} className="bill-card" onClick={() => handleBillClick(bill.id)}>
               <div className="bill-card-header">
                 <span className="bill-card-date">{formatMonthYear(bill.month)}</span>
                 <span className={`status-badge ${getStatusClass(bill.status)}`}>
@@ -208,6 +229,13 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, dateRan
                 >
                   Cancel
                 </button>
+                <button
+                  className="btn-secondary"
+                  onClick={(e) => handleRecordPayment(e, bill)}
+                  disabled={['Paid', 'Cancelled'].includes(bill.status)}
+                >
+                  Record Payment
+                </button>
               </div>
             </div>
           ))}
@@ -238,8 +266,11 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, dateRan
 
       {showPaymentForm && (
         <PaymentForm
-          initialData={null}
-          onClose={() => setShowPaymentForm(false)}
+          initialData={paymentFormData}
+          onClose={() => {
+            setShowPaymentForm(false);
+            setPaymentFormData(null);
+          }}
           onRefetch={handleRefetch}
         />
       )}

@@ -32,6 +32,24 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
   const [maxAllowedAmount, setMaxAllowedAmount] = useState<number>(0);
   const [formEnabled, setFormEnabled] = useState(false);
 
+  const months = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+
+  const [selectedMonth, setSelectedMonth] = useState(() => {
+    const today = new Date();
+    // Get previous month (0-11)
+    const prevMonth = today.getMonth() === 0 ? 11 : today.getMonth() - 1;
+    return prevMonth;
+  });
+
+  const [selectedYear, setSelectedYear] = useState(() => {
+    const today = new Date();
+    // If we're in January, previous month was December of last year
+    return today.getMonth() === 0 ? today.getFullYear() - 1 : today.getFullYear();
+  });
+
   useEffect(() => {
     fetchTenants();
     fetchProperties();
@@ -160,6 +178,24 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
     return () => window.removeEventListener('keydown', handleEsc);
   }, [onClose]);
 
+  // Update formData when month/year changes
+  useEffect(() => {
+    const date = new Date(selectedYear, selectedMonth + 1, 1);
+    setFormData(prev => ({
+      ...prev,
+      month: date.toISOString().split('T')[0]
+    }));
+  }, [selectedMonth, selectedYear]);
+
+  const handleYearChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    if (value === '' || /^\d{0,4}$/.test(value)) {
+      const yearNum = parseInt(value) || 0;
+      setSelectedYear(yearNum);
+      clearError('month');
+    }
+  };
+
   return (
     <div className="modal" onClick={() => onClose(false)}>
       <div 
@@ -218,25 +254,34 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
             )}
           </div>
 
-          <div className="form-group">
-            <label>Month *</label>
-            <input
-              type="date"
-              value={formData.month}
-              onChange={(e) => {
-                // Validate year is not more than 4 digits
-                const date = new Date(e.target.value);
-                const year = date.getFullYear();
-                if (year > 9999) {
-                  return; // Don't update if year is more than 4 digits
-                }
-                setFormData({ ...formData, month: e.target.value });
-                clearError('month');
-              }}
-              max="9999-12-31"
-              required
-              disabled={!formEnabled}
-            />
+          <div className="form-group month-year-group">
+            <label>Bill Period *</label>
+            <div className="month-year-inputs">
+              <select
+                value={selectedMonth}
+                onChange={(e) => {
+                  setSelectedMonth(parseInt(e.target.value));
+                  clearError('month');
+                }}
+                className="month-select"
+                disabled={!formEnabled}
+              >
+                {months.map((month, index) => (
+                  <option key={month} value={index}>
+                    {month}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="text"
+                value={selectedYear || ''}
+                onChange={handleYearChange}
+                className="year-input"
+                maxLength={4}
+                disabled={!formEnabled}
+                placeholder="YYYY"
+              />
+            </div>
             {validationErrors.month && (
               <span className="validation-message">{validationErrors.month}</span>
             )}
@@ -286,21 +331,6 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
               <span className="validation-message">{validationErrors.due_date}</span>
             )}
           </div>
-
-          <div className="form-group">
-            <label>Status</label>
-            <select
-              value={formData.status}
-              onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-              required
-              disabled={!formEnabled}
-            >
-              <option value="Unpaid">Unpaid</option>
-              <option value="Paid">Paid</option>
-              <option value="Cancelled">Cancelled</option>
-            </select>
-          </div>
-
           <div className="form-group">
             <label>Notes</label>
             <textarea

@@ -141,6 +141,13 @@
   gap: 8px;
 } */
 
+.bill-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  white-space: nowrap;
+}
+
 .bill-actions button {
   margin: 0;
 }
@@ -203,6 +210,29 @@
 
 .btn-generate:hover {
   background: #43a047;
+}
+
+.btn-secondary {
+  padding: 8px 16px;
+  border: 1px solid #e5e7eb;
+  background: white;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #4b5563;
+  transition: all 0.2s;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #f9fafb;
+  border-color: #d1d5db;
+}
+
+.btn-secondary:disabled {
+  background: #e9ecef;
+  color: #9ca3af;
+  border-color: #e5e7eb;
+  cursor: not-allowed;
+  opacity: 0.7;
 }
 
 .no-bills {
@@ -497,9 +527,17 @@
   }
   
   .bill-card-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
     margin-top: 12px;
-    display: flex;
-    justify-content: flex-end;
+  }
+
+  .bill-card-actions button {
+    width: 100%;
+    padding: 8px;
+    font-size: 0.9em;
+    white-space: nowrap;
   }
 
   .bills-header {
@@ -690,4 +728,72 @@
   .page-info {
     font-size: 0.8rem;
   }
+}
+
+.month-year-group {
+  margin-bottom: 20px;
+}
+
+.month-year-inputs {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.month-select {
+  flex: 2;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background-color: white;
+}
+
+.year-input {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  width: 80px;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .month-year-inputs {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .month-select,
+  .year-input {
+    width: 100%;
+  }
+
+  .year-input {
+    text-align: left;
+  }
+}
+
+.alert {
+  padding: 12px 16px;
+  border-radius: 4px;
+  margin-bottom: 16px;
+  font-size: 0.9em;
+}
+
+.alert-info {
+  background-color: #e3f2fd;
+  color: #1976d2;
+  border: 1px solid #90caf9;
+}
+
+.alert-success {
+  background-color: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.alert-error {
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
 }

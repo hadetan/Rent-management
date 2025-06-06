@@ -4,6 +4,7 @@ import BillForm from '../components/bills/BillForm.tsx';
 import { useBills } from '../hooks/useBills.ts';
 import LoadingSpinner from '../components/shared/LoadingSpinner.tsx';
 import ErrorMessage from '../components/shared/ErrorMessage.tsx';
+import GenerateBillsModal from '../components/bills/GenerateBillsModal.tsx';
 import '../styles/Bills.css';
 
 const Bills: React.FC = () => {
@@ -13,6 +14,7 @@ const Bills: React.FC = () => {
     from: '',
     to: ''
   });
+  const [showGenerateModal, setShowGenerateModal] = useState(false);
   const { bills, loading, error, updateBill, refresh } = useBills();
 
   const handleFormClose = async (shouldRefresh: boolean = false) => {
@@ -52,9 +54,14 @@ const Bills: React.FC = () => {
     <div className="bills-page">
       <div className="bills-header bill-filters">
         <h1>Bills</h1>
-        <button className="btn-primary" onClick={() => setIsFormOpen(true)}>
-          Create Bill
-        </button>
+        <div className="bills-actions">
+          <button className="btn-primary" onClick={() => setIsFormOpen(true)}>
+            Create Bill
+          </button>
+          <button className="btn-secondary" onClick={() => setShowGenerateModal(true)}>
+            Generate Bills
+          </button>
+        </div>
       </div>
 
       <div className="bill-filters">
@@ -117,6 +124,13 @@ const Bills: React.FC = () => {
       {isFormOpen && (
         <BillForm
           onClose={handleFormClose}
+        />
+      )}
+
+      {showGenerateModal && (
+        <GenerateBillsModal
+          onClose={() => setShowGenerateModal(false)}
+          onSuccess={refresh}
         />
       )}
     </div>
