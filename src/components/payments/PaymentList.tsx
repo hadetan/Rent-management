@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { PaymentWithDetails } from '../../types/payment.ts';
 import Receipt from './Receipt.tsx';
 import { receiptService } from '../../services/receiptService.ts';
-import { formatMonthYear, formatCurrency } from '../../utils/formatters.ts';
+import { formatMonthYear, formatCurrency, formatDate } from '../../utils/formatters.ts';
 import { useNavigate } from 'react-router-dom';
 
 interface PaymentListProps {
@@ -79,7 +79,7 @@ const PaymentList: React.FC<PaymentListProps> = ({ payments, onDelete }) => {
                 onClick={(e) => handleRowClick(e, payment.id)}
                 className="payment-row"
               >
-                <td className="date-cell">{formatMonthYear(payment.payment_date)}</td>
+                <td className="date-cell">{formatDate(payment.payment_date)}</td>
                 <td 
                   className="name-cell" 
                   title={payment.tenant.full_name}
@@ -120,7 +120,7 @@ const PaymentList: React.FC<PaymentListProps> = ({ payments, onDelete }) => {
               onClick={(e) => handleRowClick(e, payment.id)}
             >
               <div className="payment-card-header">
-                <span className="payment-card-date">{formatMonthYear(payment.payment_date)}</span>
+                <span className="payment-card-date">{formatDate(payment.payment_date)}</span>
                 <span className="payment-amount">{formatCurrency(payment.total_amount)}</span>
               </div>
               

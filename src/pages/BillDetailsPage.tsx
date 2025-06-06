@@ -166,7 +166,7 @@ const BillDetailsPage = () => {
                     className={bill.id === id ? 'current-bill' : ''}
                     onClick={() => navigate(`/bills/${bill.id}`)}
                   >
-                    <td>{formatDate(bill.month)}</td>
+                    <td>{formatMonthYear(bill.month)}</td>
                     <td>{formatCurrency(bill.amount)}</td>
                     <td>{formatDate(bill.due_date)}</td>
                     <td>
