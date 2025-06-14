@@ -45,15 +45,26 @@ const GenerateBillsModal: React.FC<GenerateBillsModalProps> = ({ onClose, onSucc
     // Generate bills for tenants who don't have one yet
     const newBills = tenants
       ?.filter(tenant => !existingTenantIds.has(tenant.id))
-      .map(tenant => ({
-        tenant_id: tenant.id,
-        property_id: tenant.property_id,
-        amount: tenant.monthly_rent,
-        month: monthStart.toISOString().split('T')[0], // First day of month
-        due_date: monthEnd.toISOString().split('T')[0], // Last day of selected month
-        status: 'Unpaid',
-        paid_amount: 0
-      }));
+      .map(tenant => {
+        let dueDate;
+        if (tenant.payment_due_date && tenant.payment_due_date > 0 && tenant.payment_due_date <= 31) {
+          // Use tenant's payment_due_date
+          const customDueDate = new Date(targetYear, targetMonth, tenant.payment_due_date);
+          dueDate = customDueDate.toISOString().split('T')[0];
+        } else {
+          // Fallback to the last day of the month
+          dueDate = monthEnd.toISOString().split('T')[0];
+        }
+        return {
+          tenant_id: tenant.id,
+          property_id: tenant.property_id,
+          amount: tenant.monthly_rent,
+          month: monthStart.toISOString().split('T')[0], // First day of month
+          due_date: dueDate,
+          status: 'Unpaid',
+          paid_amount: 0
+        };
+      });
 
     if (!newBills?.length) {
       throw new Error(`All bills for ${months[targetMonth]} ${targetYear} have already been generated.`);
