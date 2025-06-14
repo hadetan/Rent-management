@@ -376,7 +376,7 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
                 onChange={handleMonthlyRentChange}
                 min="1"
                 max={AMOUNT_LIMIT}
-                disabled={!!tenant}
+                // disabled={!!tenant}
                 title={tenant ? "Monthly rent cannot be edited" : ""}
               />
               {formData.property_id && (
@@ -401,7 +401,7 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
                 value={formData.security_deposit}
                 onChange={handleSecurityDepositChange}
                 min="1"
-                disabled={!!tenant}
+                // disabled={!!tenant}
                 title={tenant ? "Security deposit cannot be edited" : ""}
               />
               <span className="form-hint">
