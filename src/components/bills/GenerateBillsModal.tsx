@@ -47,14 +47,19 @@ const GenerateBillsModal: React.FC<GenerateBillsModalProps> = ({ onClose, onSucc
       ?.filter(tenant => !existingTenantIds.has(tenant.id))
       .map(tenant => {
         let dueDate;
+        console.log('tenantId', tenant.id);
         if (tenant.payment_due_date && tenant.payment_due_date > 0 && tenant.payment_due_date <= 31) {
           // Use tenant's payment_due_date
-          const customDueDate = new Date(targetYear, targetMonth, tenant.payment_due_date);
+          const lastDayOfMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+          const adjustedDueDate = Math.min(tenant.payment_due_date, lastDayOfMonth);
+          const customDueDate = new Date(targetYear, targetMonth, adjustedDueDate, 12, 0, 0);
+          console.log('customDueDate', customDueDate);
           dueDate = customDueDate.toISOString().split('T')[0];
         } else {
           // Fallback to the last day of the month
           dueDate = monthEnd.toISOString().split('T')[0];
         }
+        console.log('Final due date', dueDate);
         return {
           tenant_id: tenant.id,
           property_id: tenant.property_id,
