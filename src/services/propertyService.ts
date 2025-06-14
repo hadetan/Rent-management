@@ -84,25 +84,31 @@ export const propertyService = {
   },
 
   async updateProperty(id: string, propertyData: PropertyFormData) {
-    // First get current property status
+    // First get current property status with LEFT JOIN to handle no tenants case
     const { data: currentProperty, error: fetchError } = await supabase
       .from('properties')
-      .select('status, tenants!inner(id, status)')
+      .select(`
+        status,
+        tenants (
+          id, 
+          status
+        )
+      `)
       .eq('id', id)
-      .single();
+      .maybeSingle(); // Use maybeSingle instead of single
 
     if (fetchError) {
       throw new Error(`Error fetching property: ${fetchError.message}`);
     }
 
     // If property has active tenant, preserve Rented status
-    const shouldPreserveStatus = currentProperty?.tenants?.some(
+    const hasActiveTenant = currentProperty?.tenants?.some(
       (t: any) => t.status === 'Active'
     );
 
     const finalData = {
       ...propertyData,
-      status: shouldPreserveStatus ? 'Rented' : propertyData.status
+      status: hasActiveTenant ? 'Rented' : propertyData.status
     };
 
     const { data, error } = await supabase
