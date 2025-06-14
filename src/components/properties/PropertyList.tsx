@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Property } from '../../types/property.ts';
 import PropertyDetails from './PropertyDetails.tsx';
+import { formatCurrency } from '../../utils/formatters.ts';
 
 interface PropertyListProps {
   properties: Property[];
@@ -49,7 +50,7 @@ const PropertyList: React.FC<PropertyListProps> = ({ properties, onEdit, onDelet
                     }
                   </p>
                   <p>📏 {property.area} sq.ft</p>
-                  <p>💰 ₹{property.planned_rent}</p>
+                  <p>💰 {formatCurrency(property.planned_rent)}</p>
                 </div>
 
                 <div className="property-actions">
@@ -94,7 +95,7 @@ const PropertyList: React.FC<PropertyListProps> = ({ properties, onEdit, onDelet
                     }
                   </p>
                   <p>📏 {property.area} sq.ft</p>
-                  <p>💰 ₹{property.planned_rent}</p>
+                  <p>💰 {formatCurrency(property.planned_rent)}</p>
                 </div>
 
                 <div className="property-actions">

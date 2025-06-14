@@ -3,6 +3,7 @@ import { supabase } from '../../services/supabase.ts';
 import { Tenant } from '../../types/tenant.ts';
 import { Property } from '../../types/property.ts';
 import DocumentUpload from './DocumentUpload.tsx';
+import { formatCurrency } from '../../utils/formatters.ts';
 
 interface TenantFormProps {
   tenant?: Tenant | null;
@@ -381,12 +382,12 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
               />
               {formData.property_id && (
                 <span className="form-hint">
-                  Suggested rent based on property: ₹{properties.find(p => p.id === formData.property_id)?.planned_rent}
+                  Suggested rent based on property: {formatCurrency(properties.find(p => p.id === formData.property_id)?.planned_rent || 0)}
                 </span>
               )}
               {formData.monthly_rent >= AMOUNT_LIMIT && (
                 <span className="validation-message">
-                  Amount cannot exceed ₹{AMOUNT_LIMIT.toLocaleString()}
+                  Amount cannot exceed {formatCurrency(AMOUNT_LIMIT)}
                 </span>
               )}
               {validationErrors.monthly_rent && (
@@ -405,7 +406,7 @@ const TenantForm: React.FC<TenantFormProps> = ({ tenant, onSubmit, onClose }) =>
                 title={tenant ? "Security deposit cannot be edited" : ""}
               />
               <span className="form-hint">
-                Suggested: ₹{formData.monthly_rent.toLocaleString()} (monthly rent)
+                Suggested: {formatCurrency(formData.monthly_rent)} (monthly rent)
               </span>
               {validationErrors.security_deposit && (
                 <span className="validation-message">{validationErrors.security_deposit}</span>
