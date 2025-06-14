@@ -19,3 +19,16 @@ export function formatDueDays(days: number): string {
   if (days < 0) return `overdue by ${Math.abs(days)} days`;
   return `due in ${days} days`;
 }
+
+export function formatMonthYear(dateString: string): string {
+  const date = new Date(dateString);
+
+  if (isNaN(date.getTime())) {
+    return "Invalid Date";
+  }
+
+  const month = date.toLocaleString('default', { month: 'long' });
+  const year = date.getFullYear();
+
+  return `${month} ${year}`;
+}

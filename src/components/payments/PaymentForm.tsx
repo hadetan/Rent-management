@@ -5,6 +5,7 @@ import { BillStatus } from '../../types/payment.ts';
 import { Property } from '../../types/property.ts';
 import { Tenant } from '../../types/tenant.ts';
 import { formatCurrency, formatDate } from '../../utils/formatters.ts';
+import { formatMonthYear } from '../../utils/dateUtils.ts';
 
 interface PaymentFormProps {
   initialData?: {
@@ -70,21 +71,33 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onClose, onRefet
 
       if (data) {
         setPendingBills(data);
-        // If there are bills, select the first one by default
         if (data.length > 0) {
-          setSelectedBill(data[0].id);
-          const remainingAmount = data[0].amount - (data[0].paid_amount || 0);
+          let billToSelect = data[0]; // Default to the first bill
+          if (formData.payment_date) {
+            const paymentDateFormatted = formatMonthYear(formData.payment_date);
+            const matchingBill = data.find(bill => formatMonthYear(bill.month) === paymentDateFormatted);
+            if (matchingBill) {
+              billToSelect = matchingBill;
+            }
+          }
+          setSelectedBill(billToSelect.id);
+          const remainingAmount = billToSelect.amount - (billToSelect.paid_amount || 0);
           setFormData(prev => ({
             ...prev,
             total_amount: remainingAmount
           }));
           setMaxAllowedAmount(remainingAmount);
+        } else {
+          // No pending bills, reset selection and amount
+          setSelectedBill('');
+          setFormData(prev => ({ ...prev, total_amount: 0 }));
+          setMaxAllowedAmount(0);
         }
       }
     } catch (error) {
       console.error('Error fetching pending bills:', error);
     }
-  }, [selectedTenant, selectedProperty]);
+  }, [selectedTenant, selectedProperty, formData.payment_date]); // Added formData.payment_date
 
   useEffect(() => {
     if (selectedTenant && selectedProperty) {
@@ -92,17 +105,8 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onClose, onRefet
     }
   }, [selectedTenant, selectedProperty, fetchPendingBills]);
 
-  useEffect(() => {
-    if (pendingBills.length > 0) {
-      setSelectedBill(pendingBills[0].id);
-      const remainingAmount = pendingBills[0].amount - (pendingBills[0].paid_amount || 0);
-      setFormData(prev => ({
-        ...prev,
-        total_amount: remainingAmount || 0 // Ensure we always set a number
-      }));
-      setMaxAllowedAmount(remainingAmount);
-    }
-  }, [pendingBills]);
+  // Removed the useEffect that previously defaulted selectedBill based on pendingBills only.
+  // The logic is now integrated into fetchPendingBills's useEffect.
 
   useEffect(() => {
     if (initialData?.tenantId) {
@@ -297,11 +301,11 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onClose, onRefet
   const renderBillOption = (bill: any) => {
     const paidAmount = bill.paid_amount || 0;
     const remainingAmount = bill.amount - paidAmount;
-    const paidStatus = paidAmount > 0 
-      ? ` (Paid: ${formatCurrency(paidAmount)} | Remaining: ${formatCurrency(remainingAmount)})` 
+    const paidStatus = paidAmount > 0
+      ? ` (Paid: ${formatCurrency(paidAmount)} | Remaining: ${formatCurrency(remainingAmount)})`
       : ` (${formatCurrency(bill.amount)})`;
-    
-    return `${formatDate(bill.month)} ${paidStatus}`;
+
+    return `${formatMonthYear(bill.month)} ${paidStatus}`;
   };
 
   // Add handler to prevent scroll propagation
