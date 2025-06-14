@@ -20,7 +20,17 @@ export const billService = {
       .order('created_at', { ascending: false }); // Secondary sort by creation time
 
     if (error) throw error;
-    return data;
+
+    // Calculate dueAmount for each bill
+    const billsWithDueAmount = data.map(bill => {
+      const dueAmount = bill.amount - (bill.paid_amount || 0);
+      return {
+        ...bill,
+        dueAmount: Math.max(0, dueAmount) // Ensure dueAmount is not negative
+      };
+    });
+
+    return billsWithDueAmount;
   },
 
   async getBillById(id: string) {

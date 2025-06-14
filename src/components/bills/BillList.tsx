@@ -141,7 +141,8 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, dateRan
               <th className="date-column">Month</th>
               <th className="name-column">Tenant</th>
               <th className="name-column">Property</th>
-              <th>Amount</th>
+              <th>Total Amount</th>
+              <th>Due Amount</th>
               <th className="date-column">Due Date</th>
               <th>Status</th>
               <th>Actions</th>
@@ -155,6 +156,7 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, dateRan
                 <td className="name-column">{bill.tenant?.full_name}</td>
                 <td className="name-column">{bill.property?.name}</td>
                 <td>{formatCurrency(bill.amount)}</td>
+                <td>{formatCurrency(bill.dueAmount ?? 0)}</td>
                 <td className="date-column">{formatDate(bill.due_date)}</td>
                 <td>
                   <span className={`status-badge ${getStatusClass(bill.status)}`}>
@@ -209,8 +211,12 @@ const BillList: React.FC<BillListProps> = ({ bills, onUpdate, onRefresh, dateRan
                   <span>{bill.property?.name}</span>
                 </div>
                 <div className="bill-card-row">
-                  <label>Amount:</label>
+                  <label>Total Amount:</label>
                   <span className="bill-amount">{formatCurrency(bill.amount)}</span>
+                </div>
+                <div className="bill-card-row">
+                  <label>Due Amount:</label>
+                  <span className="bill-amount">{formatCurrency(bill.dueAmount ?? 0)}</span>
                 </div>
                 <div className="bill-card-row">
                   <label>Due Date:</label>

@@ -10,6 +10,7 @@ export interface Bill {
   due_date: string;
   payment_date?: string;
   paid_amount: number;
+  dueAmount?: number; // Calculated on the frontend
   created_at: string;
   updated_at: string;
   // Joined relations
