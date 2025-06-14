@@ -13,7 +13,7 @@ import { Alert } from '../types/alert.ts';
 import '../styles/Dashboard.css';
 import '../styles/PaymentAlerts.css';
 import OutstandingSettlements from '../components/dashboard/OutstandingSettlements.tsx';
-import { formatIndianCurrency, formatCurrency } from '../utils/formatters.ts';
+import { formatCurrency } from '../utils/formatters.ts';
 
 const formatErrorMessage = (error: string | Error | null): string => {
   if (error instanceof Error) return error.message;

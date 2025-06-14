@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SettlementModal from './SettlementModal.tsx';
-import { formatDate, formatPhoneNumber } from '../../utils/formatters.ts';
+import { formatDate, formatPhoneNumber, formatCurrency } from '../../utils/formatters.ts';
 import { Tenant } from '../../types/tenant.ts';
 
 interface TenantListProps {
@@ -96,7 +96,7 @@ const TenantList: React.FC<TenantListProps> = ({
                   {renderPropertyInfo(tenant)}
                   {tenant.status === 'Active' && (
                     <>
-                      <p>💰 Monthly Rent: ₹{tenant.monthly_rent}</p>
+                      <p>💰 Monthly Rent: {formatCurrency(tenant.monthly_rent)}</p>
                       <p>📅 Due Date: {tenant.payment_due_date}</p>
                     </>
                   )}
@@ -157,7 +157,7 @@ const TenantList: React.FC<TenantListProps> = ({
                   {renderPropertyInfo(tenant)}
                   {tenant.status === 'Active' && (
                     <>
-                      <p>💰 Monthly Rent: ₹{tenant.monthly_rent}</p>
+                      <p>💰 Monthly Rent: {formatCurrency(tenant.monthly_rent)}</p>
                       <p>📅 Due Date: {tenant.payment_due_date}</p>
                     </>
                   )}

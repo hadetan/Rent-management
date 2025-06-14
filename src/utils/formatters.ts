@@ -36,16 +36,6 @@ export const formatMonthYear = (date: string) => {
   return d.toLocaleString('default', { month: 'long', year: 'numeric' });
 };
 
-export const formatIndianCurrency = (amount: number): string => {
-  const [wholePart, decimalPart] = amount.toFixed(2).split('.');
-  const lastThree = wholePart.slice(-3);
-  const otherNumbers = wholePart.slice(0, -3);
-  const formatted = otherNumbers.length > 0 
-    ? otherNumbers.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + "," + lastThree 
-    : lastThree;
-  return `₹${formatted}`;
-};
-
 export const formatPhoneNumber = (phone: string) => {
   if (!phone) return '';
   const cleanNumber = phone.replace(/\D/g, '');
