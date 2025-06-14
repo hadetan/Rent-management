@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Property, PropertyType, PropertyStatus } from '../../types/property.ts';
+import { formatCurrency } from '../../utils/formatters.ts';
 
 interface PropertyFormProps {
   property?: Property | null;
@@ -78,11 +79,6 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
   };
 
   const MAX_RENT = 1000000;
-
-  // Add this helper function for Indian number formatting
-  const formatIndianNumber = (num: number): string => {
-    return num.toLocaleString('en-IN');
-  };
 
   const handleNumericInput = (e: React.ChangeEvent<HTMLInputElement>, field: 'area' | 'planned_rent') => {
     const value = e.target.value;
@@ -261,7 +257,7 @@ const PropertyForm: React.FC<PropertyFormProps> = ({ property, onSubmit, onClose
               />
               {Number(formData.planned_rent) >= MAX_RENT && (
                 <span className="form-hint">
-                  Maximum allowed rent is ₹{formatIndianNumber(MAX_RENT)}
+                  Maximum allowed rent is {formatCurrency(MAX_RENT)}
                 </span>
               )}
               {validationErrors.planned_rent && (

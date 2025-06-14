@@ -9,6 +9,7 @@ import {
   Tooltip,
   Legend
 } from 'chart.js';
+import { formatCurrency } from '../../utils/formatters.ts';
 
 ChartJS.register(
   CategoryScale,
@@ -62,17 +63,31 @@ const RentCollection: React.FC<RentCollectionProps> = ({ data }) => {
           boxWidth: 12,
           padding: 15,
           font: {
-            size: window.innerWidth <= 768 ? 10 : 12
-          }
-        }
+            size: window.innerWidth <= 768 ? 10 : 12,
+          },
+        },
       },
       title: {
         display: true,
         text: 'Monthly Rent Collection',
         font: {
-          size: window.innerWidth <= 768 ? 14 : 16
-        }
-      }
+          size: window.innerWidth <= 768 ? 14 : 16,
+        },
+      },
+      tooltip: {
+        callbacks: {
+          label: function(context) {
+            let label = context.dataset.label || '';
+            if (label) {
+              label += ': ';
+            }
+            if (context.parsed.y !== null) {
+              label += formatCurrency(context.parsed.y);
+            }
+            return label;
+          },
+        },
+      },
     },
     scales: {
       y: {
@@ -82,19 +97,22 @@ const RentCollection: React.FC<RentCollectionProps> = ({ data }) => {
           text: 'Amount (₹)',
         },
         ticks: {
+          callback: function(value) {
+            return '₹' + Number(value).toLocaleString('en-IN');
+          },
           font: {
-            size: window.innerWidth <= 768 ? 10 : 12
-          }
-        }
+            size: window.innerWidth <= 768 ? 10 : 12,
+          },
+        },
       },
       x: {
         ticks: {
           font: {
-            size: window.innerWidth <= 768 ? 10 : 12
-          }
-        }
-      }
-    }
+            size: window.innerWidth <= 768 ? 10 : 12,
+          },
+        },
+      },
+    },
   };
 
   return (

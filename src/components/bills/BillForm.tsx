@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '../../services/supabase.ts';
 import { BillFormData } from '../../types/bill.ts';
 import { Property } from '../../types/property.ts';
+import { formatCurrency } from '../../utils/formatters.ts';
 import '../../styles/Bills.css';
 
 interface BillTenant {
@@ -300,7 +301,7 @@ const BillForm: React.FC<BillFormProps> = ({ onClose }) => {
             />
             {formEnabled && maxAllowedAmount > 0 && (
               <span className="form-hint">
-                Maximum allowed: ₹{maxAllowedAmount.toLocaleString()}
+                Maximum allowed: {formatCurrency(maxAllowedAmount)}
               </span>
             )}
             {validationErrors.amount && (

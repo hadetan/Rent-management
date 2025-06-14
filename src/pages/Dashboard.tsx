@@ -13,7 +13,7 @@ import { Alert } from '../types/alert.ts';
 import '../styles/Dashboard.css';
 import '../styles/PaymentAlerts.css';
 import OutstandingSettlements from '../components/dashboard/OutstandingSettlements.tsx';
-import { formatIndianCurrency } from '../utils/formatters.ts';
+import { formatIndianCurrency, formatCurrency } from '../utils/formatters.ts';
 
 const formatErrorMessage = (error: string | Error | null): string => {
   if (error instanceof Error) return error.message;
@@ -88,7 +88,7 @@ const Dashboard: React.FC = () => {
         />
         <StatCard
           title="Monthly Collection"
-          value={formatIndianCurrency(stats.monthlyCollection)}
+          value={formatCurrency(stats.monthlyCollection)}
           subtitle={`${metrics?.collectionRate?.toFixed(1) || 0}% Collection Rate`}
           icon="💰"
         />
@@ -102,7 +102,7 @@ const Dashboard: React.FC = () => {
         />
         <StatCard
           title="Yearly Maintenance"
-          value={`₹${metrics?.yearlyMaintenance.toLocaleString()}`}
+          value={formatCurrency(metrics?.yearlyMaintenance || 0)}
           icon="🔧"
         />
       </div>
