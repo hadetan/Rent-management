@@ -72,32 +72,54 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ initialData, onClose, onRefet
       if (data) {
         setPendingBills(data);
         if (data.length > 0) {
-          let billToSelect = data[0]; // Default to the first bill
-          if (formData.payment_date) {
+          let billToSelect = null;
+
+          // Prioritize initialData.billId
+          if (initialData?.billId) {
+            const initialBill = data.find(bill => bill.id === initialData.billId);
+            if (initialBill) {
+              billToSelect = initialBill;
+            }
+          }
+
+          // If not found via initialData.billId, try matching by payment_date
+          if (!billToSelect && formData.payment_date) {
             const paymentDateFormatted = formatMonthYear(formData.payment_date);
             const matchingBill = data.find(bill => formatMonthYear(bill.month) === paymentDateFormatted);
             if (matchingBill) {
               billToSelect = matchingBill;
             }
           }
+
+          // If still no bill selected, default to the first bill
+          if (!billToSelect) {
+            billToSelect = data[0];
+          }
+
           setSelectedBill(billToSelect.id);
           const remainingAmount = billToSelect.amount - (billToSelect.paid_amount || 0);
-          setFormData(prev => ({
-            ...prev,
-            total_amount: remainingAmount
-          }));
+          // Only update total_amount if initialData.amount is not provided,
+          // as initialData.amount should take precedence if available (handled in another useEffect)
+          if (initialData?.amount === undefined) {
+            setFormData(prev => ({
+              ...prev,
+              total_amount: remainingAmount
+            }));
+          }
           setMaxAllowedAmount(remainingAmount);
         } else {
           // No pending bills, reset selection and amount
           setSelectedBill('');
-          setFormData(prev => ({ ...prev, total_amount: 0 }));
+           if (initialData?.amount === undefined) {
+            setFormData(prev => ({ ...prev, total_amount: 0 }));
+          }
           setMaxAllowedAmount(0);
         }
       }
     } catch (error) {
       console.error('Error fetching pending bills:', error);
     }
-  }, [selectedTenant, selectedProperty, formData.payment_date]); // Added formData.payment_date
+  }, [selectedTenant, selectedProperty, formData.payment_date, initialData]);
 
   useEffect(() => {
     if (selectedTenant && selectedProperty) {
