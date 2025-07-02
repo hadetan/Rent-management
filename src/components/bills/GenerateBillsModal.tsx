@@ -52,7 +52,7 @@ const GenerateBillsModal: React.FC<GenerateBillsModalProps> = ({ onClose, onSucc
           // Use tenant's payment_due_date
           const lastDayOfMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
           const adjustedDueDate = Math.min(tenant.payment_due_date, lastDayOfMonth);
-          const customDueDate = new Date(targetYear, targetMonth, adjustedDueDate, 12, 0, 0);
+          const customDueDate = new Date(targetYear, targetMonth+1, adjustedDueDate, 12, 0, 0);
           console.log('customDueDate', customDueDate);
           dueDate = customDueDate.toISOString().split('T')[0];
         } else {
